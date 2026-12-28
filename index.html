@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Эволюция ПАЗика: три игры</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#24332d">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ПАЗик">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) addEventListener('load', () => navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).catch(() => 0));</script>
+<style>
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;align-content:center;justify-items:center;gap:12px;box-sizing:border-box;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));background:#efe8d6;color:#1c2422;font:17px/1.4 "PT Sans",system-ui,sans-serif}
+h1{margin:0;font-size:28px}nav{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));width:100%;max-width:900px}
+nav a{display:block;padding:16px 18px;border-radius:10px;color:#fff;text-decoration:none}nav b{display:block;font-size:21px}a:focus-visible{outline:4px solid #1c2422;outline-offset:3px}p{margin:0;text-align:center}
+</style>
+</head>
+<body>
+<h1>Выберите игру</h1>
+<nav>
+<a style="background:#c8412b" href="Игра про эволюцию ПАЗиков/index.html"><b>Эволюция ПАЗика</b>Автобусы: город, рейсы, миссии и сюжет</a>
+<a style="background:#1f5c46" href="Игра про эволюцию электричек/index.html"><b>Эволюция электрички</b>Поезда: перегоны, станции и расписание</a>
+<a style="background:#1f5fa8" href="Игра про эволюцию метро/index.html"><b>Эволюция метро</b>Поезда под землёй: четыре поколения вагонов</a>
+</nav>
+<p>Телефон лучше держать боком.</p><p id="off" role="status"></p>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(() => { document.getElementById('off').textContent = 'Игры сохранены и откроются без интернета.'; });</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
+<title>Эволюция ПАЗика</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='6' width='26' height='18' rx='6' fill='%23e9ac1c'/><rect x='6' y='9' width='20' height='7' rx='2' fill='%2322353d'/><circle cx='9' cy='25' r='3.5'/><circle cx='23' cy='25' r='3.5'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans+Caption:wght@400;700&family=PT+Sans+Narrow:wght@400;700&family=PT+Sans:wght@400;700&display=swap" media="print" onload="this.media='all'">
+<script>document.write('<link rel="stylesheet" href="css/style.css?' + Date.now() + '">');</script>
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#24332d">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ПАЗик">
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/icon-180.png">
+<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) addEventListener('load', () => navigator.serviceWorker.register('../service-worker.js', { updateViaCache: 'none' }).catch(() => 0));</script>
+<style>@media (max-width:950px){header h1{display:none!important}}</style>
+<script>if (window.top === window) addEventListener('DOMContentLoaded', () => { const h = document.querySelector('header'), a = document.createElement('a'); if (!h) return; a.href = '../index.html'; a.textContent = '☰'; a.setAttribute('aria-label', 'Меню трёх игр'); a.style.cssText = 'flex:none;align-self:center;padding:6px 12px;font-size:22px;line-height:1;color:inherit;text-decoration:none'; h.prepend(a); });</script>
+</head>
+<body data-mode="garage" data-era="ussr">
+<canvas id="view"></canvas>
+
+<div id="hud">
+  <section class="plate" id="route">
+    <b id="rNum">1</b>
+    <div><small id="rKind">Следующая остановка</small><strong id="rName">—</strong><span id="rInfo"></span></div>
+  </section>
+  <section class="top">
+    <div class="wallet"><strong id="money">0 ₽</strong><span id="eraTag"></span></div>
+    <canvas id="map" width="300" height="236" aria-label="Карта города"></canvas>
+    <nav class="mini"><button data-act="garage">Депо <kbd>G</kbd></button><button data-act="camera">Камера <kbd>C</kbd></button><button data-act="tow">Эвакуатор <kbd>T</kbd></button><button data-act="sound" id="bSound">Звук <kbd>M</kbd></button><button data-act="weather">Погода <kbd>J</kbd></button><button data-act="radio" id="bRadio">Радио <kbd>N</kbd></button><button data-act="pause">Пауза <kbd>P</kbd></button><button data-act="full">Экран <kbd>U</kbd></button><button data-act="help">Помощь</button><button class="ph" data-act="lights">Фары</button><button class="ph" data-act="hazard">Аварийка</button><button class="ph" data-act="salon">Свет в салоне</button></nav>
+    <div class="quick"><button data-act="camera">Камера</button><button id="bMore" aria-expanded="false">Ещё</button></div>
+  </section>
+  <div id="toasts" role="status"></div>
+  <div id="hint"></div>
+  <div id="paxsay" hidden></div><section id="chat" hidden aria-live="polite"><b id="chatWho"></b><p id="chatText"></p></section>
+  <section id="call" hidden aria-live="polite"><b>По телефону</b><p id="callT"></p></section>
+  <section class="etask" id="eTask" hidden><small id="eTaskN"></small><p id="eTaskT"></p></section>
+  <section class="ebar"><div id="eStops"></div></section>
+  <section class="edash"><div class="espeed"><strong id="eSpeed">0</strong><small>км/ч</small></div><div><b id="eName"></b><span id="eLim"></span><span id="eNext"></span><span id="ePax"></span></div></section>
+  <section class="econtrols">
+    <div class="acts"><button data-el="doorR" id="eR">Двери справа <kbd>D</kbd></button><button data-el="close" id="eC">Закрыть <kbd>F</kbd></button><button data-el="horn">Гудок <kbd>H</kbd></button><button data-el="salon" id="eS">Салон <kbd>K</kbd></button><button data-el="lights" id="eL">Фары <kbd>L</kbd></button><button data-el="ann">Объявить <kbd>N</kbd></button></div>
+    <div class="elev"><b id="eH">Выбег</b><div id="eLever" role="slider" aria-label="Рукоятка тяги и тормоза" aria-valuemin="-6" aria-valuemax="4"><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>!</span><i id="eKnob"></i></div></div>
+  </section>
+  <section class="steer"><button data-hold="left" aria-label="Руль влево"><svg class="ar" viewBox="0 0 10 10" aria-hidden="true"><path d="M8 1v8L1 5z"/></svg></button><button data-hold="right" aria-label="Руль вправо"><svg class="ar" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1v8l7-4z"/></svg></button></section>
+  <section class="dash">
+    <div class="speed"><strong id="speed">0</strong><small id="lim">км/ч</small></div>
+    <div class="gauges">
+      <div class="model"><b id="model"></b><em id="ebadge" hidden>Это электробус</em></div>
+      <label><span id="fuelName">Топливо</span><i><u id="fuel"></u></i><b id="fuelN"></b></label>
+      <label><span>Состояние</span><i><u id="cond"></u></i><b id="condN"></b></label>
+      <label id="paxRow"><span id="paxName">Пассажиры</span><i><u id="pax"></u></i><b id="paxN"></b></label>
+    </div>
+    <div class="lamps"><i id="lL"><svg class="ar" viewBox="0 0 10 10" aria-hidden="true"><path d="M8 1v8L1 5z"/></svg></i><i id="lD">двери</i><i id="lE" title="Торможение мотором">мотор</i><i id="lH">фары</i><i id="lS">салон</i><i id="lR"><svg class="ar" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1v8l7-4z"/></svg></i></div>
+  </section>
+  <section class="controls">
+    <div class="acts"><button data-act="left" aria-label="Левый поворотник">◁ <kbd>Q</kbd></button><button data-act="right" aria-label="Правый поворотник">▷ <kbd>E</kbd></button><button data-act="doors" id="bDoors" class="wide">Двери <kbd>F</kbd></button><div id="doorSel" role="group" aria-label="Какие двери открывать"></div><button data-act="fix" id="bFix" class="wide" hidden>Ремонт на СТО <kbd>Y</kbd></button><button data-act="phone" id="bTaxi" class="wide" hidden>Такси: на линию <kbd>Z</kbd></button><button data-act="walk" id="bWalk" class="wide">Выйти из автобуса <kbd>Enter</kbd></button><button data-act="hold" id="bHold" hidden>Багажник <kbd>R</kbd></button><button data-act="horn">Сигнал <kbd>H</kbd></button><button data-act="lights">Фары <kbd>L</kbd></button><button data-act="hazard" id="bHaz">Аварийка <kbd>X</kbd></button><button data-act="salon" id="bSalon">Салон <kbd>K</kbd></button><button data-act="garland" id="bGar" class="wide" hidden>Гирлянда <kbd>B</kbd></button><button data-act="beacon" id="bBeacon" class="wide" hidden>Маячки <kbd>B</kbd></button><button data-act="siren" id="bSiren" hidden>Сирена <kbd>V</kbd></button></div>
+    <div class="foot"><button data-act="metro" id="bMetro" class="wide" hidden>Войти в метро <kbd>Enter</kbd></button><button data-act="walk" id="bWalk2" class="wide">Сесть в автобус <kbd>Enter</kbd></button><button data-act="camera">Камера <kbd>C</kbd></button><button data-act="phone">Телефон <kbd>Z</kbd></button><button data-act="run" id="bRun">Бег <kbd>Shift</kbd></button><button data-act="wear">Одежда</button><button data-act="doors" class="rv">Крышка <kbd>F</kbd></button><button data-act="hazard" class="rv">Аварийка <kbd>X</kbd></button><button data-act="lights" class="rv">Фары <kbd>L</kbd></button><button data-act="salon" class="rv">Флажок <kbd>K</kbd></button><button data-act="left" class="rv" aria-label="Левый поворотник">◁ <kbd>Q</kbd></button><button data-act="right" class="rv" aria-label="Правый поворотник">▷ <kbd>E</kbd></button></div>
+    <div class="pedals"><button data-hold="down">Тормоз</button><button data-hold="up">Газ</button></div>
+  </section>
+</div>
+
+<div id="garage">
+  <header>
+    <h1>Эволюция ПАЗика</h1>
+    <nav id="tabs" role="tablist"></nav>
+    <button id="tRail">Электрички</button>
+    <div class="cash"><strong id="gMoney"></strong></div>
+  </header>
+  <aside id="list"></aside>
+  <section id="card"></section>
+  <footer>
+    <div id="routes"></div>
+    <div class="tools"><button id="tDoors">Двери</button><button id="tHold" hidden>Багажник</button><button id="tXray">Заглянуть внутрь</button><button id="tLights">Фары</button><button id="tBeacon" hidden>Маячки</button><button id="tGar" hidden>Гирлянда</button><button data-full>Во весь экран</button><button id="tCheat">Читы</button><label><input type="checkbox" id="free"> Свободный режим: всё открыто, без топлива и ремонта</label></div>
+  </footer>
+</div>
+
+<div id="flash"></div>
+<div id="splash"><div><small id="sFrom"></small><strong id="sYear">1984</strong><span id="sName"></span></div></div>
+<div id="fade"><span></span></div>
+
+<dialog id="pause" class="menu"><h2>Пауза</h2><button data-close>Продолжить</button><label class="seat"><span>Кресло: дальше от руля</span><input type="range" id="seat" min="-20" max="45" step="1"><span>ближе</span></label><label class="seat"><span>Кресло: ниже</span><input type="range" id="seatY" min="-15" max="25" step="1"><span>выше</span></label><label class="seat"><span>Руль: медленнее</span><input type="range" id="steerK" min="40" max="200" step="10" aria-label="Скорость поворота руля"><span>быстрее, <b id="steerT">100%</b></span></label><div class="load"><span>Размер кнопок и приборов</span><div id="uisize"></div></div><div class="load"><span>Зеркала на экране, вид из кабины</span><div id="mirs"></div></div><div class="load"><span>Машины на дорогах</span><div id="load"></div></div><button data-full class="alt">Во весь экран</button><button type="button" data-marks class="alt"></button><button id="pSound" class="alt">Выключить звук</button><button id="pHero" class="alt">Одежда персонажа</button><button id="pHelp" class="alt">Как водить</button><button id="pDepot" class="alt">Вернуться в депо</button></dialog>
+<dialog id="result"></dialog>
+<dialog id="metro" aria-label="Метро"></dialog>
+<dialog id="taxi" aria-label="Такси"></dialog>
+<section id="offer" hidden aria-live="assertive"><small>Новый заказ</small><b id="offP"></b><strong id="offT"></strong><span id="offI"></span><i><u id="offB"></u></i><div><button type="button" class="yes" onclick="SND.init();TAXI.accept();this.blur()">Принять <kbd>Z</kbd></button><button type="button" onclick="TAXI.skip();this.blur()">Пропустить</button></div></section>
+<button id="taxiNow" onclick="TAXI.now();this.blur()" hidden>Сразу на место</button><i id="aim" aria-hidden="true"></i>
+<dialog id="scene" aria-label="Разговор"></dialog>
+<dialog id="etrain"></dialog>
+<dialog id="hero" aria-label="Одежда персонажа"><canvas id="heroView"></canvas><div class="hside"><h2>Дядя Ваня</h2><p id="heroNote" role="status">Фигуру можно крутить мышью или пальцем.</p><div id="heroRows"></div><button data-close>Готово</button></div></dialog>
+<dialog id="cheats" class="menu"><h2>Читы на деньги</h2><p>Деньги придут сразу, автобусы и миссии не изменятся.</p><button data-cheat="5000">+5 000 ₽</button><button data-cheat="25000">+25 000 ₽</button><button data-cheat="100000">+100 000 ₽</button><button data-close class="alt">Закрыть</button></dialog>
+<dialog id="help">
+  <h2>Как водить</h2>
+  <p>Езжайте по стрелкам, останавливайтесь в жёлтой зоне, открывайте двери и собирайте плату за проезд. На заработанное покупайте автобусы. Пересели на машину нового поколения — и город вокруг тоже перешёл в её эпоху.</p>
+  <dl><dt>W S / ↑ ↓</dt><dd>газ, тормоз и задний ход; задний ход: стоя держать секунду</dd><dt>A D / ← →</dt><dd>руль</dd><dt>Пробел</dt><dd>ручник</dd><dt>F</dt><dd>двери</dd><dt>1 … 5</dt><dd>выбрать, какие двери открывать</dd><dt>[ ]</dt><dd>кресло ниже и выше, в кабине</dd><dt>N</dt><dd>радио: следующая волна или выключить</dd><dt>Y</dt><dd>ремонт на СТО при заправке</dd><dt>R</dt><dd>багажник междугороднего</dd><dt>Q E</dt><dd>поворотники</dd><dt>H</dt><dd>сигнал</dd><dt>C</dt><dd>камера: сзади, из кабины, сверху</dd><dt>Enter</dt><dd>выйти из автобуса и сесть обратно</dd><dt>Прогулка</dt><dd>выберите её в депо: без маршрута и штрафов. Enter — выйти, пересесть в свою машину или в автобус, T пешком — подогнать машину поближе</dd><dt>Пешком</dt><dd>щёлкните по картинке, и мышь поворачивает голову, Esc её отпускает. W S — вперёд и назад, A D — боком, Shift или двойное W — бег, пробел — прыжок, C — вид от первого или третьего лица</dd><dt>Телефон</dt><dd>Z с 2010-х: «Еда», «Такси», «Карты» с навигатором, «Дом». Новый заказ такси звонит, Z его принимает</dd><dt>Деньги за путь</dt><dd>каждые 2 км за рулём приносят 10 ₽</dd><dt>Такси</dt><dd>на прогулке Z: пешком — вызвать машину и поставить точку на карте, поработать таксистом или водить ровер (Q и E — поворотники, X — аварийка, F — крышка, L — фары, K — флажок); за рулём своей машины — выйти на линию</dd><dt>L</dt><dd>фары</dd><dt>O</dt><dd>дворники</dd><dt>I</dt><dd>обдув, чтобы стекло не потело</dd><dt>J</dt><dd>погода</dd><dt>+ − или колесо мыши</dt><dd>в кабине: ближе к рулю или дальше</dd><dt>Мышь в кабине</dt><dd>осмотреться, нажимать кнопки на пульте</dd><dt>X</dt><dd>аварийка</dd><dt>K</dt><dd>свет в салоне, нужен ночью</dd><dt>B</dt><dd>маячки (школьный, аварийный, полиция, МЧС, пожарные)</dd><dt>V</dt><dd>сирена: полиция, МЧС, пожарные</dd><dt>G</dt><dd>депо: гараж, ремонт, миссии</dd><dt>T</dt><dd>эвакуатор, если застряли или пустой бак</dd><dt>M</dt><dd>звук</dd><dt>U</dt><dd>во весь экран</dd><dt>P или Esc</dt><dd>пауза</dd></dl>
+  <p>На АЗС автобус с мотором встаёт у колонки под козырьком, и заправка начинается сама. Электробус проезжает на дальнюю полосу: там на крышу опускается пантограф. На этой же полосе СТО, ремонт дешевле, чем в депо. У каждого автобуса есть своя миссия, она выбирается в депо рядом с маршрутами. На улицах останавливайтесь только на остановках, рабочих и пациентов забирайте во дворах. Из левой полосы на светофоре поворачивают налево по стрелке, из правой едут прямо и направо. Красный асфальт с буквой «А» — улица только для автобусов. Полиции, МЧС и пожарным с маячками можно на красный, а под сирену машины прижимаются к обочине. За красный свет, аварии и непропущенных пешеходов — штраф. Поворотник при отъезде от остановки приносит 15 ₽. В городе ограничение 60 км/ч, на трассе между городами 120. На стоянке у трассы достаточно открыть двери и подождать пассажиров.</p>
+  <button id="helpOk">Понятно</button>
+</dialog>
+<noscript>Для игры нужен JavaScript.</noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script>window.THREE || document.write('<script src="vendor/three.min.js"><\/script>')</script>
+<script>/* скрипты всегда свежие: без этого браузер может показать старую версию из кэша */
+for (const n of ['config', 'kit', 'cab', 'buses', 'niva', 'yards', 'elektrichki', 'crossing', 'branch', 'trains', 'planes', 'airport', 'vokzal', 'rail', 'decor', 'newcity', 'mall', 'city', 'folk', 'rover', 'pet', 'home', 'addr', 'avenue', 'weather', 'audio', 'radio', 'marks', 'ui', 'missions', 'rescue', 'stories', 'stories2', 'stories3', 'story', 'events', 'driver', 'game', 'walk', 'metro', 'taxi', 'phone', 'talk', 'pad']) document.write('<script src="js/' + n + '.js?' + Date.now() + '"><\/script>');</script>
+<script>(document.fonts && document.fonts.load ? Promise.race([Promise.all(['700 20px "PT Sans Narrow"', '700 20px "PT Sans Caption"', '700 20px "PT Sans"'].map(f => document.fonts.load(f, 'ПАЗик'))), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).catch(() => 0).then(() => GAME.init());</script>
+</body>
+</html>
