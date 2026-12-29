@@ -24,7 +24,7 @@ body[data-mode=drive] #hud{display:block}
 .wallet{background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);padding:7px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .wallet strong{font:700 24px/1.1 var(--head);font-variant-numeric:tabular-nums}.wallet span{font-size:13px;color:var(--soft);white-space:nowrap}
 #map{width:100%;border-radius:var(--r);box-shadow:var(--shadow);background:var(--panel);display:block}
-.mini{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mini button{padding:7px 4px;font-size:13px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mini button{padding:7px 4px;font-size:13px}.mini [data-act=help]{grid-column:2}
 #toasts{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(440px,36vw)}
 #toasts div{background:var(--panel);border-radius:var(--r);box-shadow:var(--shadow);padding:8px 16px;text-align:center;font-weight:700;border-bottom:4px solid var(--acc);animation:in .25s ease-out}
 #toasts .good{border-color:#3f9a55}#toasts .bad{border-color:#cf3527}

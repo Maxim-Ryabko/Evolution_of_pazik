@@ -10,13 +10,14 @@
 <script>document.write('<link rel="stylesheet" href="css/style.css?' + Date.now() + '">');</script>
 <link rel="manifest" href="../manifest.json">
 <meta name="theme-color" content="#24332d">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="ПАЗик">
-<link rel="apple-touch-icon" sizes="180x180" href="../icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Вы выходите?">
+<link rel="apple-touch-icon" sizes="180x180" href="../icons/logos/logo5-180.png">
+<script>window.appLogo = n => { document.querySelector('link[rel=apple-touch-icon]').href = '../icons/logos/logo' + n + '-180.png'; document.querySelector('link[rel=manifest]').href = '../manifest-' + n + '.json'; }; try { const n = localStorage.getItem('app-logo'); if (/^(5|0|1|3)$/.test(n)) appLogo(n); } catch (e) {}</script>
 <script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) addEventListener('load', () => navigator.serviceWorker.register('../service-worker.js', { updateViaCache: 'none' }).catch(() => 0));</script>
 <style>@media (max-width:950px){header h1{display:none!important}}</style>
 <script>if (window.top === window) addEventListener('DOMContentLoaded', () => { const h = document.querySelector('header'), a = document.createElement('a'); if (!h) return; a.href = '../index.html'; a.textContent = '☰'; a.setAttribute('aria-label', 'Меню трёх игр'); a.style.cssText = 'flex:none;align-self:center;padding:6px 12px;font-size:22px;line-height:1;color:inherit;text-decoration:none'; h.prepend(a); });</script>
 <style>#ver{display:none}@media (pointer:coarse){#ver{display:block;position:fixed;z-index:60;top:max(0px,calc(env(safe-area-inset-top) - 9px));right:max(10px,calc(env(safe-area-inset-right) - 12px));font:bold 8px/8px Arial,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;opacity:.7;pointer-events:none}}</style>
-<script>if (window.top === window) addEventListener('DOMContentLoaded', () => { const v = document.createElement('div'); v.id = 'ver'; v.textContent = 'Версия 2.0'; document.body.append(v); });</script>
+<script>if (window.top === window) addEventListener('DOMContentLoaded', () => { const v = document.createElement('div'); v.id = 'ver'; v.textContent = 'Версия 2.1'; document.body.append(v); });</script>
 </head>
 <body data-mode="depot" data-era="e57">
 <canvas id="view"></canvas>
