@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Эволюция метро</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%231f9d7a'/><path d='M6 23 11 8l5 9 5-9 5 15h-5l-1.500-6L16 23l-3.500-6L11 23z' fill='white'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +15,8 @@
 <script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) addEventListener('load', () => navigator.serviceWorker.register('../service-worker.js', { updateViaCache: 'none' }).catch(() => 0));</script>
 <style>@media (max-width:950px){header h1{display:none!important}}</style>
 <script>if (window.top === window) addEventListener('DOMContentLoaded', () => { const h = document.querySelector('header'), a = document.createElement('a'); if (!h) return; a.href = '../index.html'; a.textContent = '☰'; a.setAttribute('aria-label', 'Меню трёх игр'); a.style.cssText = 'flex:none;align-self:center;padding:6px 12px;font-size:22px;line-height:1;color:inherit;text-decoration:none'; h.prepend(a); });</script>
+<style>#ver{display:none}@media (pointer:coarse){#ver{display:block;position:fixed;z-index:60;top:max(0px,calc(env(safe-area-inset-top) - 9px));right:max(10px,calc(env(safe-area-inset-right) - 12px));font:bold 8px/8px Arial,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;opacity:.7;pointer-events:none}}</style>
+<script>if (window.top === window) addEventListener('DOMContentLoaded', () => { const v = document.createElement('div'); v.id = 'ver'; v.textContent = 'Версия 2.0'; document.body.append(v); });</script>
 </head>
 <body data-mode="depot" data-era="a">
 <canvas id="view"></canvas>

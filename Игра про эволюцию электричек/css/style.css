@@ -130,3 +130,19 @@ body[data-mode=depot] #depot{display:block}
  .info{left:8px;bottom:8px;width:250px}.info button{padding:6px 2px;font-size:11px}.dash{bottom:auto;top:74px;left:8px}.incab .dash{display:none}.incab .info{bottom:8px}
  #depot header{height:44px;gap:8px}#depot header .snd{display:none}#depot header>.full{white-space:nowrap;font-size:13px;padding:5px 9px}#depot h1{font-size:19px;white-space:nowrap}#tabs button small{display:none}#tabs button{white-space:nowrap}
  #list,#card{top:52px}#list{width:180px}#list button{padding:4px 10px}#list b{font-size:16px}#list small{font-size:11.5px}#card{width:250px;max-height:calc(100% - 136px);padding:10px 12px}#depot footer{left:200px;right:8px;bottom:8px}#shifts small{display:none}#shifts button{padding:6px 10px}#go{height:56px}.tools label{display:none}}
+/* ---- Вырез iPhone: картинка до края экрана, а панели отступают сами, числа как в автобусах ---- */
+body{--sl:max(8px,calc(env(safe-area-inset-left) - 12px));--sr:max(8px,calc(env(safe-area-inset-right) - 12px));--sb:max(8px,calc(env(safe-area-inset-bottom) - 6px));--st:max(8px,env(safe-area-inset-top))}
+@media (max-width:760px),(max-height:520px){
+ #hud,#depot{left:calc(var(--sl) - 8px);right:calc(var(--sr) - 8px);top:calc(var(--st) - 8px);bottom:calc(var(--sb) - 8px)}
+ #modal{padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+ #depot header{left:calc(8px - var(--sl));right:calc(8px - var(--sr));top:calc(8px - var(--st));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ #hud button.down{background:var(--acc);color:var(--on)}
+ /* «Пауза» крупная и всегда в углу */
+ .top nav{display:contents}.top{gap:6px;align-items:center}.top [data-act=pause]{min-width:58px;height:44px;font-size:15px;order:9}}
+@media (max-width:760px){#depot header{padding-top:var(--st)}.top{grid-template-columns:auto auto}.top strong{order:1;font-size:17px;padding:5px 8px}.top [data-act=pause]{order:2}.top [data-act=camera],.top [data-act=sound]{order:3;min-height:32px;width:100%}}
+@media (max-height:520px) and (min-width:700px) and (orientation:landscape){#depot header{height:calc(36px + var(--st));padding-top:calc(var(--st) - 8px)}.top{grid-auto-flow:column}.top nav button{min-height:36px}#list{left:8px}#card{right:8px}#depot footer{left:196px;right:8px}#shifts{gap:6px;margin-right:66px}}
+/* конец блока про вырез */
+@media (pointer:coarse){.full,[data-act=full]{display:none!important}} /* на телефоне игра и так во весь экран */
+
+/* «Открыть все» в читах: на время проверки, перед настоящим выпуском убрать вместе с label в окне «Читы» */
+.allopen{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 14px;box-sizing:border-box;border-radius:8px;background:rgba(0,0,0,.1);font-weight:700;font-size:18px;text-align:left;cursor:pointer}.allopen input{flex:none;width:26px;height:26px;margin:0}.allopen small{display:block;font-weight:400;font-size:14px}

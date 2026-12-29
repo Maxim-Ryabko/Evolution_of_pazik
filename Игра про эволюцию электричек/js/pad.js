@@ -32,7 +32,7 @@ function scope() {
 function where() {
   if (!window.GAME || !GAME.mode) return 'none'; if (KIND === 'bus' && window.METRO && METRO.on && $('metroWin')) return 'frame';
   if (scope()) return 'menu'; if (GAME.mode === 'garage' || GAME.mode === 'depot') return 'menu'; if (pick) return 'menu';
-  if (KIND !== 'bus') return KIND; return GAME.mode === 'train' ? 'ride' : WALK.on ? 'walk' : 'bus';
+  if (KIND !== 'bus') return KIND; return GAME.mode === 'train' ? 'ride' : WALK.on || window.CONTROL && CONTROL.on ? 'walk' : 'bus';
 }
 const seenKey = list => { for (const [id, code] of list) if (vis($(id))) return code; return null; };
 const extra = () => seenKey([['bFix', 'KeyY'], ['bHold', 'KeyR'], ['bSiren', 'KeyV'], ['bBeacon', 'KeyB'], ['bGar', 'KeyB']]) || 'KeyK';

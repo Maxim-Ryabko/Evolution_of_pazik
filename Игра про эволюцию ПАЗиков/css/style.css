@@ -216,23 +216,23 @@ body:has(#scene[open]) #hint{opacity:0}
  .mini{display:none}.more .mini{display:grid;position:absolute;z-index:6;right:0;top:calc(100% + 6px);width:290px;grid-template-columns:repeat(3,1fr)!important;gap:6px;padding:8px;background:var(--panel);border-radius:var(--r);box-shadow:0 6px 24px #0007}
  .mini button{grid-column:auto!important;min-height:42px;padding:2px!important;font-size:13px!important}.mini button[data-act=help],.mini .ph{display:block!important}.mini [data-act=camera]{display:none}.onfoot .mini .ph,body[data-mode=train] .mini .ph{display:none!important}
  .plate{left:var(--sl);top:var(--st);max-width:calc(100vw - 236px - var(--sl) - var(--sr))}.plate>b{font-size:24px;min-width:38px;padding:0 7px}.plate>b svg{width:26px;height:26px}.plate div{padding:4px 10px 5px 8px}.plate small{font-size:11px}.plate strong{font-size:17px}.plate span{font-size:12px}
- .steer{left:var(--sl);bottom:var(--sb);gap:8px}.steer button{width:66px!important;height:62px!important;font-size:22px}
- .controls{right:var(--sr);bottom:var(--sb);width:208px!important;gap:6px}.pedals{gap:6px}.pedals button{height:58px!important;font-size:16px}
- .controls .acts{grid-template-columns:repeat(4,1fr)!important;gap:5px}.controls .acts button{padding:0 2px!important;min-height:34px;font:700 15px/1.05 var(--head)!important}.controls .acts [data-act=horn]{grid-column:span 2;order:-1}.controls .acts :is([data-act=left],[data-act=right]){order:-2}
+ .steer{left:var(--sl);bottom:var(--sb);gap:8px}.steer button{width:66px!important;height:calc(62px + var(--bh))!important;font-size:calc(22px + var(--bh)/3)}
+ .controls{right:var(--sr);bottom:var(--sb);width:208px!important;gap:6px}.pedals{gap:6px}.pedals button{height:calc(58px + var(--bh))!important;font-size:calc(16px + var(--bh)/6)}
+ .controls .acts{grid-template-columns:repeat(4,1fr)!important;gap:5px}.controls .acts button{padding:0 2px!important;min-height:calc(34px + var(--bh)/2.6);font:700 calc(15px + var(--bh)/10)/1.05 var(--head)!important}.controls .acts [data-act=horn]{grid-column:span 2;order:-1}.controls .acts :is([data-act=left],[data-act=right]){order:-2}
  .controls .acts :is([data-act=lights],[data-act=hazard],#bSalon):not(.need){display:none}.controls .acts #bSalon.need{grid-column:span 4}.controls .acts #bHold{grid-column:span 4}.controls .acts :is(#bFix,#bGar,#bBeacon){grid-column:span 4}
  #doorSel{grid-column:span 4;order:2}.controls .acts #doorSel button{min-height:26px}
  .foot{grid-template-columns:1fr 1fr!important;gap:5px}.foot button{min-height:34px;padding:0 2px!important;font-size:13px!important}.foot .wide{grid-column:span 2;font-size:14px!important}.foot [data-act=camera]{display:block}
- .dash{top:auto;right:auto;transform:none;bottom:var(--sb);left:calc(var(--sl) + 150px);width:auto;max-width:none;overflow:visible;grid-template-columns:auto 112px;gap:0 10px;padding:5px 10px 4px}
+ .dash{top:auto;right:auto;transform:none;bottom:var(--sb);left:calc(var(--sl) + var(--sw) + 10px);width:auto;max-width:none;overflow:visible;grid-template-columns:auto 112px;gap:0 10px;padding:5px 10px 4px}
  .dash .model{display:none}.speed{min-width:50px}.speed strong{font-size:32px}.speed small{font-size:10.5px;white-space:nowrap}
  .gauges label{grid-template-columns:62px 1fr!important;gap:6px;font-size:11px;line-height:1.35}.gauges label i{grid-column:auto!important;grid-row:auto!important;height:6px}.gauges label b{display:none}.lamps{gap:9px;font-size:10.5px;line-height:1.3}
- .incab .dash{bottom:calc(var(--sb) + 70px);left:var(--sl);grid-template-columns:auto 80px;padding:4px 8px}.incab .dash .lamps{display:none}.incab .gauges label:not(#paxRow){display:none}.incab .gauges{align-self:center}.incab .gauges label{grid-template-columns:1fr!important;gap:1px}.incab .speed strong{font-size:26px}
+ .incab .dash{bottom:calc(var(--sb) + var(--sh) + 8px);left:var(--sl);grid-template-columns:auto 80px;padding:4px 8px}.incab .dash .lamps{display:none}.incab .gauges label:not(#paxRow){display:none}.incab .gauges{align-self:center}.incab .gauges label{grid-template-columns:1fr!important;gap:1px}.incab .speed strong{font-size:26px}
  #toasts div{font-size:13px;padding:5px 10px;border-bottom-width:3px}#hint{font-size:15px;padding:6px 12px}
  .edash{left:var(--sl);bottom:var(--sb)}.econtrols{right:var(--sr);bottom:var(--sb)}.econtrols .acts{width:176px;grid-template-columns:1fr 1fr;gap:5px}.econtrols .acts button{min-height:36px;padding:2px 3px;font-size:12.5px;line-height:1.1}}
 @media (max-height:500px) and (orientation:landscape){
  .plate{max-width:32vw}#toasts{top:var(--st);left:calc(50% - 10px);transform:translateX(-50%);width:min(300px,29vw);justify-items:center}#hint{left:calc(50% - 34px);bottom:92px;top:auto;max-width:44vw}.incab #hint{bottom:14px}
  #chat{left:var(--sl);top:66px;width:min(46vw,440px)}}
 @media (max-width:700px) and (orientation:portrait){
- .dash{left:var(--sl);bottom:calc(var(--sb) + 72px);grid-template-columns:auto 80px;gap:0 6px;padding:5px 8px;max-width:calc(100vw - 236px + 26px)}.gauges label{grid-template-columns:1fr!important;gap:0}.gauges label i{height:4px}
+ .dash{left:var(--sl);bottom:calc(var(--sb) + var(--sh) + 10px);grid-template-columns:auto 80px;gap:0 6px;padding:5px 8px;max-width:calc(100vw - 236px + 26px)}.gauges label{grid-template-columns:1fr!important;gap:0}.gauges label i{height:4px}
  .top{width:180px!important;grid-template-columns:1fr 78px}#map{width:78px!important}.quick{grid-template-columns:1fr;gap:4px}.quick button{min-height:32px}.plate{max-width:calc(100vw - 206px)}.controls{width:200px!important}.steer button{width:64px!important}#toasts{top:104px}#hint{bottom:auto;top:44%}}
 @media (max-height:500px) and (orientation:landscape){
  #garage header{height:42px;flex-wrap:nowrap;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));gap:0 10px;align-items:stretch}#garage h1{display:none}#tabs{order:0;flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none}#tabs button{flex:none;white-space:nowrap;padding:8px 8px;font-size:15px}#tRail{font-size:14px;padding:4px 10px}#garage header .cash{font-size:16px}
@@ -280,3 +280,54 @@ body{--ui:1}body[data-ui=s]{--ui:.84}body[data-ui=l]{--ui:1.16}
 
 .tfind{font:400 17px/1.2 var(--body,Arial);padding:10px 12px;border:2px solid #234a3e;border-radius:8px;background:#fff;color:#1d2a26;width:100%;min-width:0}
 @media(max-height:500px) and (orientation:landscape){.papps{grid-template-columns:repeat(5,1fr)}.tfind{font-size:16px;padding:7px 9px}}
+
+/* ---- Субтитры радио: рамка как у реплик персонажей, на том же месте; персонаж важнее ---- */
+#radiosay{position:absolute;left:16px;top:112px;width:min(350px,40vw);background:#14181be6;color:#fff;border-radius:var(--r);padding:10px 16px;pointer-events:none}#radiosay[hidden],body:has(#chat:not([hidden])) #radiosay,body:has(#call:not([hidden])) #radiosay,body:has(#scene[open]) #radiosay{display:none}#radiosay b{color:#ffd23a;font-size:14px}#radiosay p{font-size:17px;line-height:1.3;margin:3px 0 0}
+@media (max-width:860px){#radiosay{left:8px;width:58vw;padding:7px 11px}#radiosay p{font-size:14px}body:has(#toasts>*) #radiosay{top:176px}}
+@media (max-height:480px) and (orientation:landscape){#radiosay{left:var(--sl,8px);top:66px;width:min(34vw,340px)}#radiosay b{font-size:12px}#radiosay p{font-size:14px}body:has(#toasts>*) #radiosay{top:66px}}
+#list .saga small{display:block;font:400 14px/1.3 var(--body);color:#6d6a5c;margin-top:2px}
+/* Режим контролёра: салон автобуса, билет крупно, кнопки «Билет» и «Два звонка» */
+.ctla{display:none;gap:6px;grid-template-columns:1fr 1fr}.ctla button{padding:12px 4px;font-size:16px}#hud .ctla button.need{background:#ffd23a;color:#1c1c1c}
+.ctl .ctla{display:grid}.ctl .controls .acts,.ctl .controls .foot,.ctl .dash,.ctl .mini [data-act=tow]{display:none!important}.ctl #scene .cam{display:none}
+@media (hover:hover) and (pointer:fine){.ctl .steer,.ctl .pedals{display:none}}
+#ticket{margin:auto auto 26px;max-width:440px;width:calc(100vw - 24px);padding:14px 18px 16px;background:var(--panel);color:var(--ink)}#ticket::backdrop{background:linear-gradient(#0000 45%,#0007)}
+#ticket .day{display:block;text-align:center;font:700 17px/1.2 var(--head);margin-bottom:10px}
+.tk{position:relative;margin:0 auto 14px;padding:12px 18px 10px;max-width:330px;color:#26302c;font-family:var(--head)}.tk strong{display:block;font-size:25px;line-height:1.05}.tk small{display:block;font-size:15px;opacity:.8;margin-bottom:7px}.tkr{display:flex;justify-content:space-between;gap:12px;font-size:19px;line-height:1.3;border-top:1px dashed #0003}.tk i{display:block;font:15px/1.3 monospace;opacity:.75;margin-top:6px}
+.tk.ticket{background:#f4f0e0;box-shadow:0 2px 8px #0004;border-left:7px dotted #c9c1a4}
+.tk.pass{background:linear-gradient(120deg,#cfe3ef,#f3e6c8);border:2px solid #4a6a8c;border-radius:8px;box-shadow:0 2px 8px #0004}.tk.pass .big{font-weight:700}.tk em{position:absolute;right:12px;top:7px;width:54px;height:54px;box-sizing:border-box;border:3px solid #2f4fa8aa;border-radius:50%;color:#2f4fa8;font:700 10px/1 var(--head);display:grid;place-items:center;transform:rotate(-14deg);opacity:.75}
+.tk.card{background:#1b2226;color:#a8f0b4;border-radius:12px;border:4px solid #3a454b;font-family:monospace}.tk.card strong{font-size:19px}.tk.card .tkr{border-color:#ffffff2b}
+.tk.none{text-align:center;background:#0000000d;border:2px dashed #0004;border-radius:8px;padding:18px}.tk.none p{font-size:24px;font-weight:700;margin:0 0 4px}
+.tka{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tka button{padding:12px 8px;font-size:17px;margin:0}.tka button:last-child:nth-child(4){grid-column:span 2}.tka .yes{grid-column:span 2;background:#2f7a4f;color:#fff}.tka kbd{margin-left:6px}
+body[data-era=y2020] #ticket{color:var(--ink)}
+@media (pointer:coarse){.tka kbd,.ctla kbd{display:none}}
+@media (max-height:520px) and (orientation:landscape){#ticket{margin:auto auto 6px;max-width:640px;padding:8px 14px 10px}#ticket[open]{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:center}#ticket .day{grid-column:span 2;margin-bottom:6px;font-size:15px}#ticket .tk em{width:42px;height:42px;top:4px;font-size:8px}.tk{margin:0;padding:8px 14px}.tk strong{font-size:20px}.tkr{font-size:16px}.tk i{font-size:12px;margin-top:3px}.tka{gap:6px}.tka button{padding:9px 6px;font-size:15px}}
+/* Разделы «Прогулки» и ливреи грузовиков */
+#list .kinds{display:grid;gap:6px;margin:0 0 12px 12px}#list .kinds button{display:block;width:100%;min-height:44px;text-align:center;background:#e4dbc1;border-radius:6px;padding:8px;font:700 17px/1.15 var(--head);color:#1d2a26}#list .kinds button[aria-pressed=true]{background:#234a3e;color:#fff}
+.livs.cargo small{display:block;color:#6d6a5c;font-size:13.5px}.livs .yrs button:disabled{opacity:.4}
+@media (max-width:700px),(max-height:500px) and (orientation:landscape){.cta.duo{grid-template-columns:1.2fr 1fr;gap:6px;order:2}.cta.duo button{padding:6px 4px;font-size:16px;line-height:1.1;min-height:46px}#card:has(.duo)>:is(p,dl){order:1}}
+@media (max-width:700px) and (orientation:portrait){.dash{grid-template-columns:auto 72px}.lamps{gap:6px}.cta.duo{bottom:-12px;margin-bottom:-12px;padding-bottom:14px}}
+@media (max-width:860px){#list .kinds{position:fixed;left:0;right:0;bottom:calc(44vh + 74px);margin:0;padding:6px 8px 0;background:var(--gp);grid-template-columns:1fr 1fr}#list .kinds button{min-height:40px;font-size:16px;padding:6px}#garage:has(.kinds) footer{bottom:calc(44vh + 124px)}}
+@media (max-height:500px) and (orientation:landscape){#list .kinds{position:static;grid-template-columns:1fr;margin:0 0 8px 6px;padding:0}#list .kinds button{min-height:38px;font-size:15px}#garage:has(.kinds) footer{bottom:0}#list .shut small{white-space:normal}}
+
+/* Размер кнопок действует и в гараже. На телефоне игра и так во весь экран, кнопка не нужна */
+body[data-ui=s] :is(.tools,#routes,#card .cta){zoom:.87}body[data-ui=l] :is(.tools,#routes,#card .cta){zoom:1.16}body[data-ui=xl] :is(.tools,#routes,#card .cta){zoom:1.28}
+@media (pointer:coarse){[data-full],[data-act=full]{display:none!important}}
+/* Пауза на телефоне всегда на виду, слева вверху */
+#bPause,.lighttip{display:none}.lighttip{margin:0;font-size:14px;line-height:1.3}
+@media (max-width:700px),(max-height:500px) and (orientation:landscape){#bPause{display:grid;place-items:center;flex:none;width:44px;min-height:44px;padding:0;border:0;border-radius:0;font-size:19px;background:none;color:inherit;cursor:pointer}body[data-mode=train] #bPause{display:none}.lighttip{display:block}}
+/* Крупные размеры на телефоне: кнопки растут в высоту, в ширину места нет. --sw и --sh: место под стрелки или руль */
+body{--bh:0px;--wd:132px;--sw:140px;--sh:calc(62px + var(--bh))}
+@media (max-width:700px) and (orientation:portrait){body[data-ui=l]{--bh:20px;--wd:138px}body[data-ui=xl]{--bh:42px;--wd:142px}}
+@media (max-height:500px) and (orientation:landscape){body[data-ui=l]{--bh:4px}body[data-ui=xl]{--bh:14px;--wd:146px}}
+body.wheel:not(.onfoot){--sw:var(--wd);--sh:var(--wd)}
+#wheel,.steerpick{display:none}#wheel{pointer-events:auto;width:var(--wd);height:var(--wd);border-radius:50%;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);touch-action:none;cursor:grab}#wheel svg{display:block;width:100%;height:100%;padding:3px;box-sizing:border-box;pointer-events:none}
+@media (max-width:700px),(max-height:500px) and (orientation:landscape),(pointer:coarse){.steerpick{display:grid}body.wheel:not(.onfoot) #wheel{display:block}body.wheel:not(.onfoot) .steer button{display:none}}
+.onfoot #mWheel{display:none!important}
+@media (max-width:700px),(max-height:500px) and (orientation:landscape){body #chat,body #radiosay,body:has(#toasts>*) #radiosay{top:var(--pb,112px)}}
+@media (max-width:700px) and (orientation:portrait){body:has(#toasts>*) #radiosay{top:max(176px,var(--pb,112px))}}
+@media (max-height:500px) and (orientation:landscape){.more .mini{grid-template-columns:repeat(4,1fr)!important;width:350px;max-height:70vh;overflow-y:auto;overscroll-behavior:contain}}
+@media (max-width:700px) and (orientation:portrait){dialog{max-height:calc(100dvh - 2*max(16px,env(safe-area-inset-top),env(safe-area-inset-bottom)))}} /* окна не заходят под вырез */
+
+/* «Открыть все» в читах: на время проверки, перед настоящим выпуском убрать вместе с label в окне «Читы» */
+.allopen{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 14px;box-sizing:border-box;border-radius:8px;background:rgba(0,0,0,.1);font-weight:700;font-size:18px;text-align:left;cursor:pointer}.allopen input{flex:none;width:26px;height:26px;margin:0}.allopen small{display:block;font-weight:400;font-size:14px}
+@media (max-height:500px) and (orientation:landscape){#cheats[open]{max-width:460px;grid-template-columns:repeat(3,1fr)}#cheats>:not([data-cheat]){grid-column:1/-1}#cheats button{font-size:17px;padding-left:6px;padding-right:6px}#cheats p{margin:0}}

@@ -118,6 +118,7 @@ function garland(g, S, group, api) {
 const aeroTex = (w, h, co, way) => tex(1024, Math.round(1024 * h / w), (c, W, H) => { c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.textAlign = 'left'; const F = `bold $px ${FONT}`;
   if (way) { fitText(c, 'Северный вокзал —', 10, H * .28, W - 20, H * .42, F); fitText(c, 'аэропорт Заречный', 10, H * .74, W - 20, H * .42, F); return; }
   const s = EL_ART.starTex({}).image; c.drawImage(s, 0, 0, H, H); const x = H * 1.02, tw = W - x - 12; if (way === 0) return; if (co) fitText(c, 'аэроэкспресс', x, H * .72, tw, H * .24, F); else fitText(c, 'аэроэкспресс', x, H * .7, tw, H * .24, F); });
+const mtaLow = g => g.belt - Math.min(.42, (g.belt - g.skirt) * .5);
 function sideTexture(g, S, L, side, spec) {
   const HT = g.top, len = S.zF - S.zR;
   return tex(2048, 512, (c, W, H) => {
@@ -139,6 +140,7 @@ function sideTexture(g, S, L, side, spec) {
       if (!S.front.open) { c.fillStyle = L.accent; c.beginPath(); c.moveTo(f(S.zF), Y(0)); c.lineTo(f(S.zF), Y(HT)); c.lineTo(f(S.zF - 2.7), Y(HT)); c.lineTo(f(S.zF - 1.9), Y(0)); c.fill(); }
       else { c.fillStyle = L.accent; c.beginPath(); c.moveTo(f(S.zR), Y(0)); c.lineTo(f(S.zR), Y(HT)); c.lineTo(f(S.zR + 1.1), Y(HT)); c.lineTo(f(S.zR + .5), Y(0)); c.fill(); }
     }
+    if (L.pattern === 'mta') { c.fillStyle = L.accent2; c.fillRect(0, Y(mtaLow(g)), W, H); c.fillStyle = L.accent; c.fillRect(0, Y(g.belt - .13), W, .075 * ky); } // Подмосковье: белый борт, тонкая жёлтая полоса, тёмный низ
     if (L.pattern === 'pixels') { const r = rng(7), q = .16; for (let z = S.zR; z < S.zF; z += q) for (let y = g.skirt; y < g.belt - .1; y += q) { const t = (z - S.zR) / len; if (r() < Math.pow(1 - t, 2.4) * .95) { c.fillStyle = r() < .6 ? L.accent : L.accent2; c.fillRect(Math.min(f(z), f(z + q)), Y(y + q), q * k + 1, q * ky + 1); } } }
     if (L.pattern === 'snow') paintSnow(c, W, Y, g, L, k, ky, side > 0 ? 5 : 9);
     paintStripes(c, W, g, L, Y);
@@ -162,7 +164,7 @@ function sideTexture(g, S, L, side, spec) {
     else if (g.cargo) { band(g.belt - .06, g.top - .07, L.pillars); label('ПОЧТА РОССИИ', S.zR + 2.4, 1.98, .5, '#ffffff', 3.7); label('Посылки и письма', S.zR + 2.4, 1.26, .2, '#1c4f9c', 3.2); }
     else if (g.school) { label('ДЕТИ', mid, g.belt - .32, .34, '#1b1c1d', 1.6); label('школьный автобус', S.zR + 1.15, g.belt - .24, .14, '#1b1c1d', 1.3); }
     else if (g.big) ; else if (L.pattern === 'rzd') EL_ART.rzdLogo(c, f(mid), Y(g.belt - .39), .56 * ky, k / ky, L.accent); else if (spec.badge) label(spec.badge, mid, g.belt - .42, .3, '#ffffff', Math.min(3.1, segW), '#0e6fb0');
-    else if (L.text) label(L.text, mid, g.belt - (L.textH ? .06 + L.textH / 2 : .5), L.textH || .2, L.textColor, Math.min(2.6, segW));
+    else if (L.text) label(L.text, mid, g.belt - (L.pattern === 'mta' ? .3 : L.textH ? .06 + L.textH / 2 : .5), L.textH || (L.pattern === 'mta' ? .15 : .2), L.textColor, Math.min(2.6, segW));
   });
 }
 function endTexture(g, cap, L, spec, front) {
@@ -171,6 +173,7 @@ function endTexture(g, cap, L, spec, front) {
     const { Y } = paintBands(c, W, H, HT, g, L), kx = W / g.w, ky = H / HT, X = x => W / 2 + (front ? 1 : -1) * x * kx;
     if (L.pattern === 'wave') { c.fillStyle = L.accent; const y = beltLine(g, front ? .3 : .7); c.fillRect(0, Y(y), W, H); c.fillStyle = L.accent2; c.fillRect(0, Y(y + .12), W, .12 * ky); }
     if (L.pattern === 'rzd') { c.fillStyle = L.accent; c.fillRect(0, 0, W, H); c.fillStyle = L.accent2; c.fillRect(0, Y(g.skirt + .16), W, H); }
+    if (L.pattern === 'mta') { c.fillStyle = L.accent2; c.fillRect(0, Y(front ? g.skirt + .24 : mtaLow(g)), W, H); if (!front) { c.fillStyle = L.accent; c.fillRect(0, Y(g.belt - .13), W, .075 * ky); } }
     if (L.pattern === 'swoosh' && !front) { c.fillStyle = L.accent; c.fillRect(0, 0, W, H); }
     if (L.pattern === 'pixels' && !front) { const r = rng(3); for (let x = 0; x < W; x += 64) for (let y = Y(g.belt - .1); y < H; y += 52) if (r() < .85) { c.fillStyle = r() < .6 ? L.accent : L.accent2; c.fillRect(x, y, 65, 53); } }
     if (L.pattern === 'snow') paintSnow(c, W, Y, g, L, kx, ky, front ? 3 : 4);
@@ -185,6 +188,7 @@ function endTexture(g, cap, L, spec, front) {
     if (g.school) label('ДЕТИ', front ? 1.33 : 1.36, .24, '#1b1c1d', 1.0);
     if (g.cash) label('ИНКАССАЦИЯ', front ? 1.34 : 1.42, .16, '#f2c31a', 1.4); else if (g.cargo) label('ПОЧТА РОССИИ', front ? 1.34 : 1.42, .16, '#1c4f9c', 1.6);
     if (L.pattern === 'rzd' && !front) EL_ART.rzdLogo(c, W / 2, Y(1.36), .46 * ky, kx / ky, '#ffffff'); else if (spec.badge && !front) label(spec.badge, 1.38, .2, '#ffffff', 1.32, '#0e6fb0');
+    if (L.pattern === 'mta' && !front && !spec.badge) label(L.text, g.belt + .1, .14, '#ffffff', 1.3);
     const gr = c.createLinearGradient(0, Y(g.skirt + .3), 0, Y(g.skirt)); gr.addColorStop(0, 'rgba(40,34,26,0)'); gr.addColorStop(1, 'rgba(40,34,26,.28)'); c.fillStyle = gr; c.fillRect(0, Y(g.skirt + .3), W, H);
   });
 }
@@ -318,12 +322,23 @@ const legGeo = (floor, open) => { const b = new Batch(); for (const s of [1, -1]
 const TROUSERS = ['#2b3340', '#3b4a5e', '#4a4038', '#26282b', '#55585c', '#5a4a3a'];
 const sitHead = handGeo(), sitBody = sitGeo(), sitVest = sitGeo(true), sitLegs = legGeo(.02); for (const g of [sitHead, sitBody, sitVest, sitLegs]) g.userData.shared = true;
 
-function makeBoard(text, num, style, w = 1024) {
+/* До 2015 года номер и направление на бумаге или картонке, позже на электронном табло */
+const PAPER = 'bold $px "PT Sans Narrow","Arial Narrow",Arial';
+function sheet(c, W, H, col = '#f1ead6') { // лист, приклеенный скотчем по углам
+  c.fillStyle = '#1a1c1d'; c.fillRect(0, 0, W, H); c.fillStyle = col; c.fillRect(7, 7, W - 14, H - 14); c.strokeStyle = 'rgba(120,100,60,.35)'; c.lineWidth = 3; c.strokeRect(9, 9, W - 18, H - 18);
+  c.fillStyle = 'rgba(214,196,140,.8)'; for (const [x, y] of [[0, 0], [W - 46, 0], [0, H - 22], [W - 46, H - 22]]) c.fillRect(x, y, 46, 22); c.textBaseline = 'middle'; c.textAlign = 'center';
+}
+/* Сзади только номер; без номера место пустое */
+function makeNum(num, paper) {
+  return tex(320, 160, (c, W, H) => {
+    if (!num) { c.fillStyle = '#0b0c0d'; c.fillRect(0, 0, W, H); } else if (paper) { sheet(c, W, H); c.fillStyle = '#b3201c'; fitText(c, num, W / 2, H / 2 + 6, 240, 136, PAPER); } else led(c, W, H, num, '#e9f6ff', '#0b0c0d', 22);
+  });
+}
+const makeOrder = () => tex(384, 144, (c, W, H) => { sheet(c, W, H, '#faf8ef'); c.fillStyle = '#1c1c1c'; fitText(c, 'ЗАКАЗНОЙ', W / 2, H / 2 + 6, 330, 84, PAPER); });
+function makeBoard(text, num, paper, w = 1024) {
   return tex(w, 160, (c, W, H) => {
-    if (style === 'plate') {
-      const f = 'bold $px "PT Sans Narrow","Arial Narrow",Arial'; c.fillStyle = '#f3efe2'; c.fillRect(0, 0, W, H); c.strokeStyle = '#1c1c1c'; c.lineWidth = 8; c.strokeRect(6, 6, W - 12, H - 12); c.textBaseline = 'middle'; c.textAlign = 'center';
-      if (num) { c.fillStyle = '#b3201c'; fitText(c, num, w < 1024 ? 90 : 110, H / 2 + 6, w < 1024 ? 140 : 170, 130, f); } c.fillStyle = '#1c1c1c'; fitText(c, text, num ? (w < 1024 ? 398 : 600) : W / 2, H / 2 + 6, w < 1024 ? 450 : 760, 96, f);
-    } else led(c, W, H, text, style === 'white' ? '#e9f6ff' : '#ffa51f', '#0b0c0d', num ? 26 : 18, num);
+    if (!paper) return led(c, W, H, text, '#e9f6ff', '#0b0c0d', num ? 26 : 18, num); if (!text && !num) { c.fillStyle = '#0b0c0d'; c.fillRect(0, 0, W, H); return; }
+    sheet(c, W, H); if (num) { c.fillStyle = '#b3201c'; fitText(c, num, w < 1024 ? 90 : 110, H / 2 + 6, w < 1024 ? 140 : 170, 140, PAPER); } c.fillStyle = '#1c1c1c'; fitText(c, text, num ? (w < 1024 ? 390 : 600) : W / 2, H / 2 + 6, w < 1024 ? 440 : 770, 124, PAPER);
   });
 }
 
@@ -340,6 +355,7 @@ function buildSection(spec, g, L, M, S, group, api) {
     let iv = [[a, b]];
     if (side < 0) for (const d of S.doors) { const out = []; for (const [p, q] of iv) { const x = d.z - d.w / 2 - .1, y = d.z + d.w / 2 + .1; if (y <= p || x >= q) out.push([p, q]); else { if (x > p) out.push([p, x]); if (y < q) out.push([y, q]); } } iv = out; }
     if (g.cargo) { const m = S.doors[0].z - .4; iv = iv.map(([p, q]) => [Math.max(p, m), q]).filter(([p, q]) => q > p); }
+    if (g.teach && side > 0) return TEACH.windows(S, a, b, y0, y1, g.win.r, (p, q) => { const n = Math.max(1, Math.round((q - p + g.win.gap) / (g.win.w + g.win.gap))), w = (q - p - (n - 1) * g.win.gap) / n; return Array.from({ length: n }, (_, i) => ({ z0: p + i * (w + g.win.gap), z1: p + i * (w + g.win.gap) + w, y0, y1, r: g.win.r })); }, g.wheel); // учебный: отдельное окно наставника
     const res = [];
     for (const [p, q] of iv) { const l = q - p; if (l < .34) continue; const n = Math.max(1, Math.round((l + g.win.gap) / (g.win.w + g.win.gap))), w = (l - (n - 1) * g.win.gap) / n; for (let i = 0; i < n; i++) { const z0 = p + i * (w + g.win.gap); res.push({ z0, z1: z0 + w, y0, y1, r: g.win.r }); } }
     if (!F.open && g.win.drop && res.length) { const last = res.reduce((m, w) => w.z1 > m.z1 ? w : m); last.y0 -= g.win.drop; last.cab = true; }
@@ -409,11 +425,13 @@ function buildSection(spec, g, L, M, S, group, api) {
     for (const q of [1, -1]) { B('trim').box(.012, h + .03, .014, q * (hw + .004), (y0 + y1) / 2, o.z - o.w / 2 - .012, '#1b1d1f'); B('trim').box(.012, h + .03, .014, q * (hw + .004), (y0 + y1) / 2, o.z + o.w / 2 + .012, '#1b1d1f'); B('trim').box(.012, .014, o.w + .03, q * (hw + .004), y1 + .012, o.z, '#1b1d1f'); }
   }
 
-  // табло у входа и сзади: номер и конечная
-  if ((!spec.mission || spec.mission === 'tour' || spec.coach) && !g.cargo) {
-    if (!F.open) { const fd = Math.max(...S.doors.map(d => d.z)), w = S.wins[1].filter(q => !q.cab && q.z1 < fd && q.z1 - q.z0 > .5).sort((p, q) => q.z1 - p.z1)[g.door === 'plug' ? 1 : 0]; // сдвижная дверь закрывает первое окно
-      if (w) { const W = Math.min(1.12, w.z1 - w.z0 - .06), H = W / 4, z = w.z1 - W / 2 - .03, y = w.y1 - H / 2 - .05, m = new T.Mesh(new T.PlaneGeometry(W, H), M.board2); m.rotation.y = -Math.PI / 2; m.position.set(-hw - .012, y, z); group.add(m); B('trim').box(.03, H + .05, W + .05, -hw + .004, y, z, '#121415'); } }
-    if (!R.open && R.o.glass && R.o.glass[1] - R.o.glass[0] > .35) { const W = .98, H = W / 4, y1 = R.o.glass[1] - .05; group.add(new T.Mesh(strip(R, -W / 2, W / 2, y1 - H, y1, .05, 6), M.board2)); B('trim').add(strip(R, -W / 2 - .03, W / 2 + .03, y1 - H - .03, y1 + .03, .035, 6), '#121415'); }
+  // у входа номер и конечная, сзади только номер; у служебных машин (пожарная, полиция, почта) табличек нет
+  if ((!spec.mission || spec.mission === 'tour' || spec.coach || spec.tab === 'story' || g.teach || ['aero', 'rzd'].includes(spec.mission)) && !g.cargo) {
+    if (F.open) { const ax = S.axles[0], gap = q => Math.max(q.z0 + .59 - ax, ax - q.z1 + .59, 0), q = S.wins[1].filter(q => q.z1 - q.z0 > .5).sort((p, q) => gap(p) - gap(q))[0]; if (q) side(q, ax); } // «гармошка»: второе табло над колёсами задней секции
+    else { const fd = Math.max(...S.doors.map(d => d.z)), w = S.wins[1].filter(q => !q.cab && q.z1 < fd && q.z1 - q.z0 > .5).sort((p, q) => q.z1 - p.z1)[g.door === 'plug' ? 1 : 0], fw = g.face === 'paz672' && S.wins[1].filter(q => q.z0 > fd && q.z1 - q.z0 > .5)[0]; // у ПАЗ-672 табличка впереди двери, над передним колесом; сдвижная дверь закрывает первое окно
+      if (fw || w) side(fw || w); }
+    function side(w, at) { const W = Math.min(1.12, w.z1 - w.z0 - .06), H = W / 4, z = at === undefined ? w.z1 - W / 2 - .03 : clamp(at, w.z0 + W / 2 + .03, w.z1 - W / 2 - .03), y = w.y1 - H / 2 - .05, m = new T.Mesh(new T.PlaneGeometry(W, H), M.board2); m.rotation.y = -Math.PI / 2; m.position.set(-hw - .012, y, z); group.add(m); api.brd = api.brd || {}; api.brd.side = (api.brd.side || 0) + 1; B('trim').box(.03, H + .05, W + .05, -hw + .004, y, z, '#121415'); }
+    if (!R.open && R.o.glass && R.o.glass[1] - R.o.glass[0] > .35) { const W = .56, H = W / 2, y1 = R.o.glass[1] - .05; group.add(new T.Mesh(strip(R, -W / 2, W / 2, y1 - H, y1, .05, 6), M.board3)); (api.brd = api.brd || {}).rear = 1; B('trim').add(strip(R, -W / 2 - .03, W / 2 + .03, y1 - H - .03, y1 + .03, .035, 6), '#121415'); }
   }
 
   // пол, днище, колёсные ниши
@@ -422,7 +440,7 @@ function buildSection(spec, g, L, M, S, group, api) {
   { const fc = g.cargo ? '#8b7a5e' : '#6f7376', cuts = wells.filter(Boolean).sort((p, q) => p.a - q.a), W = .09 + Math.max(0, ...cuts.map(w => w.W)), b = B('inner'), lx = -hw + .07; const fl = (x0, x1, p, q) => { if (q - p > .01 && x1 > x0) b.box(x1 - x0, .06, q - p, (x0 + x1) / 2, g.floor - .03, (p + q) / 2, fc); };
     fl(cuts.length ? -hw + W : lx, hw - .07, z0, z1); if (cuts.length) { let p = z0; for (const w of cuts) { fl(lx, -hw + W, p, w.a); fl(-hw + .06 + w.W, -hw + W, w.a, w.b); p = w.b; } fl(lx, -hw + W, p, z1); }
     const cx = cuts.length ? -hw + W + .02 : -hw + .475; B('trim').box(hw - .475 - cx, Math.max(.1, g.floor - .34), len - .7, (hw - .475 + cx) / 2, (g.floor + .22) / 2, (S.zR + S.zF) / 2, '#1c1d1e'); }
-  for (const a of S.axles) for (const q of [1, -1]) { const h = g.wheel * 2 + .16; B('inner').box(.05, h - .2, g.wheel * 2 + .24, q * (hw - .46), h / 2 + .1, a, '#3b3f41'); if (h > g.floor) B('inner').box(.4, .05, g.wheel * 2 + .24, q * (hw - .27), h, a, '#5b6063'); if (q > 0) B('trim').cyl(.07, .07, g.w - .8, 0, g.wheel, a, '#1c1d1e', 6, 0, 0, Math.PI / 2); }
+  for (const a of S.axles) for (const q of [1, -1]) { const h = g.wheel * 2 + .16, turn = S.steer && a === S.axles[S.axles.length - 1], W = turn ? .6 : .46, zl = g.wheel * 2 + .24; B('inner').box(.05, h - .2, zl, q * (hw - W), h / 2 + .1, a, '#3b3f41'); if (h > g.floor) { B('inner').box(W - .06, .05, zl, q * (hw - W / 2 - .04), h, a, '#5b6063'); for (const e of [-1, 1]) B('inner').box(W - .06, h - .2, .03, q * (hw - W / 2 - .04), h / 2 + .1, a + e * (zl / 2 - .015), '#3b3f41'); } if (q > 0) B('trim').cyl(.07, .07, g.w - .8, 0, g.wheel, a, '#1c1d1e', 6, 0, 0, Math.PI / 2); }
 
   // двери: fold — гармошка наружу, planet — створки уходят внутрь к стойкам, slide — выходят наружу и едут вдоль борта, plug — то же одной створкой
   S.doors.forEach((d, di) => {
@@ -435,7 +453,7 @@ function buildSection(spec, g, L, M, S, group, api) {
       if (n === 2) { const a = kind === 'planet' ? .34 : W * .5, w = d.w - (kind === 'planet' ? .4 : .04), dd = W - a; b.box(dd, H / 2, w, -hw + .06 + a + dd / 2, y0 + H / 4, d.z, tread); B('trim').box(.045, .012, w, -hw + .085 + a, y0 + H / 2 + .003, d.z, '#e8b71a'); }
     }
     const low = !well, y0 = low ? g.floor + .015 : s + .035, y1 = doorTop - .015, m = .06, px = -hw + .035;
-    if (low) B('trim').box(.05, g.floor - s, d.w, px, (g.floor + s) / 2, d.z, L.lower);
+    if (low) B('trim').box(.05, g.floor - s, d.w, px, (g.floor + s) / 2, d.z, L.pattern === 'mta' ? L.accent2 : L.lower);
     // полотно от z=a до z=b с осью в точке h
     const panel = (a, b2, h, bar) => {
       const [p, q] = a < b2 ? [a, b2] : [b2, a], gy = old ? g.belt - .25 : y0 + .2, sh = roundRect(p, y0, q, y1, .02, T.Shape), grp = new T.Group(); sh.holes.push(roundRect(p + m, gy, q - m, y1 - m, .04));
@@ -473,7 +491,7 @@ function buildSection(spec, g, L, M, S, group, api) {
   } else {
     const col = g.school ? '#2f5f95' : ({ ussr: '#7a3b2c', n90: '#8a4a34', y2000: '#35598a', y2010: '#2d6f86', y2020: '#3c4a5c' })[spec.era];
     for (let z = z0 + .55; z < inFront; z += .82) for (const x of spec.coach ? [hw - .33, hw - .79, -hw + .33, -hw + .79] : [hw - .34, hw - .82, -hw + .34]) {
-      if (x > 0 && z > S.zF - F.edge(1.4) - 2.16) continue; // колени не упираются в перегородку водителя
+      if (x > 0 && z > (g.teach ? TEACH.wall(S) - .46 : S.zF - F.edge(1.4) - 2.16)) continue; // колени не упираются в перегородку водителя
       if (x < 0 && S.doors.some(d => Math.abs(z - d.z) < d.w / 2 + .38)) continue;
       const over = S.axles.some(a => Math.abs(z - a) < g.wheel + .2) && Math.abs(x) > hw - .6 && g.wheel * 2 + .16 > g.floor, y = over ? g.wheel * 2 - .1 : g.floor, b = B('inner');
       b.box(.42, .07, .42, x, y + .4, z, col); b.box(.42, spec.coach ? .74 : .52, spec.coach ? .1 : .07, x, y + (spec.coach ? .8 : .7), z - .22, col, -.12); if (spec.coach) b.box(.36, .2, .115, x, y + 1.06, z - .25, '#ece7da', -.12); b.box(.06, .38, .06, x, y + .2, z, '#4a4e50');
@@ -481,7 +499,7 @@ function buildSection(spec, g, L, M, S, group, api) {
       seats.push([x, y - .02, z]);
     }
     if (!spec.coach) for (const x of [-.32, .32]) B('rail').cyl(.018, .018, z1 - z0 - 1.4, x, g.top - .12, (z0 + z1) / 2 - .3, '#e8b71a', 6, Math.PI / 2);
-    if (!spec.coach) for (let z = z0 + 1; z < inFront; z += 1.64) B('rail').cyl(.018, .018, g.top - g.floor, .22, (g.top + g.floor) / 2, z, '#e8b71a', 6);
+    if (!spec.coach) for (let z = z0 + 1; z < (g.teach ? TEACH.wall(S) - .1 : inFront); z += 1.64) B('rail').cyl(.018, .018, g.top - g.floor, .22, (g.top + g.floor) / 2, z, '#e8b71a', 6);
   }
   if (seats.length) {
     const r = rng(11); for (let i = seats.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [seats[i], seats[j]] = [seats[j], seats[i]]; }
@@ -539,13 +557,13 @@ function buildSection(spec, g, L, M, S, group, api) {
       old.dispose(); for (const m of tm) { m.geometry.dispose(); m.material.dispose(); }
     }
     const [b0, b1] = g.board, bw = clamp((b1 - b0) * 6.4, .8, 1.5);
-    api.board = new T.Mesh(strip(F, -bw / 2, bw / 2, b0 + .01, b1 - .01, .05, 8), M.board); group.add(api.board); t.add(strip(F, -bw / 2 - .04, bw / 2 + .04, b0 - .02, b1 + .02, .035, 8), '#121415');
+    api.board = new T.Mesh(strip(F, -bw / 2, bw / 2, b0 + .01, b1 - .01, .05, 8), M.board); group.add(api.board); { const w = .44, h = .165, x = -(F.o.gw || hw - .2) + .14, y = F.o.glass[0] + .07; api.order = new T.Mesh(strip(F, x, x + w, y, y + h, .045, 6), M.order); api.order.visible = false; group.add(api.order); } t.add(strip(F, -bw / 2 - .04, bw / 2 + .04, b0 - .02, b1 + .02, .035, 8), '#121415');
     api.mirrorPts = []; for (const q of [1, -1]) { const x = q * hw, z = S.zF - F.edge(1.6) + .08;
       if (g.mirrors === 'old') { t.box(.26, .02, .02, x + q * .12, g.belt + .32, z, '#24272a', 0, -q * .5); t.box(.17, .3, .05, x + q * .24, g.belt + .28, z + .1, '#1d2022'); api.mirrorPts.push([x + q * .24, g.belt + .28, z + .03, .18, .3, q]); }
       if (g.mirrors === 'truck') { for (const h of [g.winTop, g.belt + .15]) t.box(.3, .025, .025, x + q * .14, h, z, '#24272a', 0, -q * .5); t.box(.2, .56, .07, x + q * .29, g.belt + .48, z + .12, '#1d2022'); api.mirrorPts.push([x + q * .29, g.belt + .48, z + .04, .19, .5, q]); }
       if (g.mirrors === 'ear') { const p = F.at(q * (hw - .25), g.top - .05); t.at(new T.CapsuleGeometry(.045, .42, 3, 6), '#1d2022', p.x + q * .1, p.y - .03, p.z + .16, Math.PI / 2 + .5, 0, 0); t.box(.2, .42, .1, p.x + q * .14, p.y - .34, p.z + .36, '#1d2022'); api.mirrorPts.push([p.x + q * .14, p.y - .34, p.z + .26, .19, .38, q]); } }
     // место водителя
-    CAB.build({ spec, g, F, M, B, group, api, S, strip, body: sitGeo(false, true), legs: legGeo, head: handGeo(true), dash: G[0] - .05, dz: S.zF - F.edge(1.4) });
+    CAB.build({ spec, g, F, M, B, group, api, S, strip, body: sitGeo(false, true), legs: legGeo, head: handGeo(true), dash: G[0] - .05, dz: S.zF - F.edge(1.4) }); if (g.teach) TEACH.build({ g, F, R, M, B, group, api, S, strip, V, body: sitVest, legs: legGeo, head: sitHead, X0: .62, K: { seat: '#33404f' } });
   }
   if (!R.open) {
     const a = face(R); a.s('trim', L.bumper, -hw, hw, s - .02, s + .17, .08);
@@ -588,7 +606,7 @@ function build(id, liveryId) {
     lamp: new T.MeshPhongMaterial({ color: '#dfe6ea', emissive: '#fff2cf', emissiveIntensity: .12, side: DS }), drl: new T.MeshBasicMaterial({ color: g.led || '#ffffff', side: DS }),
     turnL: new T.MeshPhongMaterial({ color: '#c96a14', emissive: '#ff8a1c', emissiveIntensity: 0, side: DS }), brake: new T.MeshPhongMaterial({ color: '#a81616', emissive: '#ff1a1a', emissiveIntensity: .1, side: DS }),
     rev: new T.MeshPhongMaterial({ color: '#cfd4d6', emissive: '#ffffff', emissiveIntensity: 0, side: DS }), glow: new T.MeshBasicMaterial({ color: '#8d8a80', side: DS }),
-    people: new T.MeshLambertMaterial({ vertexColors: true }), board: new T.MeshBasicMaterial({ color: '#ffffff' }), board2: new T.MeshBasicMaterial({ color: '#ffffff' })
+    people: new T.MeshLambertMaterial({ vertexColors: true }), board: new T.MeshBasicMaterial({ color: '#ffffff' }), board2: new T.MeshBasicMaterial({ color: '#ffffff' }), board3: new T.MeshBasicMaterial({ color: '#ffffff' }), order: new T.MeshBasicMaterial({ color: '#ffffff' })
   };
   M.turnR = M.turnL.clone(); M.beaconL = new T.MeshPhongMaterial({ color: '#ff8a14', emissive: '#ff7a08', emissiveIntensity: 0, specular: 0xffffff, shininess: 90 }); M.beaconR = M.beaconL.clone();
   if (spec.signal) for (const m of [M.beaconL, M.beaconR]) { m.color.set('#2f6bff'); m.emissive.set('#2a63ff'); }
@@ -634,9 +652,14 @@ function build(id, liveryId) {
   api.setSalon = (on, dark) => { api.salon = on; const k = on ? dark ? 1 : .2 : 0; M.glow.color.set(on ? '#fff3d6' : '#8d8a80'); M.inner.emissive.set('#e8cf9e'); M.inner.emissiveIntensity = k * .34; M.people.emissive.set('#a98e66'); M.people.emissiveIntensity = k * .34; M.glass.color.set(on && dark ? '#ffe2a6' : '#22353d'); M.glass.emissive.set('#ffcf7a'); M.glass.emissiveIntensity = on && dark ? .4 : 0; };
   api.setBrake = v => { api.stopOn = !!v; rear(); };
   api.setRiders = n => { const tot = api.riders.reduce((q, r) => q + r.max, 0); let k = spec.cap ? Math.ceil(n / spec.cap * tot) : 0; if (n > 0) k = Math.max(k, Math.min(n, tot)); for (const r of api.riders) r.ib.count = r.ih.count = r.il.count = Math.min(r.max, Math.round(k * r.max / tot)); };
-  api.setBoard = (num, text) => { const key = num + '|' + text; if (api._b === key) return; api._b = key; if (M.board.map) M.board.map.dispose(); M.board.map = makeBoard(text, num, spec.era === 'ussr' || spec.era === 'n90' ? 'plate' : spec.era === 'y2020' ? 'white' : 'amber'); M.board.needsUpdate = true; if (M.board2.map) M.board2.map.dispose(); M.board2.map = makeBoard(text, num, spec.era === 'ussr' || spec.era === 'n90' ? 'plate' : spec.era === 'y2020' ? 'white' : 'amber', 640); M.board2.needsUpdate = true; };
-  api.setBoard('', spec.badge || spec.board || (g.cargo ? 'Почта России' : g.hearse ? 'Ритуал' : g.school ? 'ДЕТИ' : 'В парк'));
-  api.setCabin = (v, lamp) => { M.wind.opacity = v ? .06 : .42; M.glass.opacity = v ? .16 : .5; api.driver.visible = !v; for (const m of [M.lining, M.liningF]) { m.emissive.set(lamp ? '#ffe9c4' : '#6b7378'); m.emissiveIntensity = v ? lamp ? .42 : .22 : 0; } };
+  let paper = CAB.analog(spec) && !['liaz6213', 'liaz5292'].some(q => q === spec.id || q === spec.base); api.modern = () => { paper = false; }; // в нынешнем потоке у всех электронные табло; ЛиАЗ-6213 и 5292 с табло по просьбе
+  api.setBoard = (num, text) => {
+    const key = num + '|' + text; if (api._b === key) return; api._b = key; const own = paper && text === 'Заказной', put = (m, map) => { if (m.map) m.map.dispose(); m.map = map; m.needsUpdate = true; };
+    put(M.board, own ? makeBoard('', '', true) : makeBoard(text, num, paper)); put(M.board2, makeBoard(text, num, paper, 640)); put(M.board3, makeNum(num, paper));
+    if (api.order) { if (own && !M.order.map) put(M.order, makeOrder()); api.order.visible = own; } // листок в углу лобового стекла
+  };
+  api.setBoard('', spec.badge || spec.board || (g.cargo ? 'Почта России' : g.hearse ? 'Ритуал' : g.school ? 'ДЕТИ' : ['work', 'wedding', 'tour'].includes(spec.mission) ? 'Заказной' : 'В парк'));
+  api.setCabin = (v, lamp) => { M.wind.opacity = v ? .06 : .42; M.glass.opacity = v ? .16 : .5; api.driver.visible = !v || !!api.seat2; if (api.mentor) api.mentor.visible = !(v && api.seat2); for (const m of [M.lining, M.liningF]) { m.emissive.set(lamp ? '#ffe9c4' : '#6b7378'); m.emissiveIntensity = v ? lamp ? .42 : .22 : 0; } };
   api.dispose = () => { CAB.free(api.cab); KIT.dispose(root); };
   api.setBrake(false); if (api.setHatch) api.setHatch(0);
   return api;

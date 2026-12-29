@@ -29,6 +29,6 @@ function run(o) {
     c.box(S, 1.1, .1, 3.2, X + 3.5, 1.2, Z + 3, '#c3c9cc'); for (const q of [-.5, .5]) for (const z of [-1.4, 1.4]) c.box(S, .09, 1.2, .09, X + 3.5 + q, .65, Z + 3 + z, '#5e8a55'); for (const q of [-6.6, 6.6]) { c.box(S, .5, .1, 2, X + q, .6, Z, '#7c5a3a'); c.box(S, .08, .45, 2, X + q * 1.035, .88, Z, '#7c5a3a'); } for (const q of [-5.4, -1.2]) c.box(S, .09, 2, .09, X + q, 1.2, Z + 4.6, '#7d8488'); c.box(S, 4.2, .03, .03, X - 3.3, 2.1, Z + 4.6, '#cfd3d6'); for (let q = 0; q < 4; q++) c.box(S, .75, .9, .03, X - 4.8 + q, 1.65, Z + 4.6, ['#ffffff', '#cfe0ea', '#f3d9c4', '#d9a53c'][q]); }
 }
 /* Машины во дворах своей эпохи */
-function cars(id, carGeo, mats) { const E = CFG.ERAS[id], b = new Batch(); spots.forEach((s, i) => { const L = E.cars.filter(k => !/truck|taxi/.test(k)), g = carGeo(L[(i * 7) % L.length]), m = new T.Matrix4().makeRotationY(s.h).setPosition(s.x, .22, s.z); b.add(g.p, E.carColors[(i * 5) % E.carColors.length], m); b.add(g.d, '', m); b.add(g.g, '', m); }); return b.mesh(mats.solid, true, true); }
+function cars(id, carGeo, mats) { const E = CFG.ERAS[id], b = new Batch(); spots.forEach((s, i) => { const L = E.cars.filter(k => !/truck|taxi|zil|kamaz|gaz53|bychok|gazonnext/.test(k)), g = carGeo(L[(i * 7) % L.length]), m = new T.Matrix4().makeRotationY(s.h).setPosition(s.x, .22, s.z); b.add(g.p, E.carColors[(i * 5) % E.carColors.length], m); b.add(g.d, '', m); b.add(g.g, '', m); }); return b.mesh(mats.solid, true, true); }
 window.DECOR = { run, cars, get spots() { return spots; } };
 })();

@@ -1,6 +1,6 @@
 /* Сюжеты: здесь движок и «Борт 07» (семь глав), второй и третий лежат в stories.js, четвёртый и пятый в stories2.js. Глава — это список шагов: куда ехать, что там происходит и что говорят герои.
    before и after — разговор на остановленной игре, chat — реплики в пути, late — разговор, если опоздали, PAGES — тетрадь дяди Коли.
-   Шаг: do — on (посадка n человек), off (высадка до keep), talk (только разговор); cast — кто садится или выходит; limit — на время. */
+   Шаг: do — on (посадка n человек), off (высадка до keep), talk (только разговор); cast — кто садится или выходит; limit — на время; rush — пассажиры просят гнать (на красный можно, штраф меньше): [кто, что говорит] или true, если просьба уже прозвучала. */
 (function () {
 'use strict';
 const T = THREE, { Batch, clamp } = KIT, $ = id => document.getElementById(id);
@@ -53,7 +53,7 @@ const CHAPTERS = {
     { at: 'factory', do: 'on', n: 10, cast: [WORK], load: 'Рабочие бегут к автобусу…', kind: 'Пожар на складе', fire: true,
       chat: [[I, 'Дядя Коля, а что это за свет над заводом?'], [K, 'Это не свет. Это склад горит. Жми!']],
       after: [['Бригадир', 'Дыма наглотались, скорые не едут! До больницы довезёте?'], [K, 'Для того и автобус. Давай, водитель, теперь можно и поторопиться.']] },
-    { at: 'hosp', do: 'off', limit: true, kind: 'В больницу',
+    { at: 'hosp', do: 'off', limit: true, rush: ['Бригадир', 'Гони, водитель! Светофоры подождут, люди нет.'], kind: 'В больницу',
       chat: [[K, 'Держись правее и не дёргай. Им и так дышать тяжело.'], ['Бригадир', 'Слышь, а машина-то у вас зверь!'], [K, 'Металлолом. По бумагам.']],
       after: [['Врач', 'Все шестнадцать? Живы, откачаем. Вовремя вы.'], [N, 'Дядя Коля молча гладит рукой панель. Мотор работает ровно.']],
       late: [['Врач', 'Долго ехали, но ничего, все живы. Дальше мы сами.'], [K, 'Довезли, и это главное. Слышишь, старый? Довезли.']] },
@@ -87,7 +87,7 @@ const CHAPTERS = {
     { at: 'photo', do: 'talk', flash: true, kind: 'Фотосессия',
       chat: [[V, 'А помните, я спрашивала, быстрее ли он поезда?']],
       after: [[N, 'Звонит телефон. Дядя Коля говорит быстро и тихо.'], [K, 'Дачник помер, наследники участок чистят. Нашего на завод повезли, под пресс.'], [V, 'Чего мы стоим?!'], [I, 'У вас же свадьба.'], [V, 'Вот именно. Мой день, моё желание. Поехали!']] },
-    { at: 'factory', do: 'talk', limit: true, look: true, kind: 'Успеть до пресса',
+    { at: 'factory', do: 'talk', limit: true, rush: true, look: true, kind: 'Успеть до пресса',
       chat: [['Гости', 'Гони, шеф!'], ['Жених', 'Я, кажется, женился на правильном человеке.'], [V, 'Скажу им, что невесте отказывать нельзя!']],
       after: [[N, 'Борт 07 стоит у стены цеха, крановщик уже надевает рукавицы. Невеста в белом платье встаёт перед автобусом.'], ['Крановщик', 'Девушка, вы с ума сошли?'], [V, 'Это мой свадебный подарок. Не отдам!'], ['Крановщик', 'Ну… по цене лома забирайте. Дачникова внучка в нём всё лето играла, автобусы рисовала. Тоже плакала.']],
       late: [[N, 'Пресс уже гудит. Но у ворот стоит дядя Коля с палкой, и крановщик курит в стороне.'], ['Крановщик', 'Дед сказал, что ляжет под пресс первым. Забирайте свой автобус, ради бога.'], [V, 'Николай Иванович, вы лучший гость на этой свадьбе!']] },
@@ -156,16 +156,16 @@ Object.assign(CHAPTERS, STORIES.chapters); Object.assign(PAGES, STORIES.pages);
 const SAGAS = [{ name: 'Борт 07', list: Object.keys(CHAPTERS).filter(k => /^story\d$/.test(k)) }].concat(STORIES.sagas);
 const saga = kind => SAGAS.find(q => q.list.includes(kind)), ORDER = SAGAS.flatMap(q => q.list), num = kind => saga(kind).list.indexOf(kind) + 1, page = kind => +kind.slice(5), done = kind => !!(GAME.save.marks || {})[kind];
 /* Главы открываются по порядку, в свободном режиме доступны все */
-/* Следующий сюжет открывается, когда предыдущий пройден целиком. Уже пройденные главы не закрываются */
-const whole = q => q.list.every(done), prior = kind => SAGAS[SAGAS.indexOf(saga(kind)) - 1], before = kind => ORDER[ORDER.indexOf(kind) - 1];
+/* Следующий сюжет открывается, когда предыдущий пройден целиком. Уже пройденные главы не закрываются. Боковой сюжет (side) ждёт только свой after, а следующие за ним сюжеты его не ждут */
+const whole = q => q.list.every(done), prior = kind => { const q = saga(kind); return q.after ? SAGAS.find(g => g.name === q.after) : SAGAS.slice(0, SAGAS.indexOf(q)).reverse().find(g => !g.side); }, before = kind => ORDER[ORDER.indexOf(kind) - 1];
 const unlocked = kind => { const L = saga(kind).list, i = L.indexOf(kind), q = prior(kind); return !!(GAME.save.free || done(kind) || (i ? done(L[i - 1]) : !q || whole(q))); };
 
-let G, kolya = null, toy = null, wreck = null, lines = [], onEnd = null, chatQ = [], chatT = 0, lastHit = 0, lastRed = 0, goNext = '', burning = false, looking = false, aside = false, props = [], tail = [], trail = [], dark = false, V0 = {};
+let G, kolya = null, toy = null, wreck = null, lines = [], onEnd = null, chatQ = [], chatNow = null, chatT = 0, lastHit = 0, lastRed = 0, goNext = '', burning = false, looking = false, aside = false, props = [], tail = [], trail = [], dark = false, V0 = {};
 const str = q => typeof q === 'function' ? q() : q;
 
 /* ---------- Разговор на паузе ---------- */
 /* Во время разговора можно осматриваться и менять камеру: вид сцены, сзади, из кабины, сверху */
-function turnCam() { if (!GAME.paused || !GAME.bus || GAME.mode !== 'drive') return; const o = GAME.orbit; if (looking && !aside) { aside = true; if (GAME.camMode !== 0) GAME.setCam(0); } else if (looking && GAME.camMode === 2) { aside = false; GAME.setCam(0); } else GAME.setCam((GAME.camMode + 1) % 3); o.yaw = o.pitch = 0; o.idle = -600; }
+function turnCam() { if (CONTROL.on || !GAME.paused || !GAME.bus || GAME.mode !== 'drive') return; const o = GAME.orbit; if (looking && !aside) { aside = true; if (GAME.camMode !== 0) GAME.setCam(0); } else if (looking && GAME.camMode === 2) { aside = false; GAME.setCam(0); } else GAME.setCam((GAME.camMode + 1) % 3); o.yaw = o.pitch = 0; o.idle = -600; }
 const camKey = () => { const b = el('button', 'skip cam', 'Камера'); b.type = 'button'; b.title = 'Сменить вид: клавиша C'; b.onclick = () => { turnCam(); const g = $('scene').querySelector('.srow button:last-child, .sask button'); if (g) g.focus(); }; return b; };
 function wake(d) {
   if (d.dataset.cam) return; d.dataset.cam = 1; let q = null; const away = e => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
@@ -195,9 +195,11 @@ function read(n) { const d = $('scene'); lines = [{ page: PAGES[n] }]; d.onclose
 /* ---------- Реплики в пути ---------- */
 function hush() { chatQ = []; chatT = 0; const c = $('chat'); if (c) c.hidden = true; }
 function say(list) { chatQ.push(...list); }
+/* Ответ вне очереди: прерванная и ещё не сказанные реплики сюжета прозвучат после него */
+function cut(list) { const L = chatQ.filter(l => !l.quick); if (chatNow && !chatNow.quick && chatT > .5) L.unshift(chatNow); hush(); chatQ = list.map(l => Object.assign([...l], { quick: true })).concat(L); }
 function talk(dt) {
   const c = $('chat'); if (chatT > 0) { chatT -= dt; if (chatT <= 0) { c.hidden = true; chatT = -.7; } return; } if (chatT < 0) { chatT = Math.min(0, chatT + dt); return; }
-  const l = chatQ.shift(); if (!l) return; const text = str(l[1]); $('chatWho').textContent = l[0]; $('chatText').textContent = text; c.hidden = false; chatT = 2.4 + text.length * .055;
+  if (CONTROL.open && chatQ[0] && !chatQ[0].quick) return; const l = chatQ.shift(); if (!l) return; if (typeof l === 'number') { chatT = -l; return; } chatNow = l; const text = str(l[1]); $('chatWho').textContent = l[0]; $('chatText').textContent = text; c.hidden = false; chatT = 2.4 + text.length * .055;
 }
 /* Наставник замечает удары и красный свет */
 function watch(task) {
@@ -220,7 +222,7 @@ function putToy() {
 /* Росток фикуса на панели: подарок за второй сюжет */
 const puppy = c => { const f = '#c98b4a', w = '#f3e6d2', k = '#2a2320'; c.box(.2, .3, .24, 0, .2, 0, f, 0, 0, 0); c.box(.14, .24, .06, 0, .2, .11, w); for (const x of [-.07, .07]) { c.box(.06, .22, .07, x, .11, .13, w); c.box(.08, .09, .2, x * 1.5, .05, -.02, f); c.box(.05, .11, .03, x * 1.25, .56, .06, '#8a5a2c'); c.box(.022, .03, .01, x * .6, .48, .222, k); } c.box(.2, .19, .2, 0, .45, .12, f); c.box(.1, .09, .1, 0, .41, .25, w); c.box(.045, .035, .02, 0, .445, .305, k); c.box(.05, .05, .2, 0, .16, -.2, f); c.box(.21, .035, .21, 0, .35, .06, '#c4322b'); };
 function deco(b) {
-  const Q = GAME.save.story; if (Q && Q.dog && !/^story(1|2|3|4[12]|5)/.test(b.spec.mission || '')) { const c = new Batch(), g = new T.Group(); puppy(c); g.add(c.mesh(new T.MeshLambertMaterial({ vertexColors: true }), true)); g.position.set(-.55, b.g.floor, b.zF - 1.5); g.rotation.y = .5; b.body.add(g); }
+  const Q = GAME.save.story; if (Q && Q.dog && !/^story(1|2|3|4[12]|5|7\d)/.test(b.spec.mission || '')) { const c = new Batch(), g = new T.Group(); puppy(c); g.add(c.mesh(new T.MeshLambertMaterial({ vertexColors: true }), true)); g.position.set(-.55, b.g.floor, b.zF - 1.5); g.rotation.y = .5; b.body.add(g); }
   if (!Q || !Q.ficus) return; const c = new Batch(); c.cyl(.034, .026, .06, 0, .03, 0, '#b5613c', 10); c.cyl(.005, .006, .1, 0, .1, 0, '#6b5236', 5); for (let i = 0; i < 7; i++) c.ball(.024, Math.sin(i * 2.4) * .032, .1 + i * .013, Math.cos(i * 2.4) * .032, i % 2 ? '#3f8a4b' : '#56a55c', 0);
   const g = new T.Group(); g.add(c.mesh(new T.MeshLambertMaterial({ vertexColors: true }))); g.position.set(.26, b.spec.g.front.glass[0] - .025, b.zF - .3); b.body.add(g);
 }
@@ -333,31 +335,36 @@ const off = o => { if (o && o.parent) o.parent.remove(o); };
 const burn = (on, e) => { if (on === burning) return; burning = on; if (on) RESCUE.burn(e); else RESCUE.douse(); };
 
 /* ---------- Ход главы ---------- */
-function drop(task) { if (task) for (const s of task.steps) for (const p of s.wait || []) p.dead = true; off(kolya); off(toy); kolya = toy = null; dropWreck(); burn(false); if (G) { props.forEach(unprop); setTail([]); lamps(true); } props = []; hush(); const d = $('scene'); if (d && d.open) { d.onclose = null; d.close(); } }
+function drop(task) { CONTROL.off(); if (task) for (const s of task.steps) for (const p of s.wait || []) p.dead = true; off(kolya); off(toy); kolya = toy = null; dropWreck(); burn(false); if (G) { props.forEach(unprop); setTail([]); lamps(true); } props = []; hush(); const d = $('scene'); if (d && d.open) { d.onclose = null; d.close(); } }
 function start(kind, m) {
   drop(GAME.task && GAME.task.type === 'story' ? GAME.task : null); V0 = {}; const c = CHAPTERS[kind], steps = c.steps.map(s => Object.assign({}, s)), S = GAME.save, id = G.bus().spec.id; lastHit = lastRed = 0; S.fuel[id] = S.cond[id] = 100; // к главе автобус готовят в депо
   for (const s of steps) if (s.do === 'on') s.wait = Array.from({ length: s.n }, (_, k) => dress(G.waiter(P(s.at), (k - (s.n - 1) / 2) * 1.05), s, k));
-  if (c.mentor) mentor(c.mentor); if (c.wx) WX.set(c.wx, true); if (c.dark) lamps(false); if (c.tail) setTail(typeof c.tail === 'function' ? c.tail(S.story || {}) : c.tail); return { type: 'story', kind, m, c, steps, i: 0, t: 0, earned: 0 };
+  if (c.mentor && !c.mentor.seat) mentor(c.mentor); if (c.wx) WX.set(c.wx, true); if (c.dark) lamps(false); if (c.tail) setTail(typeof c.tail === 'function' ? c.tail(S.story || {}) : c.tail); const tk = { type: 'story', kind, m, c, steps, i: 0, t: 0, earned: 0 }; if (c.ctl) CONTROL.begin(tk, { scene, say, cut, hush, next, begin, vars: () => V0, waiter: (...a) => G.waiter(...a), getOn: (...a) => G.getOn(...a), letOff: (...a) => G.letOff(...a) }); return tk;
 }
 /* Первые в cast — главные герои, последний наряд повторяется для остальных, если их больше двух */
 function dress(p, s, k) { const A = s.cast; if (!A) return p; const o = A[k] || (A.length > 2 ? A[1 + k % (A.length - 1)] : A.length === 1 ? A[0] : null); if (o) Object.assign(p, o); return p; }
 const place = s => s.place ? CFG.PLACES[s.at] : s.at === 'depot' ? CFG.STOPS.depot : P(s.at);
 function next(task) {
   do task.i++; while (task.steps[task.i] && task.steps[task.i].if && !task.steps[task.i].if(V0)); task.busy = false; looking = false; G.path(); G.store(); if (task.i < task.steps.length) { const s = task.steps[task.i]; UI.toast(s.clue ? 'Новая загадка' : 'Дальше: ' + place(s).name); return; }
+  if (task.steps[task.steps.length - 1].seat) GAME.setCam(0); // глава шла с места наставника: дальше снова обычный вид
   const n = page(task.kind), S = GAME.save, L = saga(task.kind).list; S.story = S.story || { pages: [] }; if (!S.story.pages.includes(n)) S.story.pages.push(n);
   if (SAGAS[0].list.includes(task.kind) && GAME.liv07() && !(S.livOwn.paz672 || []).includes('bort07')) { (S.livOwn.paz672 = S.livOwn.paz672 || []).push('bort07'); UI.toast('Сюжет «Борт 07» пройден! Подарок: ливрея «Борт 07» для вашего ПАЗ-672', 'good'); }
   if (task.c.gift) task.c.gift(S, V0, G);
   scene([{ page: PAGES[n] }], () => { const k = L[num(task.kind)] || (L.every(q => q === task.kind || done(q)) ? ORDER[ORDER.indexOf(task.kind) + 1] : ''); goNext = CFG.MISSIONS[k || task.kind].bus; G.earn(task.m.pay, 'Глава пройдена'); G.store(); G.again(task.kind); });
 }
+const lead = s => (Array.isArray(s.rush) ? [s.rush] : []).concat(s.chat || []); // сначала просят гнать, потом обычный разговор
 function begin(s, t, task) {
+  if (s.rush && !(task.steps[task.i - 1] || {}).rush) G.rushTip();
+  if (s.seat !== undefined && s.seat !== (task.steps[task.i - 1] || {}).seat && G.bus().flipSeat) { G.bus().flipSeat(s.seat); GAME.setCam(s.seat ? 1 : 0); }
   s.began = true; s.age = 0; dress2(task); if (s.tail) setTail(s.tail); const st = G.st, b = G.bus(), W = task.c.wreck; if (task.i >= task.c.toyAt) putToy(); if (W && !wreck && task.i >= W.from) putWreck(W); if (s.fire !== undefined) burn(s.fire, t); if (s.sign) b.setBoard(/парк|Служ|Дети|Свадьба|Тех|Мед/.test(s.sign) ? '' : task.c.num || '1', s.sign);
   if (s.limit) { const p = CITY.plan(st.x + Math.sin(st.h) * b.wb, st.z + Math.cos(st.h) * b.wb, st.h, t); s.max = s.left = Math.round(35 + (p ? p[0].left : 700) / 7); }
 }
 function step(dt, t, z, task) {
+  if (task.c.ctl) { task.t += dt; G.board(-dt); talk(dt); return CONTROL.step(dt, t, z); } // вы контролёр, за рулём дядя Коля
   const s = task.steps[task.i], st = G.st, b = G.bus(); if (!s || task.riding) return ''; task.t += dt; G.board(-dt); if (burning) RESCUE.tick(dt); watch(task); talk(dt); follow(); s.age += dt || 0;
   if (!s.began) {
     if (UI.blocked()) return ''; begin(s, t, task);
-    if (s.before) { scene(s.before, () => { say(s.chat || []); UI.hint(matchMedia('(pointer: coarse)').matches || innerWidth <= 860 ? 'Газ, тормоз и руль внизу экрана. Езжайте по стрелкам' : 'W — газ, S — тормоз, A и D — руль. Езжайте по стрелкам', 6); }); return ''; } say(s.chat || []);
+    if (s.before) { scene(s.before, () => { say(lead(s)); UI.hint(matchMedia('(pointer: coarse)').matches || innerWidth <= 860 ? 'Газ, тормоз и руль внизу экрана. Езжайте по стрелкам' : 'W — газ, S — тормоз, A и D — руль. Езжайте по стрелкам', 6); }); return ''; } say(lead(s));
   }
   if (s.limit && s.left > 0 && !task.busy) { s.left = Math.max(0, s.left - dt); if (!s.left) UI.toast('Время вышло, но доехать всё равно нужно', 'bad'); }
   if (s.push && V0[s.push] && !z) shove(s, st, dt); if (!z) return s.shoved ? 'Пассажиры толкают! Держите руль' : task.busy ? 'Вернитесь в жёлтую зону' : ''; if (!G.stopped()) return 'Остановитесь в жёлтой зоне';
@@ -379,6 +386,7 @@ function shove(s, st, dt) {
 }
 const blind = () => { const t = GAME.task, s = t && t.type === 'story' && t.steps[t.i]; return !!(s && s.clue && (s.age || 0) < 80); };
 function hud(task) {
+  if (task.c.ctl) return CONTROL.hud();
   const i = clamp(task.i, 0, task.steps.length - 1), s = task.steps[i], cap = G.bus().spec.cap, H = { num: task.c.num || '07', kind: `${s.kind}, ${i + 1} из ${task.steps.length}`, name: blind() ? s.clue : place(s).name, bar: 'Пассажиры', v: G.st.pax / cap, n: G.st.pax + '/' + cap, noDoor: s.do === 'talk' };
   if (s.limit && s.max) Object.assign(H, { bar: 'Время', v: s.left / s.max, n: Math.ceil(s.left) + ' с' }); else if (task.c.parts) { const k = Math.min(task.i, task.c.parts); Object.assign(H, { bar: 'Детали', v: k / task.c.parts, n: k + '/' + task.c.parts }); } return H;
 }

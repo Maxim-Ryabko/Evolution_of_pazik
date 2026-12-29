@@ -14,8 +14,15 @@ function frame(P) {
   F.sign = (i, s, y, l, w, back) => { const h = w / 5.2, p = F.at(s, l), k = back ? -1 : 1; F.box(X.solid, w + .3, h + .3, .22, s, y, l + .13 * k, '#2b2d30'); X.signs.quad(p.x, y, p.z, F.n[0] * k, F.n[1] * k, w, h, X.cell(16 + i, 2, 17)); };
   return F;
 }
-function pave(P) { // асфальт повторяет изгиб улицы
-  for (const r of P.R) { const Q = []; for (let s = r[0]; s <= r[1]; s += Math.min(4, Math.max(.5, r[1] - s || 1))) Q.push(X.at(P.a, P.b, P.s + s, r[2])); for (let s = r[1]; s >= r[0]; s -= Math.min(4, Math.max(.5, s - r[0] || 1))) Q.push(X.at(P.a, P.b, P.s + s, r[3])); X.ground.add(X.slab(Q, .05, X.PADY), '#5d5f60'); }
+function pave(P) { // асфальт повторяет изгиб улицы, а у дороги полого спускается к ней
+  const v = [], put = (...q) => { for (const [s, l, y] of q) { const p = X.at(P.a, P.b, P.s + s, l); v.push(p.x, y, p.z); } }, H = (s, l) => Math.max(.006, X.rise(P, s, l));
+  for (const r of P.R) { const S = [], L = [], l0 = Math.max(8, r[2]), l1 = X.slip(P, r[0]) || X.slip(P, r[1]) ? 15 : 12; for (let s = r[0]; s < r[1] - .01; s += Math.min(4, Math.max(.5, r[1] - s))) S.push(s); S.push(r[1]); for (let l = l0; l < Math.min(l1, r[3]) - .01; l += .5) L.push(l); if (r[3] > l1) L.push(Math.max(l1, l0)); L.push(r[3]);
+    const face = (a, b, c, d) => put(a, b, c, a, c, d);
+    for (let i = 0; i < S.length - 1; i++) { const s = S[i], e = S[i + 1]; for (let k = 0; k < L.length - 1; k++) { const l = L[k], m = L[k + 1]; face([s, l, H(s, l)], [e, l, H(e, l)], [e, m, H(e, m)], [s, m, H(s, m)]); } const z = r[3]; face([s, z, H(s, z)], [e, z, H(e, z)], [e, z, 0], [s, z, 0]); if (l0 > 8.1) face([s, l0, 0], [e, l0, 0], [e, l0, H(e, l0)], [s, l0, H(s, l0)]); }
+    for (let k = 0; k < L.length - 1; k++) { const l = L[k], m = L[k + 1]; face([r[0], l, 0], [r[0], l, H(r[0], l)], [r[0], m, H(r[0], m)], [r[0], m, 0]); face([r[1], l, H(r[1], l)], [r[1], l, 0], [r[1], m, 0], [r[1], m, H(r[1], m)]); } }
+  // порядок вершин зависит от того, с какой стороны улицы площадка: верх всегда смотрит вверх
+  { const ux = v[3] - v[0], uz = v[5] - v[2], wx = v[6] - v[0], wz = v[8] - v[2]; if (uz * wx - ux * wz < 0) for (let i = 0; i < v.length; i += 9) for (let k = 0; k < 3; k++) { const t = v[i + 3 + k]; v[i + 3 + k] = v[i + 6 + k]; v[i + 6 + k] = t; } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); g.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(v.length / 3 * 2), 2)); X.ground.add(g, '#5d5f60');
 }
 const line = (F, w, d, s, l, col = '#dcdcd4') => F.box(X.ground, w, .012, d, s, X.PADY + .008, l, col);
 function car(F, s, l, col, k = 'kopeyka', flip) { const g = X.carGeo(k), p = F.at(s, l), M = new T.Matrix4().makeRotationY(F.h + (flip ? Math.PI : 0)).setPosition(p.x, X.PADY - .05, p.z); X.solid.add(g.p, col, M); X.solid.add(g.d, '', M); X.solid.add(g.g, '', M); F.hit(g.L, g.W, s, l); }

@@ -20,8 +20,18 @@ function deco(b) {
 }
 
 /* Пассажир на заднем сиденье и его дверь: 0 закрыта, 1 открыта */
-function seat(b, on) {
-  if (b.taxiMan) { b.driver.parent.remove(b.taxiMan.root); b.taxiMan.dispose(); b.taxiMan = null; } if (!on) return; const W = WALK.WEAR, any = k => W[k].list[Math.floor(Math.random() * 7) % W[k].list.length].id, m = WALK.figure({ any: true, jacket: any('jacket'), hat: 'none', pants: any('pants'), shoes: any('shoes'), skin: any('skin'), hair: any('hair') }), d = b.driver.children[0], n = b.id === 'niva' ? .95 : .92;
+/* Пассажир — один и тот же человек на улице, в машине и на выходе: внешность выбирается при заказе */
+function face() { const W = WALK.WEAR, any = k => W[k].list[Math.floor(Math.random() * 7) % W[k].list.length].id; return { any: true, jacket: any('jacket'), hat: 'none', pants: any('pants'), shoes: any('shoes'), skin: any('skin'), hair: any('hair') }; }
+const guests = [];
+function guest(look, o) { const p = CITY.person(Object.assign(o, { hide: true, bag: false })), m = WALK.figure(look); m.root.scale.setScalar(p.sc); GAME.core.scene.add(m.root); const g = { p, m, x: p.x, z: p.z, ph: 0, k: 0 }; guests.push(g); pose(g, 0); return p; }
+function pose(g, dt) {
+  const { p, m } = g, v = dt > 0 ? Math.hypot(p.x - g.x, p.z - g.z) / dt : 0; g.x = p.x; g.z = p.z; g.k = damp(g.k, v > .1 && v < 6 ? 1 : 0, 10, dt); g.ph += Math.min(v, 3) * dt * 2.9; const A = .5 * g.k, L = m.limbs;
+  for (const [n, q] of [['L', 1], ['R', -1]]) { const a = L[n], w = Math.sin(g.ph) * q; a.l.rotation.x = -w * A; a.k.rotation.x = Math.max(0, Math.sin(g.ph + (q > 0 ? 0 : Math.PI) + 2.2)) * A * 1.25 + .02; a.f.rotation.x = -a.k.rotation.x * .25; a.a.rotation.set(w * A * .8, 0, q * .07); a.e.rotation.x = -.16; }
+  m.root.position.set(p.x, p.y, p.z); m.root.rotation.y = p.h;
+}
+function drawGuests(dt) { for (let i = guests.length - 1; i >= 0; i--) { const g = guests[i]; if (g.p.dead || !CITY.crowd.includes(g.p)) { GAME.core.scene.remove(g.m.root); g.m.dispose(); guests.splice(i, 1); } else pose(g, dt); } }
+function seat(b, on, look) {
+  if (b.taxiMan) { b.driver.parent.remove(b.taxiMan.root); b.taxiMan.dispose(); b.taxiMan = null; } if (!on) return; const m = WALK.figure(look || face()), d = b.driver.children[0], n = b.id === 'niva' ? .95 : .92;
   if (d) { m.root.scale.copy(d.scale); m.root.position.set(-d.position.x, d.position.y, d.position.z - n); for (const s of 'LR') { m.limbs[s].l.rotation.x = -Math.PI / 2 - .3; m.limbs[s].k.rotation.x = 1.25; } } b.driver.parent.add(m.root); b.taxiMan = m;
 }
 const swing = (b, k, D = [0]) => { b.guest = clamp(k, 0, 1); b.setDoors(D); }, by = (b, x, z) => { const p = b.root.localToWorld(new T.Vector3(-b.w / 2 - x, 0, b.guestZ - z)); return { x: p.x, z: p.z }; };
@@ -88,7 +98,7 @@ function newOrder() {
   Object.assign(shift, { st: 'offer', a, b, m, pay: Math.round((160 + m * .34) / 10) * 10, t: 0, ring: 0 }); card();
 }
 /* Заказ приходит карточкой и звонит, пока его не возьмут. Не взяли за 15 секунд, уходит другому водителю */
-function accept() { const s = shift; if (!s || s.st !== 'offer') return false; const q = beside(s.a, 1.5); Object.assign(s, { st: 'go', t: 0, man: CITY.person({ st: 'wait', x: q.x, z: q.z, y: CITY.lift(q.x, q.z) + .13, h: q.h + Math.PI, bag: Math.random() < .3 }) }); card(); SND.coin(); UI.toast(`Едем за пассажиром: ${s.a.name}`, 'good'); return true; }
+function accept() { const s = shift; if (!s || s.st !== 'offer') return false; const q = beside(s.a, 1.5); s.look = face(); Object.assign(s, { st: 'go', t: 0, man: guest(s.look, { st: 'wait', x: q.x, z: q.z, y: CITY.lift(q.x, q.z) + .13, h: q.h + Math.PI }) }); card(); SND.coin(); UI.toast(`Едем за пассажиром: ${s.a.name}`, 'good'); return true; }
 function skip() { const s = shift; if (!s || s.st !== 'offer' && s.st !== 'go') return; if (s.man) s.man.dead = true; Object.assign(s, { st: 'free', wait: rnd(3, 6), man: null, a: null, b: null }); card(); }
 function card() { const n = $('offer'), s = shift, on = !!s && s.st === 'offer'; n.hidden = !on; if (!on) return; $('offT').textContent = `${s.a.name} → ${s.b.name}`; $('offI').textContent = `${km(s.m)}, до пассажира ${km(dist(s.a, GAME.st))}`; $('offP').textContent = GAME.rub(s.pay); }
 function stepShift(dt) {
@@ -99,9 +109,9 @@ function stepShift(dt) {
   else if (s.st === 'in') { st.v = 0; const m = s.man; UI.hint(['Пассажир подходит к машине', 'Пассажир открывает дверь', 'Пассажир садится', 'Пассажир закрывает дверь'][s.ph], .4);
     if (s.ph === 0 && s.t > 9 && m && m.done) { const f = m.done, p = by(b, .5, .5); m.done = null; Object.assign(m, { x: p.x, z: p.z, st: 'wait' }); f(m); }
     else if (s.ph === 1) { m.h = st.h - Math.PI / 2; swing(b, s.t / .6, st.doorK); if (s.t > .75) { const p = by(b, -.4, .1); s.ph = 2; s.t = 0; Object.assign(m, { st: 'go', tx: p.x, tz: p.z, sp: 1.6, done: null }); } }
-    else if (s.ph === 2) { if (s.t > .6) { m.dead = true; s.man = null; seat(b, true); s.ph = 3; s.t = 0; } }
+    else if (s.ph === 2) { if (s.t > .6) { m.dead = true; s.man = null; seat(b, true, s.look); s.ph = 3; s.t = 0; } }
     else if (s.ph === 3) { swing(b, 1 - (s.t - .2) / .5, st.doorK); if (s.t > .75) { SND.door(); Object.assign(s, { st: 'ride', t: 0 }); UI.toast(`Поехали: ${s.b.name}`); } } }
-  else if (s.st === 'out') { st.v = 0; s.o += dt; UI.hint(s.o < .7 ? 'Пассажир открывает дверь' : 'Пассажир выходит', .4); if (!s.left) { swing(b, s.o / .6, st.doorK); if (s.o > .75) { const p = by(b, -.1, .1), a = by(b, .75, .6), q = beside(s.b, 3.4), y = CITY.lift(q.x, q.z) + .13; s.left = 1; seat(b, false); CITY.person({ st: 'go', x: p.x, z: p.z, y, tx: a.x, tz: a.z, sp: 1.5, done: m => { m.done = null; Object.assign(m, { st: 'go', tx: q.x, tz: q.z, sp: 1.6, end: true }); } }); } } else if (s.o > 1.7) { swing(b, 1 - (s.o - 1.7) / .5, st.doorK); if (s.o > 2.25) { SND.door(); paid(s); } } }
+  else if (s.st === 'out') { st.v = 0; s.o += dt; UI.hint(s.o < .7 ? 'Пассажир открывает дверь' : 'Пассажир выходит', .4); if (!s.left) { swing(b, s.o / .6, st.doorK); if (s.o > .75) { const p = by(b, -.1, .1), a = by(b, .75, .6), q = beside(s.b, 3.4), y = CITY.lift(q.x, q.z) + .13; s.left = 1; seat(b, false); guest(s.look, { st: 'go', x: p.x, z: p.z, y, tx: a.x, tz: a.z, sp: 1.5, done: m => { m.done = null; Object.assign(m, { st: 'go', tx: q.x, tz: q.z, sp: 1.6, end: true }); } }); } } else if (s.o > 1.7) { swing(b, 1 - (s.o - 1.7) / .5, st.doorK); if (s.o > 2.25) { SND.door(); paid(s); } } }
   else if (s.st === 'ride') { if (z && slow) { Object.assign(s, { st: 'out', o: 0, left: 0 }); SND.door(); } else if (z) UI.hint('Остановитесь: пассажир выходит здесь', .4); }
 }
 function paid(s) { const quick = s.t < s.m / 7.5 + 22, tip = quick ? Math.round(s.pay * .02) * 10 : 0, sum = s.pay + tip; S().money += sum; S().taxi = (S().taxi || 0) + 1; s.sum += sum; s.n++; GAME.store(); SND.door(); SND.coin(); UI.toast(`Оплата ${GAME.rub(s.pay)}${tip ? ` и чаевые ${GAME.rub(tip)} за скорость` : ''}`, 'good'); Object.assign(s, { st: 'free', wait: rnd(3, 7), a: null, b: null }); }
@@ -178,8 +188,8 @@ function hire() { if (!GAME.bus.car && !(GAME.other && GAME.other.bus.car)) GAME
 /* ---------- Связь с игрой ---------- */
 /* Возвращает true, если пешком управлять не нужно: едем в такси или ведём ровер */
 function walk(dt, I) { if (!free()) { clear(); return false; } if (rov) { stepRover(dt, I); if (ride) stepRide(dt, null); return true; } return ride ? stepRide(dt, I) : false; }
-function tick(dt) { if (TAXI.auto && free() && GAME.bus.car) { TAXI.auto = false; start(); } const n = $('bTaxi'), car = !!GAME.bus && !!GAME.bus.car, f = free() && !!GAME.bus && (car || PHONE.smart()); if (n.hidden === f) n.hidden = !f; const w = !car ? 'Телефон ' : shift && GAME.bus === shift.car ? 'Такси: заказы ' : 'Такси: на линию '; if (n.firstChild.textContent !== w) n.firstChild.textContent = w; document.body.classList.toggle('rover', !!rov); document.body.classList.toggle('intaxi', !!rov || !!ride && ride.st === 'ride'); const k = $('taxiNow'), r = !!ride && ride.st === 'ride'; if (k.hidden === r) k.hidden = !r; if (!free()) { if (ride || shift || rov) clear(); return; } if (window.PHONE) PHONE.tick(dt); if (ride && !WALK.on) stepRide(dt, null); if (shift && !WALK.on) stepShift(dt); }
-function clear() { document.body.classList.remove('intaxi', 'rover'); if (window.PHONE) PHONE.clear(); drop(); unrov(true); stop(true); }
+function tick(dt) { drawGuests(dt); if (TAXI.auto && free() && GAME.bus.car) { TAXI.auto = false; start(); } const n = $('bTaxi'), car = !!GAME.bus && !!GAME.bus.car, f = free() && !!GAME.bus && (car || PHONE.smart()); if (n.hidden === f) n.hidden = !f; const w = car && GAME.bus.truck && !WALK.on ? CARGO.label() : !car ? 'Телефон ' : shift && GAME.bus === shift.car ? 'Такси: заказы ' : 'Такси: на линию '; if (n.firstChild.textContent !== w) n.firstChild.textContent = w; document.body.classList.toggle('rover', !!rov); document.body.classList.toggle('intaxi', !!rov || !!ride && ride.st === 'ride'); const k = $('taxiNow'), r = !!ride && ride.st === 'ride'; if (k.hidden === r) k.hidden = !r; if (!free()) { if (ride || shift || rov) clear(); return; } if (window.PHONE) PHONE.tick(dt); if (ride && !WALK.on) stepRide(dt, null); if (shift && !WALK.on) stepShift(dt); }
+function clear() { document.body.classList.remove('intaxi', 'rover'); if (window.PHONE) PHONE.clear(); drop(); unrov(true); stop(true); for (const g of guests) g.p.dead = true; drawGuests(0); }
 const cp = new T.Vector3(), to = new T.Vector3();
 function camera(cam, dt) {
   const c = rov || (ride && ride.st === 'ride' ? ride.c : null); if (!c) return false; const O = GAME.orbit, inside = !rov && view; O.idle += dt; cam.up.set(0, 1, 0); const near = inside ? .06 : .1, fov = inside ? 72 : 58; if (cam.near !== near || cam.fov !== fov) { cam.near = near; cam.fov = fov; cam.updateProjectionMatrix(); }
