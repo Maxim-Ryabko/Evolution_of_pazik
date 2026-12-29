@@ -340,3 +340,7 @@ body.wheel:not(.onfoot){--sw:var(--wd);--sh:var(--wd)}
 @media (max-width:380px) and (orientation:portrait){.dash{grid-template-columns:auto 54px;gap:0 4px;padding:5px 5px;max-width:calc(100vw - 226px)}.speed{min-width:44px}.speed strong{font-size:27px}.speed small{font-size:9px}.gauges label{font-size:10px}.lamps{gap:4px;font-size:8.5px}.lamps #lE{display:none}}
 @media (max-height:500px) and (orientation:landscape) and (max-width:720px){#list{width:calc(168px + env(safe-area-inset-left))}#list button{grid-template-columns:38px 1fr}#list .yr{font-size:12.5px}#list b{font-size:15px}#card{width:calc(222px + env(safe-area-inset-right))}#garage footer{left:calc(168px + env(safe-area-inset-left));right:calc(222px + env(safe-area-inset-right))}#card h2{font-size:20px}.cta .go{padding:9px;font-size:18px}#tabs button{padding:8px 6px;font-size:14px}#garage header .cash{font-size:14px}#tRail{font-size:13px;padding:4px 7px}}
 @media (max-height:500px) and (orientation:landscape) and (max-width:720px){#hint{left:calc(50% - 44px);max-width:33vw;bottom:88px;font-size:14px;padding:5px 9px}}
+
+/* Номер версии под названием: только на компьютере, на телефоне его показывает сайт */
+#gameVer{display:block;font:500 11px/1 Arial,sans-serif;opacity:.75;margin-top:3px}
+@media (pointer:coarse),(max-width:950px),(max-height:520px){#gameVer{display:none}}

@@ -141,4 +141,5 @@ window.UI = {
   },
   blocked: () => busy || $('ticket').open || METRO.on || $('metro').open || $('taxi').open || $('hero').open || $('scene').open || $('result').open || $('help').open || $('pause').open, escape: () => $('ticket').open || METRO.on || $('metro').open || $('taxi').open || $('hero').open || $('scene').open || $('result').open || $('help').open || $('pause').open || $('cheats').open, sound(on) { $('bSound').firstChild.textContent = on ? 'Звук ' : 'Без звука '; $('pSound').textContent = on ? 'Выключить звук' : 'Включить звук'; }, select(id) { sel = id; tab = CFG.BUSES[id].tab; draw(); }, get sel() { return sel; }
 };
+if (window.top === window) document.getElementById('gameVer').textContent = 'Версия ' + CFG.VERSION;
 })();

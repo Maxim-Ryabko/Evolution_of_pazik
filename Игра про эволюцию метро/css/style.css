@@ -192,3 +192,7 @@ body{--sl:max(8px,calc(env(safe-area-inset-left) - 12px));--sr:max(8px,calc(env(
 @media (max-height:520px) and (orientation:landscape) and (max-width:760px){#tabs{margin-left:8px;gap:2px}#tabs button{padding:7px 9px;font-size:14px}#depot h1{font-size:17px}#dMoney{font-size:18px}#list{width:158px}#list button{padding:3px 8px}#depot footer{left:174px;grid-template-columns:minmax(0,1fr) auto}#shifts,.tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}#shifts{margin-right:0}#shifts button,.tools>*{flex:none;white-space:nowrap}#go{padding:0 14px;font-size:20px}#card{width:224px;max-height:calc(100% - 146px)}#card h2{font-size:24px}#hint{top:80px;font-size:15px;padding:5px 12px}#toasts{top:118px}.plate{width:206px}}
 @media (max-height:520px) and (orientation:landscape) and (max-width:620px){#depot h1{display:none}#list{width:140px}#depot footer{left:156px}#card{width:206px}.dash .lim{width:92px}.dash{gap:4px}.speed{min-width:52px}.controls .acts{width:188px}.info:not(.shut){width:354px}body:has(.info:not(.shut)) #toasts{opacity:0}}
 @media (max-width:760px) and (min-height:521px) and (max-height:700px){body:has(.info:not(.shut)) :is(#toasts,#hint){opacity:0}.info{bottom:112px}}
+
+/* Номер версии под названием: только на компьютере, на телефоне его показывает сайт */
+#gameVer{display:block;font:500 11px/1 Arial,sans-serif;opacity:.75;margin-top:3px}
+@media (pointer:coarse),(max-width:950px),(max-height:520px){#gameVer{display:none}}

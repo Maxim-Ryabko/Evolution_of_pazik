@@ -73,4 +73,5 @@ function splash(from, t, cb) {
 function info(shut) { const e = $('info'), s = shut === undefined ? !e.classList.contains('shut') : shut; e.classList.toggle('shut', s); $('infoT').setAttribute('aria-expanded', !s); }
 info(innerWidth <= 760 || innerHeight <= 520);
 window.UI = { say, line, scheme, task, info() { info(); }, tab(t) { tab = t; }, rub, cheats, splash, note(t) { toast(t, 'good'); }, tools(d, c) { $('tDoors').classList.toggle('on', d); $('tCab').classList.toggle('on', c); }, full(on) { document.querySelectorAll('.full').forEach(b => { b.firstChild.textContent = on ? 'Свернуть ' : 'Во весь экран '; }); }, init, mode, depot, hud, lever, toast, hint: t => toast(t), pause, result, close, cam(n) { toast('Камера: ' + n.toLowerCase()); }, sound(on) { document.querySelectorAll('.snd').forEach(b => b.classList.toggle('off', !on)); } };
+if (window.top === window) document.getElementById('gameVer').textContent = 'Версия ' + CFG.VERSION;
 })();

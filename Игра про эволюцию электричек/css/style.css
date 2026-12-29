@@ -182,3 +182,7 @@ body{--sl:max(8px,calc(env(safe-area-inset-left) - 12px));--sr:max(8px,calc(env(
 
 /* «Открыть все» в читах: на время проверки, перед настоящим выпуском убрать вместе с label в окне «Читы» */
 .allopen{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 14px;box-sizing:border-box;border-radius:8px;background:rgba(0,0,0,.1);font-weight:700;font-size:18px;text-align:left;cursor:pointer}.allopen input{flex:none;width:26px;height:26px;margin:0}.allopen small{display:block;font-weight:400;font-size:14px}
+
+/* Номер версии под названием: только на компьютере, на телефоне его показывает сайт */
+#gameVer{display:block;font:500 11px/1 Arial,sans-serif;opacity:.75;margin-top:3px}
+@media (pointer:coarse),(max-width:950px),(max-height:520px){#gameVer{display:none}}
