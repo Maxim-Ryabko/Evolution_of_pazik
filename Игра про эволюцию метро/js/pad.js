@@ -75,7 +75,7 @@ const HELP = {
   bus: [['R2 / L2', 'газ / тормоз и задний ход, сила зависит от нажатия'], ['Левый стик', 'руль'], ['Правый стик', 'осмотреться'], ['✕', 'двери'], ['□', 'ручник'], ['○', 'сигнал'], ['△', 'выйти из автобуса, сесть обратно, войти в метро'], ['L1 / R1', 'поворотники'], ['R3', 'камера'], ['L3', 'дворники'], ['↑', 'фары'], ['←', 'радио'], ['→', 'аварийка'], ['↓', 'ремонт на СТО, багажник, сирена, гирлянда, а если их нет — свет в салоне'], ['Пешком', 'левый стик — идти, R2 — бег, ✕ — прыжок, ○ — телефон, □ — подогнать машину'], ['В электричке', 'R2 / L2 — рукоятка, L1 / R1 — двери, ✕ — закрыть, □ — рукоятка в ноль, △ — объявить']],
   train: [['R2', 'рукоятка на шаг к тяге, удерживайте для набора'], ['L2', 'рукоятка на шаг к тормозу'], ['□', 'рукоятка в ноль'], ['L3 + R3', 'экстренное торможение'], ['L1 / R1', 'двери слева / справа'], ['✕', 'закрыть двери'], ['○', 'гудок'], ['R3', 'камера'], ['Правый стик', 'осмотреться']]
 };
-const TAIL = [['Create (на PS4 Share) или тачпад', 'выбрать любую кнопку на экране: ✕ — нажать, ○ — выйти из выбора'], ['Options', 'пауза, а в депо — на линию'], ['В меню', 'стик или стрелки — рамка, ✕ — выбрать, ○ — назад, L1 / R1 — вкладки, правый стик — крутить машину и листать']];
+const TAIL = [['Тачпад или Create в кабине', 'маленький курсор для тумблеров: правый стик — вести, ✕ — нажать, ○ — убрать'], ['Create (на PS4 Share) или тачпад', 'вне кабины: выбрать любую кнопку на экране: ✕ — нажать, ○ — выйти из выбора'], ['Options', 'пауза, а в депо — на линию'], ['В меню', 'стик или стрелки — рамка, ✕ — выбрать, ○ — назад, L1 / R1 — вкладки, правый стик — крутить машину и листать']];
 function help() {
   let d = $('padHelp'); if (!d) { d = document.createElement('dialog'); d.id = 'padHelp'; const L = (KIND === 'bus' ? HELP.bus : HELP.train.concat(KIND === 'el' ? [['△, ←, →', 'объявления'], ['↑ / ↓', 'прожектор / свет в салоне']] : [['△', 'выйти в город, пересадка, осадить поезд, а если их нет — объявление'], ['←, →, ↓', 'объявления'], ['↑', 'автоведение, у «Москвы»']])).concat(TAIL); d.innerHTML = '<h2>Управление контроллером</h2><dl>' + L.map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('') + '</dl><button>Понятно</button>'; d.querySelector('button').onclick = () => d.close(); d.addEventListener('close', () => { const h = $('help'); if (h && h.open) h.close(); }); document.body.append(d); }
   if (!d.open) d.showModal();
@@ -83,6 +83,7 @@ function help() {
 const bar = document.createElement('div'); bar.id = 'padBar';
 const CSS = document.createElement('style'); CSS.textContent = `body.pad kbd{font-size:14px!important;font-weight:700!important;opacity:1!important}.pad-on{outline:4px solid #ffd23f!important;outline-offset:2px!important;box-shadow:0 0 0 7px rgba(0,0,0,.55)!important}
 #padBar{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:60;padding:5px 14px;border-radius:9px;background:rgba(12,16,24,.86);color:#fff;font:700 15px "PT Sans",Arial,sans-serif;white-space:pre;pointer-events:none;display:none}
+#padDot{position:fixed;left:-7px;top:-7px;width:14px;height:14px;box-sizing:border-box;border-radius:50%;z-index:61;pointer-events:none;background:rgba(255,255,255,.92);border:2px solid #10151f;box-shadow:0 0 0 1.5px rgba(255,255,255,.75)}#padDot[hidden]{display:none}#padDot.hot{background:#ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.6)}#padDot.tap{animation:padtap .22s}@keyframes padtap{40%{background:#5bff8a;box-shadow:0 0 0 9px rgba(91,255,138,.55)}}
 #padBar.on{display:block}#padHelp{margin:auto;max-width:760px;width:92vw;max-height:92vh;overflow:auto;box-sizing:border-box;border:0;border-radius:16px;padding:20px 24px;background:#141b28;color:#fff;font:16px/1.3 "PT Sans",Arial,sans-serif}
 #padHelp::backdrop{background:rgba(5,8,14,.6)}#padHelp h2{margin:0 0 12px;font-size:24px}#padHelp dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0 0 16px}#padHelp dt{font-weight:700;color:#ffd23f;max-width:170px}#padHelp dd{margin:0}
 #padHelp button{font:700 18px "PT Sans",Arial,sans-serif;padding:11px 26px;border:0;border-radius:10px;background:#5bd0ff;color:#0b1420;cursor:pointer}@media(max-width:700px),(max-height:500px){#padBar{font-size:12px}}`;
@@ -95,39 +96,57 @@ function label(w) { // на кнопках экрана вместо букв к
 }
 const words = (s, g) => s.replace(/\b([A-Z]), стрелка [а-яё]+ или кнопка «[^»]+»/g, (m, k) => g['Key' + k] || m).replace(/(клавиш)(а|у|ей|и|ой)? ([A-Z]|Enter|Esc|\d)(?![A-Za-z])/g, (m, a, e, k) => g[CODE(k)] ? 'кнопк' + (e === 'ей' ? 'ой' : e || 'а') + ' ' + g[CODE(k)] : m).replace(/: ([A-Z])$/, (m, k) => g[CODE(k)] ? ': ' + g[CODE(k)] : m).replace(/(^|[.!] )(Enter|[A-Z]) — /g, (m, a, k) => g[CODE(k)] ? a + g[CODE(k)] + ' — ' : m);
 function wake() { if (on) return; on = true; document.body.classList.add('pad'); let first = true; try { first = !localStorage.getItem('pad-help'); localStorage.setItem('pad-help', '1'); } catch (e) { /* память браузера закрыта */ } if (first && !seen && where() === 'menu' && !scope()) help(); seen = true; }
-function sleep() { if (!on) return; on = false; document.body.classList.remove('pad'); pick = false; mark(null); bar.classList.remove('on'); label(''); }
+function sleep() { if (!on) return; on = false; document.body.classList.remove('pad'); pick = false; cursor(false); mark(null); bar.classList.remove('on'); label(''); }
 
 /* ---- осмотреться ---- */
 function look(w, x, y, dt) {
-  const k = 420 * dt, dx = x * k, dy = y * k, mv = x || y;
+  const k = 980 * dt, dx = x * k, dy = y * k, mv = x || y;
   if (KIND === 'bus') { if (!mv) return; const o = GAME.orbit, cab = w === 'ride' ? RIDE.cam === 0 : w === 'bus' && GAME.camMode === 1; o.yaw -= dx * (cab ? .0045 : .006); if (cab) o.yaw = clamp(o.yaw, -2.4, 2.4); o.pitch = clamp(o.pitch + dy * .003, -.25, .9); o.idle = 0; return; }
   const L = GAME.look, cab = GAME.camMode === 0; if (!L) return; if (mv) { looked = true; if (KIND === 'el') { const s = cab ? 1 : -1; L.yaw = clamp(L.yaw + dx * .0045 * s, cab ? -1.5 : -9, cab ? 1.5 : 9); L.pitch = clamp(L.pitch - dy * .003 * s, -.6, .9); } else { const m = GAME.camMode === 2 ? 3.2 : 1.6; L.yaw = clamp(L.yaw - dx * .0045, -m, m); L.pitch = clamp(L.pitch - dy * .003, -.8, .6); } } else if (looked && cab) { const q = Math.exp(-dt * 5); L.yaw *= q; L.pitch *= q; if (Math.abs(L.yaw) + Math.abs(L.pitch) < .004) { L.yaw = L.pitch = 0; looked = false; } }
 }
-function turn(x, y, dt) { const k = 420 * dt; if (KIND === 'bus') { if (GAME.mode === 'garage') UI.orbit(x * k, y * k); } else if (KIND === 'el') { const o = GAME.orb; o.yaw = clamp(o.yaw - x * k * .006, -2.5, 1); o.pitch = clamp(o.pitch + y * k * .004, .02, .5); } else { const o = GAME.orbit; o.a += x * k * .006; o.hand = true; o.y = clamp(o.y + y * k * .012, .6, 6); } }
+function turn(x, y, dt) { const k = 620 * dt; if (KIND === 'bus') { if (GAME.mode === 'garage') UI.orbit(x * k, y * k); } else if (KIND === 'el') { const o = GAME.orb; o.yaw = clamp(o.yaw - x * k * .006, -2.5, 1); o.pitch = clamp(o.pitch + y * k * .004, .02, .5); } else { const o = GAME.orbit; o.a += x * k * .006; o.hand = true; o.y = clamp(o.y + y * k * .012, .6, 6); } }
 function rumble(s, ms) { try { const g = [...navigator.getGamepads()].find(q => q && q.index === raw.i), v = g && g.vibrationActuator; if (v && v.playEffect) v.playEffect('dual-rumble', { duration: ms, strongMagnitude: s, weakMagnitude: s * .7 }).catch(() => 0); } catch (e) { /* без вибрации */ } }
+
+/* ---- маленький курсор в кабине: правый стик ведёт, ✕ нажимает тумблер или кнопку под ним ---- */
+const dot = document.createElement('div'), hand = { on: false, x: 0, y: 0, hot: false, t: 0 }; dot.id = 'padDot'; dot.hidden = true; document.body.append(dot);
+const cabin = w => w === 'bus' ? GAME.camMode === 1 : w === 'ride' ? RIDE.cam === 0 : w === 'el' || w === 'metro' ? GAME.camMode === 0 : false;
+function cursor(v) { if (hand.on === v) return; hand.on = v; hand.hot = false; dot.hidden = !v; if (v) { if (!hand.x || hand.x > innerWidth || hand.y > innerHeight) { hand.x = innerWidth / 2; hand.y = innerHeight * .62; } hand.t = 0; hand.say = performance.now() + 4000; } else { bar.classList.remove('on'); const e = $('view'); if (e) e.style.cursor = ''; } }
+const under = () => { const e = document.elementFromPoint(hand.x, hand.y), b = e && e.closest(SEL); return b && !b.disabled ? b : e; };
+function poke(e, types) { // касание в точке курсора; захват указателя у поддельного касания невозможен, на это время он отключён
+  const own = Object.prototype.hasOwnProperty.call(e, 'setPointerCapture'); if (!own) e.setPointerCapture = () => 0;
+  try { for (const n of types) e.dispatchEvent(new PointerEvent(n, { bubbles: true, cancelable: true, clientX: hand.x, clientY: hand.y, pointerId: 77, pointerType: 'touch', isPrimary: true, button: n === 'pointermove' ? -1 : 0, buttons: n === 'pointerdown' ? 1 : 0 })); } finally { if (!own) delete e.setPointerCapture; }
+}
+function guide(w, x, y, dt, now) {
+  const sp = Math.min(innerWidth, innerHeight) * 1.5 * dt * (hand.hot ? .5 : 1), c = v => Math.sign(v) * Math.abs(v) ** 1.4, nx = hand.x + c(x) * sp, ny = hand.y + c(y) * sp; hand.x = clamp(nx, 10, innerWidth - 10); hand.y = clamp(ny, 10, innerHeight - 10);
+  const ex = nx !== hand.x ? x * .5 : 0, ey = ny !== hand.y ? y * .5 : 0; if (ex || ey) look(w, ex, ey, dt); if (KIND === 'bus') GAME.orbit.idle = 0; // у края экрана поворачивается голова
+  if (x || y || now > hand.t) { hand.t = now + 120; const e = under(); if (e && e.tagName === 'CANVAS') { poke(e, ['pointermove']); hand.hot = e.style.cursor === 'pointer'; } else hand.hot = !!(e && e.matches(SEL)); }
+  dot.style.transform = `translate(${hand.x}px,${hand.y}px)`; dot.classList.toggle('hot', hand.hot); const t = '✕ нажать   ○ убрать курсор   правый стик — вести'; if (bar.textContent !== t) bar.textContent = t; bar.classList.toggle('on', now < hand.say); // подсказка гаснет, чтобы не закрывать пульт
+}
+function tapAt() { const e = under(); if (!e) return; if (window.SND && SND.init) SND.init(); if (e.tagName === 'CANVAS') poke(e, ['pointermove', 'pointerdown', 'pointerup']); else if (e.matches(SEL)) e.click(); dot.classList.remove('tap'); void dot.offsetWidth; dot.classList.add('tap'); }
 
 /* ---- каждый кадр ---- */
 function tick(now) {
-  requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const p = raw(); if (!p) { if (on) { drop(); sleep(); prev = []; if (MAPS[was] && !far) key('Escape'); } return; }
+  requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const p = raw(); if (!p) { if (on) { drop(); sleep(); prev = []; cursor(false); if (MAPS[was] && !far) key('Escape'); } return; }
   const w0 = where(); if (w0 === 'frame') { drop(); mark(null); bar.classList.remove('on'); const f = $('metroWin'); f.contentWindow.postMessage({ pad: p }, '*'); prev = p.b.map(v => v > .4); was = w0; if (p.b.some(v => v > .4)) on = true; return; }
-  if (w0 === 'none') return; const b = p.b.map((v, i) => prev[i] ? v > .25 : v > .4), hit = i => b[i] && !prev[i], [lx, ly] = dead(p.a[0], p.a[1]), [rx, ry] = dead(p.a[2], p.a[3]); if (b.some((v, i) => v && !prev[i]) || lx || ly || rx || ry) wake();
+  if (w0 === 'none') return; const b = p.b.map((v, i) => prev[i] ? v > .18 : v > .28), hit = i => b[i] && !prev[i], [lx, ly] = dead(p.a[0], p.a[1], .07), [rx, ry] = dead(p.a[2], p.a[3], .07); if (b.some((v, i) => v && !prev[i]) || lx || ly || rx || ry) wake();
   if (!on) { prev = b; return; }
-  if (w0 !== was) { drop(); rep = {}; if (MAPS[w0]) mark(null); was = w0; } const w = w0;
+  if (w0 !== was) { drop(); rep = {}; if (MAPS[w0]) mark(null); was = w0; } const w = w0; if (hand.on && !cabin(w)) cursor(false);
   let sc = scope(); if (sc && sc.id === 'help') { help(); sc = scope(); } if (w === 'menu' && sc !== lastScope) { mark(null); curAt = null; if (sc && sc.contains(document.activeElement) && document.activeElement !== sc && document.activeElement.matches(SEL)) mark(document.activeElement); } lastScope = sc;
   if (w === 'menu') {
     if (pick && sc) pick = false; keep(); let d = b[12] ? 'u' : b[13] ? 'd' : b[14] ? 'l' : b[15] ? 'r' : ''; if (!d && Math.hypot(lx, ly) > .45) d = Math.abs(lx) > Math.abs(ly) ? lx > 0 ? 'r' : 'l' : ly > 0 ? 'd' : 'u';
-    if (d !== nav.d) { nav = { d, t: now + 380 }; if (d) move(d); } else if (d && now > nav.t) { nav.t = now + 110; move(d); }
+    if (d !== nav.d) { nav = { d, t: now + 260 }; if (d) move(d); } else if (d && now > nav.t) { nav.t = now + 75; move(d); }
     if (hit(0)) press(); else if (hit(1)) back(); else if (hit(4)) tabs(-1); else if (hit(5)) tabs(1); else if (hit(3) && !pick) { if (!(sc && sc.id === 'padHelp')) help(); } else if (hit(8) || hit(17)) { if (pick) back(); } else if (hit(9)) { if (pick) back(); else if (sc) back(); else { const e = startBtn(); if (e) e.click(); } }
     if (rx || ry) { if (sc || pick) { const s = scroller(); if (s && ry) s.scrollTop += ry * 900 * dt; } else turn(rx, ry, dt); }
     const t = pick ? '✕ нажать   ○ назад к управлению' : (sc && sc.id === 'padHelp') ? '' : `✕ выбрать   ○ назад   ${sc ? '' : 'L1 R1 вкладки   Options на линию   '}△ управление`; if (bar.textContent !== t) bar.textContent = t; bar.classList.toggle('on', !!t && !sc);
   } else {
-    bar.classList.remove('on'); look(w, rx, ry, dt); const M = MAPS[w];
-    if (hit(8) || hit(17)) { pick = true; curAt = null; drop(); prev = b; return; }
-    if (TRAINS.includes(w)) { for (const [i, c] of [[7, 'KeyW'], [6, 'KeyS']]) { if (hit(i)) { key(c); rep[i] = now + 420; } else if (b[i] && now > rep[i]) { rep[i] = now + 230; key(c); } } if (b[10] && b[11] && !(prev[10] && prev[11])) { key('Space'); prev = b; return; } }
-    else { const st = v => Math.sign(v) * Math.abs(v) ** 1.5; put('left', lx < 0 ? w === 'walk' ? -lx : st(-lx) : 0); put('right', lx > 0 ? w === 'walk' ? lx : st(lx) : 0); const tr = i => p.b[i] > .06 ? clamp((p.b[i] - .06) / .86, .08, 1) : 0;
+    const M = MAPS[w], cur0 = hand.on; if (cur0) guide(w, rx, ry, dt, now); else { bar.classList.remove('on'); look(w, rx, ry, dt); }
+    if ((hit(8) || hit(17)) && cabin(w)) cursor(!cur0); else if (cur0 && hit(1)) cursor(false); else if (cur0 && hit(0)) { tapAt(); if (where() !== w) { prev = b; return; } }
+    else if (hit(8) || hit(17)) { pick = true; curAt = null; drop(); prev = b; return; }
+    if (TRAINS.includes(w)) { for (const [i, c] of [[7, 'KeyW'], [6, 'KeyS']]) { if (hit(i)) { key(c); rep[i] = now + 260; } else if (b[i] && now > rep[i]) { rep[i] = now + 130; key(c); } } if (b[10] && b[11] && !(prev[10] && prev[11])) { key('Space'); prev = b; return; } }
+    else { const st = v => Math.sign(v) * Math.abs(v) ** 1.15; /* почти прямая связь: полстика — около 40 % руля */ put('left', lx < 0 ? w === 'walk' ? -lx : st(-lx) : 0); put('right', lx > 0 ? w === 'walk' ? lx : st(lx) : 0); const tr = i => p.b[i] > .04 ? clamp(((p.b[i] - .04) / .62) ** .8, .15, 1) : 0;
       if (w === 'walk') { put('up', ly < -.2 ? 1 : 0); put('down', ly > .45 ? 1 : 0); put('run', b[7] || b[10] ? 1 : 0); put('hand', b[0] ? 1 : 0); } else { put('up', tr(7)); put('down', tr(6)); put('hand', b[2] ? 1 : 0); }
       const s = GAME.st && GAME.st.shake || 0; if (s > shake + .05) rumble(clamp(.35 + s, 0, 1), 260); shake = s; }
-    for (const i in M) if (hit(+i) && !(TRAINS.includes(w) && +i === 11 && b[10])) { key(typeof M[i] === 'function' ? M[i]() : M[i]); if (where() !== w) break; }
+    for (const i in M) if (hit(+i) && !(cur0 && +i < 2) && !(TRAINS.includes(w) && +i === 11 && b[10])) { key(typeof M[i] === 'function' ? M[i]() : M[i]); if (where() !== w) break; }
   }
   label(w); prev = b;
 }
