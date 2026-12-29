@@ -95,30 +95,30 @@ body[data-mode=depot] #depot{display:block}
   .controls{right:8px;bottom:8px;gap:6px}.acts{width:92px}.acts button{padding:8px 4px;font-size:13px}.lever{width:86px;height:280px}#notches span{padding-right:6px;font-size:12px}
   #hint{top:80px;left:8px;transform:none;font-size:16px;max-width:54vw;padding:7px 12px}
 }
-@media (max-width:760px){.dash{width:calc(100vw - 210px);flex-wrap:wrap}.dash .lim{width:100%}#hint{top:98px}#lesson{top:142px}#toasts{top:270px}#notches .cur{font-size:13px}#knob{left:5px;width:38px}#shifts small{font-size:12px;line-height:1.2}#shifts button:last-child small{display:none}#shifts button:last-child{flex:none}}
-@media (max-width:760px){
+@media (max-width:760px) and (min-height:521px),(max-width:520px) and (orientation:portrait){.dash{width:calc(100vw - 210px);flex-wrap:wrap}.dash .lim{width:100%}#hint{top:98px}#lesson{top:142px}#toasts{top:270px}#notches .cur{font-size:13px}#knob{left:5px;width:38px}#shifts small{font-size:12px;line-height:1.2}#shifts button:last-child small{display:none}#shifts button:last-child{flex:none}}
+@media (max-width:760px) and (min-height:521px),(max-width:520px) and (orientation:portrait){
   #depot header{height:auto;flex-wrap:wrap;padding:8px 12px;gap:6px}#depot h1{font-size:20px}#tabs{order:3;margin:0;width:100%}#tabs button{flex:1;padding:7px 4px}#dMoney{font-size:20px;margin-left:auto}
   #list{left:8px;right:8px;top:100px;width:auto;display:flex;overflow-x:auto;padding-bottom:4px}#list button{flex:none;padding:7px 12px}
   #card{left:8px;right:8px;top:auto;bottom:272px;width:auto;max-height:22vh;padding:12px 14px}#card h2{font-size:23px}
   #depot footer{left:8px;right:8px;bottom:8px;grid-template-columns:1fr;gap:6px}#shifts button{flex:1;padding:7px 10px}#go{grid-column:1;grid-row:auto;height:50px}.tools label{font-size:12px;padding:6px 8px}
 }
-@media (max-height:520px) and (min-width:761px){.lever{height:240px}.acts{grid-template-columns:1fr 1fr;width:200px}#lesson{top:70px}}
+@media (max-height:520px) and (orientation:landscape){.lever{height:240px}.acts{grid-template-columns:1fr 1fr;width:200px}#lesson{top:70px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Семь поездов: список прокручивается, кнопки смен стоят справа от него */
-@media (min-width:761px){#list{bottom:16px;align-content:start;overflow-y:auto;scrollbar-width:thin}#depot footer{left:258px}}
-@media (min-width:761px) and (max-height:820px){#list{gap:6px}#list button{padding:6px 12px}#list b{font-size:18px}}
-@media (max-width:760px){#depot header .snd{display:none}#depot header>.full{padding:5px 9px;font-size:12px;margin-left:auto}#dMoney{margin-left:0}#depot h1{font-size:18px}#shifts{flex-wrap:nowrap}#shifts small{display:none}#shifts button{text-align:center;padding:9px 6px}.tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tools>*{flex:none}}
+@media (min-width:761px),(max-height:520px) and (orientation:landscape){#list{bottom:16px;align-content:start;overflow-y:auto;scrollbar-width:thin}#depot footer{left:258px}}
+@media (min-width:761px) and (max-height:820px),(max-height:520px) and (orientation:landscape){#list{gap:6px}#list button{padding:6px 12px}#list b{font-size:18px}}
+@media (max-width:760px) and (min-height:521px),(max-width:520px) and (orientation:portrait){#depot header .snd{display:none}#depot header>.full{padding:5px 9px;font-size:12px;margin-left:auto}#dMoney{margin-left:0}#depot h1{font-size:18px}#shifts{flex-wrap:nowrap}#shifts small{display:none}#shifts button{text-align:center;padding:9px 6px}.tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tools>*{flex:none}}
 /* Информатор и миссии */
 .info{position:absolute;left:16px;bottom:154px;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:374px}.info small{grid-column:1/3;justify-self:start;background:var(--panel);border-radius:var(--r);padding:2px 10px;color:var(--soft);font-size:13px}.info button{padding:8px 6px;font-size:14px}.info button.want{background:#ffd23a;color:#1c1c1c}.info[hidden]{display:none}
 .mis{display:grid;gap:7px;margin-top:10px}.mis button{text-align:left;padding:9px 12px;display:grid;grid-template-columns:1fr auto;gap:1px 8px}.mis b{font:700 18px/1.15 var(--head)}.mis em{font-style:normal;font-weight:700;font-size:14px;white-space:nowrap}.mis small{grid-column:1/3;font-weight:400;opacity:.85;line-height:1.3}
 @media (max-width:1100px),(max-height:640px){.info{width:270px}.info small{display:none}.info button{font-size:12px;padding:7px 4px}.info kbd{display:none}}
 @media (max-width:760px),(max-height:520px){.info{left:8px;bottom:112px}}
-@media (max-width:760px){.info{bottom:176px;width:calc(100vw - 210px);gap:4px}.info button{padding:6px 2px;font-size:11px;line-height:1.15}#tabs button{font-size:13px}}
+@media (max-width:760px) and (min-height:521px),(max-width:520px) and (orientation:portrait){.info{bottom:176px;width:calc(100vw - 210px);gap:4px}.info button{padding:6px 2px;font-size:11px;line-height:1.15}#tabs button{font-size:13px}}
 
 
 /* пять кнопок смены не заходят под карточку справа */
-@media (min-width:761px){#shifts{margin-right:170px}#shifts button{padding:8px 13px}}
-@media (max-width:760px){#depot footer{grid-template-columns:minmax(0,1fr)}#shifts [data-tab=line]{display:none}#shifts button{min-width:0;font-size:14px}}
+@media (min-width:761px),(max-height:520px) and (orientation:landscape){#shifts{margin-right:170px}#shifts button{padding:8px 13px}}
+@media (max-width:760px) and (min-height:521px),(max-width:520px) and (orientation:portrait){#depot footer{grid-template-columns:minmax(0,1fr)}#shifts [data-tab=line]{display:none}#shifts button{min-width:0;font-size:14px}}
 
 /* В кабине скорость, сигнал и ограничение показывает сам пульт */
 @media (min-width:761px) and (min-height:521px) and (min-aspect-ratio:4/3){.incab .dash{display:none}.incab .info{top:128px;bottom:auto;width:350px}.incab #lesson{top:342px}.incab:has(.info.shut) #lesson{top:206px}}
@@ -140,29 +140,29 @@ button:disabled{opacity:.55;cursor:default}button.off{text-decoration:line-throu
 #box h3{font:700 19px var(--head);margin:14px 0 4px}#box .cheat button:first-child{background:var(--panel);color:var(--ink)}#box .reset{margin-top:14px}
 .liv i{background-clip:padding-box}
 #go{white-space:nowrap}#go.wide{font-size:21px;padding:0 20px}
-@media (min-width:761px) and (max-height:940px){#list{gap:6px}#list button{padding:6px 12px}#list b{font-size:18px}}
-@media (min-width:761px) and (max-height:720px){#list button{padding:3px 12px}#list b{font-size:16px;line-height:1.05}#list small{font-size:12px;line-height:1.2}#list{gap:4px}}
+@media (min-width:761px) and (max-height:940px),(max-height:520px) and (orientation:landscape){#list{gap:6px}#list button{padding:6px 12px}#list b{font-size:18px}}
+@media (min-width:761px) and (max-height:720px),(max-height:520px) and (orientation:landscape){#list button{padding:3px 12px}#list b{font-size:16px;line-height:1.05}#list small{font-size:12px;line-height:1.2}#list{gap:4px}}
 @media (max-width:1240px){.line{display:none}.top{right:16px}}
-@media (max-width:1100px) and (min-width:761px){#depot footer .tools{gap:5px}.tools button,.tools label{padding:6px 9px;font-size:13px}#go{padding:0 20px;font-size:22px}#card{width:270px}}
+@media (max-width:1100px) and (min-width:761px),(max-height:520px) and (orientation:landscape){#depot footer .tools{gap:5px}.tools button,.tools label{padding:6px 9px;font-size:13px}#go{padding:0 20px;font-size:22px}#card{width:270px}}
 @media (max-width:760px),(max-height:520px){.plate{width:min(54vw,250px)}.plate span{font-size:12px;display:block}.acts{width:104px}.lever{width:80px}#hint{white-space:normal}.lim span{line-height:1.25}}
-@media (max-width:760px){#list button{grid-template-columns:auto}#list small:last-child{display:block}#card h2 small{display:none}#toasts{width:52vw;left:8px;transform:none;top:158px}.plate span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px}.dash{bottom:auto;top:92px;width:172px}#hint{top:258px}#toasts{top:310px}#card{bottom:178px;max-height:32vh}.controls{bottom:8px}}
-@media (max-height:520px) and (min-width:761px){#card{width:260px;max-height:calc(100% - 150px);padding:10px 12px}#depot header{height:44px}#depot h1{font-size:20px}#list,#card{top:52px}#list{width:180px}#depot footer{left:206px;bottom:8px;right:8px}#shifts small{display:none}#shifts button{padding:6px 10px}#go{height:56px}.tools label{display:none}#hint{left:50%;transform:translateX(-50%);top:70px}#toasts{top:116px;width:46vw}.controls .acts{width:210px}.incab .dash{display:flex}}
+@media (max-width:760px) and (min-height:521px),(max-width:520px) and (orientation:portrait){#list button{grid-template-columns:auto}#list small:last-child{display:block}#card h2 small{display:none}#toasts{width:52vw;left:8px;transform:none;top:158px}.plate span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:145px}.dash{bottom:auto;top:92px;width:172px}#hint{top:258px}#toasts{top:310px}#card{bottom:178px;max-height:32vh}.controls{bottom:8px}}
+@media (max-height:520px) and (orientation:landscape){#card{width:260px;max-height:calc(100% - 150px);padding:10px 12px}#depot header{height:44px}#depot h1{font-size:20px}#list,#card{top:52px}#list{width:180px}#depot footer{left:206px;bottom:8px;right:8px}#shifts small{display:none}#shifts button{padding:6px 10px}#go{height:56px}.tools label{display:none}#hint{left:50%;transform:translateX(-50%);top:70px}#toasts{top:116px;width:46vw}.controls .acts{width:210px}.incab .dash{display:flex}}
 /* Миссии */
 #card h2.sub{font-size:22px;margin-top:14px}#toasts{pointer-events:none;z-index:4}#lesson{top:136px}
-@media (max-width:760px){#lesson{top:256px;left:8px;width:min(62vw,250px);padding:8px 12px}#lesson p{font-size:14px}body.mis #hint{top:352px}body.mis #toasts{top:404px}}
-@media (max-height:520px) and (min-width:761px){#lesson{top:84px;width:240px;padding:7px 12px}#lesson p{font-size:13px}}
+@media (max-width:760px) and (min-height:521px),(max-width:520px) and (orientation:portrait){#lesson{top:256px;left:8px;width:min(62vw,250px);padding:8px 12px}#lesson p{font-size:14px}body.mis #hint{top:352px}body.mis #toasts{top:404px}}
+@media (max-height:520px) and (orientation:landscape){#lesson{top:84px;width:240px;padding:7px 12px}#lesson p{font-size:13px}}
 /* Информатор метро: десять кнопок, заголовок сворачивает панель */
 .info{gap:5px}.info button{padding:6px;font-size:13px}.info .tog{grid-column:1/-1;justify-self:start;padding:3px 10px;font-size:13px;color:var(--soft)}.info .tog::after{content:' ▾'}.info.shut .tog::after{content:' ▸'}.info.shut button:not(.tog):not(.want),.info button[hidden]{display:none}
-@media (max-width:760px){.info button{padding:7px 2px;font-size:12px}.info .tog{padding:8px 12px}}
-@media (max-height:520px) and (min-width:761px){.info:not(.shut){width:440px;grid-template-columns:repeat(4,1fr);gap:4px}.info:not(.shut) button{padding:4px 2px;font-size:11px}.info .tog{padding:7px 12px}}
+@media (max-width:760px) and (min-height:521px),(max-width:520px) and (orientation:portrait){.info button{padding:7px 2px;font-size:12px}.info .tog{padding:8px 12px}}
+@media (max-height:520px) and (orientation:landscape){.info:not(.shut){width:440px;grid-template-columns:repeat(4,1fr);gap:4px}.info:not(.shut) button{padding:4px 2px;font-size:11px}.info .tog{padding:7px 12px}}
 
 /* Выбор ветки */
 .lines button{border-left:8px solid var(--lc)!important}.lines button.on{outline:3px solid var(--lc);outline-offset:-3px}#go small{display:block;font-size:13px;font-weight:400;line-height:1.1;opacity:.9}
-@media (max-height:520px) and (min-width:761px){#depot header .snd{display:none}#depot header>.full{white-space:nowrap;font-size:13px;padding:5px 9px}}
+@media (max-height:520px) and (orientation:landscape){#depot header .snd{display:none}#depot header>.full{white-space:nowrap;font-size:13px;padding:5px 9px}}
 #box.wide{width:min(1120px,calc(100vw - 24px));max-width:none;padding:12px}#box.wide .row{margin:0 0 10px}.scheme{overflow:auto;border-radius:var(--r)}.scheme svg{display:block;width:100%;min-width:820px}
 /* Станции пересадки и длинная ветка на полоске */
 #stops i[data-x]{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--soft)}@media (max-width:1560px){#stops.many i:not(.cur) span{display:none}}#bTr[hidden]{display:none}
-#bTr{grid-column:1/-1}@media (max-width:760px){body:not(.mis) #hint{margin-top:16px}}@media (max-height:520px) and (min-width:761px){.info{bottom:117px}}
+#bTr{grid-column:1/-1}@media (max-width:760px) and (min-height:521px),(max-width:520px) and (orientation:portrait){body:not(.mis) #hint{margin-top:16px}}@media (max-height:520px) and (orientation:landscape){.info{bottom:117px}}
 
 /* Метро открыто из автобусной игры: лишнее спрятано; .pass — едем пассажиром */
 .city .solo,.city #dMoney,.city .full,.city.pass .lever,.city.pass .info,.city.pass .dash,.city.pass #money,.city.pass .acts [data-act]:not(#bOut):not(#bTr){display:none!important}.city.pass #hint{display:none}#bOut{background:var(--acc);color:var(--on)}
@@ -178,10 +178,17 @@ body{--sl:max(8px,calc(env(safe-area-inset-left) - 12px));--sr:max(8px,calc(env(
  #hud button.down{background:var(--acc);color:var(--on)}
  /* «Пауза» крупная и всегда в углу */
  .top nav{display:contents}.top{gap:6px;align-items:center}.top [data-act=pause]{min-width:58px;height:44px;font-size:15px;order:9}}
-@media (max-width:760px){#depot header{padding-top:var(--st)}.top{grid-template-columns:auto auto}.top strong{order:1;font-size:17px;padding:5px 8px}.top [data-act=pause]{order:2}.top [data-act=camera],.top [data-act=sound]{order:3;min-height:32px;width:100%}#toasts{margin-top:calc(var(--st) - 8px)}}
-@media (max-height:520px) and (min-width:700px) and (orientation:landscape){#depot header{height:calc(36px + var(--st));padding-top:calc(var(--st) - 8px)}.top{grid-auto-flow:column}.top nav button{min-height:36px}#list{left:8px}#card{right:8px}#depot footer{left:196px;right:8px}#shifts{gap:6px;margin-right:130px}}
+@media (max-width:760px) and (min-height:521px),(max-width:520px) and (orientation:portrait){#depot header{padding-top:var(--st)}.top{grid-template-columns:auto auto}.top strong{order:1;font-size:17px;padding:5px 8px}.top [data-act=pause]{order:2}.top [data-act=camera],.top [data-act=sound]{order:3;min-height:32px;width:100%}#toasts{margin-top:calc(var(--st) - 8px)}}
+@media (max-height:520px) and (orientation:landscape){#depot header{height:calc(36px + var(--st));padding-top:calc(var(--st) - 8px)}.top{grid-auto-flow:column}.top nav button{min-height:36px}#list{left:8px}#card{right:8px}#depot footer{left:196px;right:8px}#shifts{gap:6px;margin-right:130px}}
 /* конец блока про вырез */
 @media (pointer:coarse){.full,[data-act=full]{display:none!important}} /* на телефоне игра и так во весь экран */
 
 /* «Открыть все» в читах: на время проверки, перед настоящим выпуском убрать вместе с label в окне «Читы» */
 .allopen{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 14px;box-sizing:border-box;border-radius:8px;background:rgba(0,0,0,.1);font-weight:700;font-size:18px;text-align:left;cursor:pointer}.allopen input{flex:none;width:26px;height:26px;margin:0}.allopen small{display:block;font-weight:400;font-size:14px}
+
+/* Телефон: список клавиш в паузе не нужен */
+@media (pointer:coarse){.keys{display:none!important}}
+/* Лежачий телефон уже 760 точек: кнопки депо в одну строку, она листается; табличка и подсказка не встречаются */
+@media (max-height:520px) and (orientation:landscape) and (max-width:760px){#tabs{margin-left:8px;gap:2px}#tabs button{padding:7px 9px;font-size:14px}#depot h1{font-size:17px}#dMoney{font-size:18px}#list{width:158px}#list button{padding:3px 8px}#depot footer{left:174px;grid-template-columns:minmax(0,1fr) auto}#shifts,.tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0}#shifts{margin-right:0}#shifts button,.tools>*{flex:none;white-space:nowrap}#go{padding:0 14px;font-size:20px}#card{width:224px;max-height:calc(100% - 146px)}#card h2{font-size:24px}#hint{top:80px;font-size:15px;padding:5px 12px}#toasts{top:118px}.plate{width:206px}}
+@media (max-height:520px) and (orientation:landscape) and (max-width:620px){#depot h1{display:none}#list{width:140px}#depot footer{left:156px}#card{width:206px}.dash .lim{width:92px}.dash{gap:4px}.speed{min-width:52px}.controls .acts{width:188px}.info:not(.shut){width:354px}body:has(.info:not(.shut)) #toasts{opacity:0}}
+@media (max-width:760px) and (min-height:521px) and (max-height:700px){body:has(.info:not(.shut)) :is(#toasts,#hint){opacity:0}.info{bottom:112px}}

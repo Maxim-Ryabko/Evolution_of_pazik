@@ -96,37 +96,37 @@ body[data-mode=depot] #depot{display:block}
   .controls{right:8px;bottom:8px;gap:6px}.acts{width:92px}.acts button{padding:8px 4px;font-size:13px}.lever{width:86px;height:280px}#notches span{padding-right:6px;font-size:12px}
   #hint{top:80px;left:8px;transform:none;font-size:16px;max-width:54vw;padding:7px 12px}
 }
-@media (max-width:760px){.dash{width:calc(100vw - 210px);flex-wrap:wrap}.dash .lim{width:100%}#hint{top:98px}#lesson{top:142px}#toasts{top:270px}#notches .cur{font-size:13px}#knob{left:5px;width:38px}#shifts small{font-size:12px;line-height:1.2}#shifts button:last-child small{display:none}#shifts button:last-child{flex:none}}
-@media (max-width:760px){
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:521px){.dash{width:calc(100vw - 210px);flex-wrap:wrap}.dash .lim{width:100%}#hint{top:98px}#lesson{top:142px}#toasts{top:270px}#notches .cur{font-size:13px}#knob{left:5px;width:38px}#shifts small{font-size:12px;line-height:1.2}#shifts button:last-child small{display:none}#shifts button:last-child{flex:none}}
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:521px){
   #depot header{height:auto;flex-wrap:wrap;padding:8px 12px;gap:6px}#depot h1{font-size:20px}#tabs{order:3;margin:0;width:100%}#tabs button{flex:1;padding:7px 4px}#dMoney{font-size:20px;margin-left:auto}
   #list{left:8px;right:8px;top:100px;width:auto;display:flex;overflow-x:auto;padding-bottom:4px}#list button{flex:none;padding:7px 12px}
   #card{left:8px;right:8px;top:auto;bottom:272px;width:auto;max-height:22vh;padding:12px 14px}#card h2{font-size:23px}
   #depot footer{left:8px;right:8px;bottom:8px;grid-template-columns:1fr;gap:6px}#shifts button{flex:1;padding:7px 10px}#go{grid-column:1;grid-row:auto;height:50px}.tools label{font-size:12px;padding:6px 8px}
 }
-@media (max-height:520px) and (min-width:761px){.lever{height:240px}.acts{grid-template-columns:1fr 1fr;width:200px}#lesson{top:70px}}
+@media (max-height:520px) and (orientation:landscape){.lever{height:240px}.acts{grid-template-columns:1fr 1fr;width:200px}#lesson{top:70px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Семь поездов: список прокручивается, кнопки смен стоят справа от него */
-@media (min-width:761px){#list{bottom:16px;align-content:start;overflow-y:auto;scrollbar-width:thin}#depot footer{left:258px}}
-@media (min-width:761px) and (max-height:820px){#list{gap:6px}#list button{padding:6px 12px}#list b{font-size:18px}}
-@media (max-width:760px){#depot header .snd{display:none}#depot header>.full{padding:5px 9px;font-size:12px;margin-left:auto}#dMoney{margin-left:0}#depot h1{font-size:18px}#shifts{flex-wrap:nowrap}#shifts small{display:none}#shifts button{text-align:center;padding:9px 6px}.tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tools>*{flex:none}}
+@media (min-width:761px),(max-height:520px) and (orientation:landscape){#list{bottom:16px;align-content:start;overflow-y:auto;scrollbar-width:thin}#depot footer{left:258px}}
+@media (min-width:761px) and (max-height:820px),(max-height:520px) and (orientation:landscape){#list{gap:6px}#list button{padding:6px 12px}#list b{font-size:18px}}
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:521px){#depot header .snd{display:none}#depot header>.full{padding:5px 9px;font-size:12px;margin-left:auto}#dMoney{margin-left:0}#depot h1{font-size:18px}#shifts{flex-wrap:nowrap}#shifts small{display:none}#shifts button{text-align:center;padding:9px 6px}.tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tools>*{flex:none}}
 /* Информатор и миссии */
 .info{position:absolute;left:16px;bottom:154px;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:374px}.info small{grid-column:1/3;justify-self:start;background:var(--panel);border-radius:var(--r);padding:2px 10px;color:var(--soft);font-size:13px}.info button{padding:8px 6px;font-size:14px}.info button.want{background:#ffd23a;color:#1c1c1c}.info[hidden]{display:none}
 .mis{display:grid;gap:7px;margin-top:10px}.mis button{text-align:left;padding:9px 12px;display:grid;grid-template-columns:1fr auto;gap:1px 8px}.mis b{font:700 18px/1.15 var(--head)}.mis em{font-style:normal;font-weight:700;font-size:14px;white-space:nowrap}.mis small{grid-column:1/3;font-weight:400;opacity:.85;line-height:1.3}
 @media (max-width:1100px),(max-height:640px){.info{width:270px}.info small{display:none}.info button{font-size:12px;padding:7px 4px}.info kbd{display:none}}
 @media (max-width:760px),(max-height:520px){.info{left:8px;bottom:112px}}
-@media (max-width:760px){.info{bottom:176px;width:calc(100vw - 210px);gap:4px}.info button{padding:6px 2px;font-size:11px;line-height:1.15}#tabs button{font-size:13px}}
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:521px){.info{bottom:176px;width:calc(100vw - 210px);gap:4px}.info button{padding:6px 2px;font-size:11px;line-height:1.15}#tabs button{font-size:13px}}
 
 
 /* пять кнопок смены не заходят под карточку справа */
-@media (min-width:761px){#shifts{margin-right:170px}#shifts button{padding:8px 13px}}
-@media (max-width:760px){#depot footer{grid-template-columns:minmax(0,1fr)}#shifts [data-tab=line]{display:none}#shifts button{min-width:0;font-size:14px}}
+@media (min-width:761px),(max-height:520px) and (orientation:landscape){#shifts{margin-right:170px}#shifts button{padding:8px 13px}}
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:521px){#depot footer{grid-template-columns:minmax(0,1fr)}#shifts [data-tab=line]{display:none}#shifts button{min-width:0;font-size:14px}}
 
 /* В кабине скорость, сигнал и ограничение показывает сам пульт */
 @media (min-width:761px) and (min-height:521px) and (min-aspect-ratio:4/3){.incab .dash{display:none}.incab .info{top:112px;bottom:auto;width:350px}.incab .info small{display:none}.incab #lesson{top:206px}}
 
 .mis .shut b,.mis .shut em{opacity:.6}.mis .shut u{text-decoration:none;font-weight:700}
 /* ---- Телефон лёжа ---- */
-@media (max-height:520px) and (min-width:700px) and (orientation:landscape){
+@media (max-height:520px) and (orientation:landscape){
  .plate{width:auto!important;max-width:34vw}#hint{left:50%;transform:translateX(-50%);top:74px}#toasts{top:116px}
  .info{left:8px;bottom:8px;width:250px}.info button{padding:6px 2px;font-size:11px}.dash{bottom:auto;top:74px;left:8px}.incab .dash{display:none}.incab .info{bottom:8px}
  #depot header{height:44px;gap:8px}#depot header .snd{display:none}#depot header>.full{white-space:nowrap;font-size:13px;padding:5px 9px}#depot h1{font-size:19px;white-space:nowrap}#tabs button small{display:none}#tabs button{white-space:nowrap}
@@ -140,9 +140,44 @@ body{--sl:max(8px,calc(env(safe-area-inset-left) - 12px));--sr:max(8px,calc(env(
  #hud button.down{background:var(--acc);color:var(--on)}
  /* «Пауза» крупная и всегда в углу */
  .top nav{display:contents}.top{gap:6px;align-items:center}.top [data-act=pause]{min-width:58px;height:44px;font-size:15px;order:9}}
-@media (max-width:760px){#depot header{padding-top:var(--st)}.top{grid-template-columns:auto auto}.top strong{order:1;font-size:17px;padding:5px 8px}.top [data-act=pause]{order:2}.top [data-act=camera],.top [data-act=sound]{order:3;min-height:32px;width:100%}}
-@media (max-height:520px) and (min-width:700px) and (orientation:landscape){#depot header{height:calc(36px + var(--st));padding-top:calc(var(--st) - 8px)}.top{grid-auto-flow:column}.top nav button{min-height:36px}#list{left:8px}#card{right:8px}#depot footer{left:196px;right:8px}#shifts{gap:6px;margin-right:66px}}
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:521px){#depot header{padding-top:var(--st)}.top{grid-template-columns:auto auto}.top strong{order:1;font-size:17px;padding:5px 8px}.top [data-act=pause]{order:2}.top [data-act=camera],.top [data-act=sound]{order:3;min-height:32px;width:100%}}
+@media (max-height:520px) and (orientation:landscape){#depot header{height:calc(36px + var(--st));padding-top:calc(var(--st) - 8px)}.top{grid-auto-flow:column}.top nav button{min-height:36px}#list{left:8px}#card{right:8px}#depot footer{left:196px;right:8px}#shifts{gap:6px;margin-right:66px}}
 /* конец блока про вырез */
+/* ---- Маленький телефон лёжа (568×320 … 844×340) и телефон стоя ---- */
+#msgs{display:contents}#hud{--ph:66px;--dh:92px}.tch{display:none}
+@media (pointer:coarse){.kb{display:none}.tch{display:block}} /* на телефоне клавиш нет, поэтому «Продолжить» видно сразу */
+@media (max-height:520px) and (orientation:landscape){.dash{top:max(74px,calc(var(--ph) + 6px))}#hint{top:max(74px,calc(var(--ph) + 6px))}#toasts{width:35vw;top:max(116px,calc(var(--ph) + 48px))}#notches .cur{font-size:13px}#knob{left:5px;width:38px}.dash .lim{width:auto;white-space:nowrap}.tight .info button:not(.want){display:none}#toasts div:nth-last-child(n+3){display:none}#card{max-height:calc(100% - 149px)}
+ #lesson{left:8px;top:calc(max(74px,var(--ph) + 6px) + var(--dh) + 6px);width:250px;padding:8px 12px}.incab #lesson{top:max(74px,calc(var(--ph) + 6px))}} /* табличка обучения и миссии стоит под скоростью, а не на ней; если она длинная (.tight), остаются только нужные сейчас объявления */
+@media (max-height:400px) and (orientation:landscape),(max-width:800px) and (max-height:520px) and (orientation:landscape){
+ .plate>b{width:48px;font-size:13px}.plate div{padding:6px 10px 7px}.plate strong{font-size:17px}.plate span{display:block;font-size:12.5px;line-height:1.25}
+ .top{gap:5px}.top strong{font-size:16px;padding:5px 8px}.top [data-act=pause]{min-width:54px;height:40px;font-size:14px}
+ .dash,.incab .dash{display:flex;flex-wrap:nowrap;width:max-content;min-width:206px;top:calc(var(--ph) + 6px);padding:6px;gap:7px}.als{padding:6px;gap:5px}.als i{width:15px;height:15px}.speed{min-width:54px}.speed strong{font-size:38px}.dash .lim{width:auto;flex:1;min-width:0;gap:1px;font-size:11.5px;line-height:1.25;white-space:nowrap}.lim span:first-child{font-size:15px}
+ #msgs{position:absolute;left:246px;right:102px;top:calc(max(52px,var(--ph)) + 6px);bottom:128px;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:6px}
+ #hint,#toasts{position:static;transform:none;width:auto;max-width:100%}#hint{order:-1;font-size:15px;padding:6px 12px}#hint:not(.show){display:none}
+ #toasts div{padding:5px 10px;font-size:13px;line-height:1.25;border-bottom-width:3px}#toasts div:nth-last-child(n+3){display:none}
+ #lesson{position:fixed;left:var(--sl);top:calc(var(--st) - 8px + var(--ph) + var(--dh) + 12px);width:256px;padding:6px 10px}.incab #lesson{top:calc(var(--st) - 8px + var(--ph) + var(--dh) + 12px)}#lesson small{display:block;font-size:12px;line-height:1.2}#lesson p{font-size:13px;line-height:1.25;margin-top:1px}
+ .info button{min-height:32px}
+ #depot header>*{flex:none}#depot h1{font-size:17px}#tabs{margin:0 auto 0 4px;gap:2px}#tabs button{padding:6px 9px;font-size:14px}#dMoney{font-size:18px}
+ #list{width:132px;top:50px;bottom:8px}#list button{padding:5px 10px}#list small:first-child{display:none}
+ #card{width:226px;top:50px;max-height:calc(100% - 114px);padding:8px 10px;font-size:14px;line-height:1.3}#card h2{font-size:21px}#card p{margin:5px 0}#card dl{margin:8px 0;gap:3px 8px}#card .big{padding:9px;font-size:15px}#card .liv button{grid-template-columns:42px minmax(0,1fr) auto;gap:8px;padding:6px 8px}#card .mis button{grid-template-columns:minmax(0,1fr) auto;padding:8px 10px}
+ #depot footer{left:148px;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}#shifts{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-right:234px;max-width:330px}#shifts [data-tab=line]{display:none}#shifts button{padding:0 4px;min-height:36px;font-size:13px;line-height:1.1;text-align:center}
+ .tools{grid-column:1;grid-row:2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}.tools>*{flex:none}.tools button{padding:0 11px;height:40px;font-size:14px}#go{grid-column:2;grid-row:2;height:48px;padding:0 14px;min-width:150px;font-size:21px}
+ #box{padding:14px 18px}#box h2{font-size:24px;margin-bottom:4px}#box .row{margin-top:10px;gap:8px}#box .row button{padding:9px 14px}#box td{padding:2px 0;font-size:14px}#box dl{gap:4px 12px;margin:8px 0}}
+@media (max-width:640px) and (max-height:520px) and (orientation:landscape){#depot h1{display:none}#tabs{margin-left:0}#card{width:206px}#shifts{margin-right:214px}#shifts button{font-size:12px}#go{min-width:112px;font-size:19px}.tools{gap:5px}.tools button{padding:0 8px;font-size:13px}.plate{max-width:41vw}#lesson{width:236px}}
+@media (max-height:350px) and (orientation:landscape){#hint{padding:4px 12px}#lesson{padding:5px 9px}#lesson p{font-size:12px;line-height:1.2}}
+@media (max-height:380px) and (orientation:landscape){#hud:has(#lesson:not([hidden])) #toasts div:nth-last-child(n+2){display:none}}
+@media (min-width:800px) and (max-height:400px) and (orientation:landscape){#lesson{width:300px}}
+@media (max-width:760px),(max-height:520px){#box table+.row{position:sticky;bottom:-15px;margin-bottom:-6px;padding:8px 0 6px;background:var(--panel)}}
+@media (max-width:760px) and (orientation:portrait),(max-width:760px) and (min-height:521px){
+ .plate{width:calc(100vw - 180px)}.plate>b{width:48px;font-size:13px}.plate div{padding:7px 10px 8px}.plate span{display:block;font-size:13px;line-height:1.25}.top strong{font-size:16px;padding:5px 7px}
+ #msgs{position:absolute;left:8px;right:8px;top:calc(max(90px,var(--ph)) + 8px);bottom:296px;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+ #hint,#toasts,#lesson{position:static;transform:none;width:auto;max-width:100%}#hint{order:-2}#hint:not(.show){display:none}#lesson{order:-1;padding:8px 12px}#toasts{align-self:center}#toasts div{padding:6px 12px;font-size:15px;line-height:1.25}#toasts div:nth-last-child(n+3){display:none}
+ .info{bottom:calc(var(--dh) + 14px)}.info button{min-height:36px}
+ /* депо столбиком: карточка стоит прямо над кнопками, без пустого места */
+ body[data-mode=depot] #depot{display:flex;flex-direction:column;gap:6px}#depot header{position:static;flex:none;margin:calc(8px - var(--st)) calc(8px - var(--sr)) 0 calc(8px - var(--sl))}
+ #list{position:static;flex:none;margin:2px 8px 0;scrollbar-width:none}#card{position:static;flex:0 1 auto;margin:auto 8px 0;max-height:38%;min-height:0}#depot footer{position:static;flex:none;margin:0 8px 8px}}
+@media (max-width:760px) and (max-height:700px) and (orientation:portrait){#card{max-height:31%}#lesson p{font-size:13px}#hud:has(#lesson:not([hidden])) #toasts div:nth-last-child(n+2){display:none}.tools button{padding:8px 11px}}
+@media (max-width:370px) and (orientation:portrait){#shifts button{font-size:13px;padding:8px 3px}}
 @media (pointer:coarse){.full,[data-act=full]{display:none!important}} /* на телефоне игра и так во весь экран */
 
 /* «Открыть все» в читах: на время проверки, перед настоящим выпуском убрать вместе с label в окне «Читы» */

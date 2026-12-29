@@ -134,8 +134,25 @@ function tick(now) {
 addEventListener('message', e => { if (window.parent !== window && e.source === window.parent && e.data && e.data.pad) { far = e.data.pad; farAt = performance.now(); } });
 for (const n of ['keydown', 'pointerdown', 'mousemove']) addEventListener(n, e => { if (!e.isTrusted || n === 'mousemove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 6) return; if (on && where() !== 'frame') sleep(); }, true);
 for (const n of ['hint', 'toast']) { const f = window.UI && UI[n]; if (f) UI[n] = (t, ...a) => { const g = on && typeof t === 'string' && glyphs(where()); return f.call(UI, g ? words(t, g) : t, ...a); }; }
+/* ---- телефон: в текстах вместо клавиш названия кнопок на экране ---- */
+const FINGER = matchMedia('(pointer: coarse)').matches, TAPS = { W: '«Газ»', S: '«Тормоз»', C: '«Камера»', L: '«Ещё», затем «Фары»', X: '«Ещё», затем «Аварийка»', K: '«Ещё», затем «Свет в салоне»', T: '«Ещё», затем «Эвакуатор»', O: '«Ещё», затем «Дворники»', G: '«Ещё», затем «Депо»', Y: '«Ремонт на СТО»' };
+const taps = k => KIND === 'bus' && document.body.dataset.mode !== 'train' ? TAPS[k] || '' : k === 'C' ? '«Камера»' : '', big = s => s ? s[0].toUpperCase() + s.slice(1) : s, KE = '(?:[A-Z]|Enter|Esc)', known = new Map();
+function finger(s) {
+  if (!/[A-Z]|лавиш|мыш|пробел|колесо/.test(s) || !/[а-яё]{2}/.test(s)) return s; if (known.has(s)) return known.get(s); let t = s
+    .replace(/ или клавишей [A-Z](?![A-Za-z])/g, '').replace(/Удерживайте пробел или нажмите/, 'Нажмите').replace(/: мышью или пальцем/g, ': проведите пальцем').replace(/мышью или пальцем/g, 'пальцем').replace(/, колесо приближает/, '')
+    .replace(/Enter у машины — сесть за руль/, 'Подойдите к машине, чтобы сесть за руль').replace(/Подойдите и нажмите Enter/, 'Подойдите и нажмите «Сесть»').replace(/^F откроет двери:/, 'Откроются двери:')
+    .replace(/Q — левый, E — правый/, '◁ — левый, ▷ — правый').replace(/: W или стрелка вверх/, ': рукоятку вверх').replace(/, стрелка (?:вверх|вниз|влево|вправо) или кнопка/g, ' или кнопка')
+    .replace(new RegExp('(?:клавиша )?(?<![A-Za-z0-9-])' + KE + ' или (?=кнопка|[«◁▷])', 'g'), '').replace(new RegExp(' \\(' + KE + '\\)', 'g'), '')
+    .replace(/(?::|,| —) клавиш[а-я]* \d(?: (?:и|или) \d)?/g, '').replace(/Клавиша ([A-Z])(?![A-Za-z])/g, (m, k) => taps(k) ? 'Кнопка ' + taps(k) : 'Кнопка').replace(/([Нн]ажмите) ([A-Z])(?![A-Za-z])/g, (m, a, k) => taps(k) ? a + ' ' + taps(k) : a + ' кнопку')
+    .replace(new RegExp('(:|,| —) (?:клавиша )?(' + KE + ')(?=$|[.,;)](?:\\s|$)|\\s*$)', 'g'), (m, a, k) => taps(k) && !/рукоятк/.test(s) ? ': ' + taps(k) : '')
+    .replace(new RegExp('^' + KE + ' — '), ''); if (t !== s) t = big(t); if (known.size > 600) known.clear(); known.set(s, t); return t;
+}
+if (FINGER) {
+  document.body.classList.add('finger'); const fix = n => { if (on) return; if (n.nodeType === 3) { const p = n.parentElement; if (!p || p.closest('kbd,script,style,#padHelp,.keys')) return; const t = finger(n.data); if (t !== n.data) n.data = t; } else if (n.nodeType === 1) { const w = document.createTreeWalker(n, 4); while (w.nextNode()) fix(w.currentNode); } };
+  new MutationObserver(L => { for (const m of L) if (m.type === 'characterData') fix(m.target); else m.addedNodes.forEach(fix); }).observe(document.body, { subtree: true, childList: true, characterData: true }); fix(document.body);
+}
 /* Полный экран: Esc остаётся паузой, выйти можно клавишей U. Где браузер так не умеет (Safari), пауза — клавиша P */
 addEventListener('fullscreenchange', () => { const k = navigator.keyboard; if (!k || !k.lock) return; if (document.fullscreenElement) k.lock(['Escape']).catch(() => 0); else k.unlock(); });
 addEventListener('keydown', e => { const p = $('pause'); if (e.isTrusted && e.code === 'KeyP' && !e.repeat && p && p.open) { e.stopImmediatePropagation(); p.close(); } }, true);
-window.PAD = { get on() { return on; }, get where() { return where(); }, get cur() { return cur; }, help }; requestAnimationFrame(tick);
+window.PAD = { get on() { return on; }, get where() { return where(); }, get cur() { return cur; }, help, finger }; requestAnimationFrame(tick);
 })();

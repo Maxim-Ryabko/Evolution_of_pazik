@@ -325,10 +325,18 @@ body.wheel:not(.onfoot){--sw:var(--wd);--sh:var(--wd)}
 @media (max-width:700px),(max-height:500px) and (orientation:landscape),(pointer:coarse){.steerpick{display:grid}body.wheel:not(.onfoot) #wheel{display:block}body.wheel:not(.onfoot) .steer button{display:none}}
 .onfoot #mWheel{display:none!important}
 @media (max-width:700px),(max-height:500px) and (orientation:landscape){body #chat,body #radiosay,body:has(#toasts>*) #radiosay{top:var(--pb,112px)}}
-@media (max-width:700px) and (orientation:portrait){#toasts{top:max(88px,var(--pb,112px))}body:has(#toasts>*) #radiosay{top:max(176px,calc(var(--pb,112px) + 78px))}}
+@media (max-width:700px) and (orientation:portrait){#toasts{top:max(calc(var(--st) + 102px),var(--pb,112px))}body:has(#toasts>*) #radiosay{top:max(calc(var(--st) + 180px),calc(var(--pb,112px) + 78px))}}
 @media (max-height:500px) and (orientation:landscape){.more .mini{grid-template-columns:repeat(4,1fr)!important;width:350px;max-height:70vh;overflow-y:auto;overscroll-behavior:contain}}
 @media (max-width:700px) and (orientation:portrait){dialog{max-height:calc(100dvh - 2*max(16px,env(safe-area-inset-top),env(safe-area-inset-bottom)))}} /* окна не заходят под вырез */
 
 /* «Открыть все» в читах: на время проверки, перед настоящим выпуском убрать вместе с label в окне «Читы» */
 .allopen{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 14px;box-sizing:border-box;border-radius:8px;background:rgba(0,0,0,.1);font-weight:700;font-size:18px;text-align:left;cursor:pointer}.allopen input{flex:none;width:26px;height:26px;margin:0}.allopen small{display:block;font-weight:400;font-size:14px}
 @media (max-height:500px) and (orientation:landscape){#cheats[open]{max-width:460px;grid-template-columns:repeat(3,1fr)}#cheats>:not([data-cheat]){grid-column:1/-1}#cheats button{font-size:17px;padding-left:6px;padding-right:6px}#cheats p{margin:0}}
+
+/* Телефон: вместо списка клавиш — что нажимать на экране */
+.tch{display:none}
+@media (pointer:coarse){#help dl,.keys{display:none!important}.tch{display:block;margin:10px 0;padding-left:20px}.tch li{margin:5px 0}}
+/* Самые узкие телефоны */
+@media (max-width:380px) and (orientation:portrait){.dash{grid-template-columns:auto 54px;gap:0 4px;padding:5px 5px;max-width:calc(100vw - 226px)}.speed{min-width:44px}.speed strong{font-size:27px}.speed small{font-size:9px}.gauges label{font-size:10px}.lamps{gap:4px;font-size:8.5px}.lamps #lE{display:none}}
+@media (max-height:500px) and (orientation:landscape) and (max-width:720px){#list{width:calc(168px + env(safe-area-inset-left))}#list button{grid-template-columns:38px 1fr}#list .yr{font-size:12.5px}#list b{font-size:15px}#card{width:calc(222px + env(safe-area-inset-right))}#garage footer{left:calc(168px + env(safe-area-inset-left));right:calc(222px + env(safe-area-inset-right))}#card h2{font-size:20px}.cta .go{padding:9px;font-size:18px}#tabs button{padding:8px 6px;font-size:14px}#garage header .cash{font-size:14px}#tRail{font-size:13px;padding:4px 7px}}
+@media (max-height:500px) and (orientation:landscape) and (max-width:720px){#hint{left:calc(50% - 44px);max-width:33vw;bottom:88px;font-size:14px;padding:5px 9px}}

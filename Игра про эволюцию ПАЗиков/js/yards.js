@@ -11,7 +11,7 @@ function frame(P) {
   F.cyl = (B, a, b, h, s, y, l, col, n = 8, rx = 0, rz = 0) => { const p = F.at(s, l); B.add(new T.CylinderGeometry(a, b, h, n), col, new T.Matrix4().makeRotationY(ry).setPosition(p.x, y, p.z).multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(rx, 0, rz)))); };
   F.hit = (w, d, s, l) => { const p = F.at(s, l); X.addCol(p.x, p.z, w, d, ry); };
   F.house = (w, d, h, s, l, kind, col, o = {}) => { const p = F.at(s, l); X.house(p.x, p.z, w, d, h, kind, col, Object.assign({ ry, shops: false }, o)); };
-  F.sign = (i, s, y, l, w, back) => { const h = w / 5.2, p = F.at(s, l), k = back ? -1 : 1; F.box(X.solid, w + .3, h + .3, .22, s, y, l + .13 * k, '#2b2d30'); X.signs.quad(p.x, y, p.z, F.n[0] * k, F.n[1] * k, w, h, X.cell(16 + i, 2, 17)); };
+  F.sign = (i, s, y, l, w, back) => { const h = w / 5.2, p = F.at(s, l), k = back ? -1 : 1; F.box(X.solid, w + .3, h + .3, .22, s, y, l + .13 * k, '#2b2d30'); X.signs.quad(p.x, y, p.z, F.n[0] * k, F.n[1] * k, w, h, X.cell(16 + i, 2, 18)); };
   return F;
 }
 function pave(P) { // асфальт повторяет изгиб улицы, а у дороги полого спускается к ней
