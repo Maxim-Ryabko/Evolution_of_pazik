@@ -70,6 +70,7 @@ body[data-mode=depot] #depot{display:block}
 #card .big{width:100%;padding:12px;background:var(--acc);color:var(--on);font-size:17px}#card button:disabled{opacity:.5;cursor:default}
 .liv{display:grid;gap:7px;margin:10px 0}.liv button{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;text-align:left;padding:7px 10px}
 .liv i{height:26px;border-radius:3px;border:1px solid var(--line)}.liv em{font-style:normal;font-size:14px;opacity:.8}
+.doors{grid-template-columns:minmax(0,1fr)}.doors button{grid-template-columns:54px minmax(0,1fr) auto}.doors small{display:block;font-size:13px;opacity:.75;line-height:1.2}.doors i{display:flex;justify-content:center;gap:2px;height:32px;padding:4px 0;overflow:hidden;background:#8d979e}.doors u{width:12px;background:#33424c;border:1px solid #17191b}.doors .plug{gap:16px}.doors .plug u{border-width:2px;width:14px}
 .paint{display:grid;grid-template-columns:1fr 54px;gap:8px;align-items:center;margin:10px 0}.paint input{width:54px;height:32px;padding:0;border:1px solid var(--line);background:none}
 #depot footer{position:absolute;left:16px;right:16px;bottom:16px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
 #shifts{display:flex;gap:8px;flex-wrap:wrap}#shifts button{padding:10px 16px;text-align:left;box-shadow:var(--shadow)}#shifts small{display:block;font-weight:400;opacity:.85}

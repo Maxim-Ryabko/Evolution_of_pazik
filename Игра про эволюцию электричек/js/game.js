@@ -3,8 +3,8 @@
 'use strict';
 const low = s => s[0].toLowerCase() + s.slice(1); // названия станций внутри фразы остаются с большой буквы
 const T = THREE, { clamp, lerp, damp, Batch, rng } = KIT, { TRAINS, LIVERIES, ERAS, STATIONS, SHIFTS, LINES } = CFG, KEY = 'elektrichka-evo-1', V = (x, y, z) => new T.Vector3(x, y, z);
-const fresh = () => ({ money: 0, own: ['sr3'], view: 'sr3', liv: {}, livOwn: {}, custom: {}, shift: 'short', line: 'north', lines: [], night: false, dir: 1, free: false, learned: false, miss: {}, stat: { shifts: 0, fives: 0, pax: 0, m: 0, best: null } });
-let save = fresh(); try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.own)) save = Object.assign(fresh(), s, { stat: Object.assign(fresh().stat, s.stat) }); } catch (e) { /* чистое начало */ } if (!TRAINS[save.view]) save.view = 'sr3'; if (!Array.isArray(save.lines)) save.lines = [];
+const fresh = () => ({ money: 0, own: ['sr3'], view: 'sr3', liv: {}, livOwn: {}, custom: {}, doors: {}, shift: 'short', line: 'north', lines: [], night: false, dir: 1, free: false, learned: false, miss: {}, stat: { shifts: 0, fives: 0, pax: 0, m: 0, best: null } });
+let save = fresh(); try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.own)) save = Object.assign(fresh(), s, { stat: Object.assign(fresh().stat, s.stat) }); } catch (e) { /* чистое начало */ } if (!TRAINS[save.view]) save.view = 'sr3'; if (!Array.isArray(save.lines)) save.lines = []; if (!save.doors || typeof save.doors !== 'object') save.doors = {};
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* без сохранения */ } };
 const realOwned = id => save.own.includes(id), owned = id => save.free || realOwned(id), livOwned = (id, k) => k === TRAINS[id].liveries[0] || (save.livOwn[id] || []).includes(k);
 /* Линия открыта, если она куплена или в депо стоит скоростной поезд, которому без неё негде ездить */
@@ -15,7 +15,9 @@ const customLivery = c => ({ name: 'Своя', body: c.body, roof: c.roof, front
 
 let ren, scene, cam, train, hall, mode = 'depot', trip = null, paused = false, camMode = 0, traffic = [], pool = [], tow = null, elk = null, beam;
 const orb = { yaw: -.62, pitch: .13, r: 21 }, look = { yaw: 0, pitch: 0 }, door = { L: 0, R: 0, open: null, tabs: false };
-function setTrain(id, liv, cars) { if (train) { scene.remove(train.root); train.dispose(); } train = TRAIN.build(id, liv, cars ? { cars } : {}); scene.add(train.root); door.L = door.R = 0; door.open = null; SND.setKind(train.spec.sound); }
+function setTrain(id, liv, cars) { if (train) { scene.remove(train.root); train.dispose(); } train = TRAIN.build(id, liv, Object.assign({ plug: doorKind(id) === 'plug' }, cars ? { cars } : {})); scene.add(train.root); door.L = door.R = 0; door.open = null; SND.setKind(train.spec.sound); }
+
+const doorKind = id => TRAINS[id] && TRAINS[id].doorKinds && save.doors[id] === 'plug' ? 'plug' : 'slide';
 
 /* ---------- Депо ---------- */
 const HALL = { x: 0, z: -6000 };
@@ -37,6 +39,8 @@ function cheat(n) { if (![5000, 25000, 100000].includes(n)) return; save.money +
 function buy() { const t = TRAINS[save.view]; if (save.money < t.price || realOwned(t.id)) return; save.money -= t.price; save.own.push(t.id); store(); SND.coin(); UI.depot(); }
 function setLivery(k) { const id = save.view, buyIt = k !== 'custom' && !livOwned(id, k); if (!owned(id)) { showDepot(LIVERIES[k]); return; } if (buyIt) { if (save.money < CFG.LIVERY_PRICE && !save.free) { showDepot(LIVERIES[k]); UI.modal(`<h2>Это примерка</h2><p>Окраска стоит ${UI.rub(CFG.LIVERY_PRICE)}. Закройте смену, и денег хватит.</p><div class="row"><button data-act="resume">Понятно</button></div>`); return; } if (!save.free) save.money -= CFG.LIVERY_PRICE; (save.livOwn[id] = save.livOwn[id] || []).push(k); SND.coin(); } save.liv[id] = k; store(); showDepot(); }
 function repaint(c) { const id = save.view; if (!owned(id) || save.money < CFG.REPAINT_PRICE) return; save.money -= CFG.REPAINT_PRICE; save.custom[id] = c; save.liv[id] = 'custom'; store(); SND.coin(); showDepot(); }
+/* Двери: 'slide' уходят в стену, 'plug' выходят наружу и едут вдоль борта. Выбор есть у поездов с doorKinds. После выбора двери в депо сразу видно в движении */
+function setDoorKind(k) { const id = save.view; if (!TRAINS[id].doorKinds || !['slide', 'plug'].includes(k) || !owned(id)) return; save.doors[id] = k; store(); const c = save.liv[id] === 'custom' && save.custom[id]; setTrainKeep(c ? customLivery(c) : livOf(id)); door.tabs = true; SND.door(); UI.depot(); }
 function preview(c) { setTrainKeep(customLivery(c)); }
 function setTrainKeep(l) { setTrain(save.view, l, 3); train.cars.forEach((c, i) => { c.group.position.set(HALL.x, 0, HALL.z - c.off + train.cars[0].off); c.group.rotation.y = c.flip ? Math.PI : 0; }); train.setLoad(0); train.setBoard('В депо'); train.setLights(true); train.setCabin(camMode === 0 && depotCab); }
 let depotCab = false;
@@ -304,5 +308,5 @@ function init() {
   WORLD.near = S => !!trip && [[trip.t, trip.dir, train.len], ...traffic.map(x => [CFG.LEN - x.p, -trip.dir, x.tr.len])].some(([t, d, l]) => { const c = d > 0 ? S : CFG.LEN - S; return t > c - 330 && t - l < c + 8; });
   UI.init(GAME); input(); showDepot(); UI.boot(); let last = performance.now(); ren.setAnimationLoop(now => { const dt = Math.min(.1, (now - last) / 1000); last = now; if (GAME.manual) return; if (mode === 'drive' && !paused) for (let r = dt; r > 0; r -= .034) { if (paused || !trip) break; step(Math.min(r, .034)); } if (mode === 'drive' && !trip) return; frame(dt); });
 }
-window.GAME = { init, cheat, mission, missOpen, needOf, announce, get traffic() { return traffic; }, get tow() { return tow; }, get elk() { return elk; }, save, store, setLine, lineOwned, owned, realOwned, livOwned, customLivery, buy, setLivery, repaint, preview, lever, act, view(id) { save.view = id; store(); showDepot(); }, get trip() { return trip; }, get mode() { return mode; }, get paused() { return paused; }, get door() { return door; }, get train() { return train; }, get ren() { return ren; }, step, frame, profile, limitNow, nextSig, setCamMode(m) { camMode = m; shotAt = null; setCam(); }, look, orb, get camMode() { return camMode; } };
+window.GAME = { init, cheat, mission, missOpen, needOf, announce, get traffic() { return traffic; }, get tow() { return tow; }, get elk() { return elk; }, save, store, setLine, lineOwned, owned, realOwned, livOwned, customLivery, doorKind, setDoorKind, buy, setLivery, repaint, preview, lever, act, view(id) { save.view = id; store(); showDepot(); }, get trip() { return trip; }, get mode() { return mode; }, get paused() { return paused; }, get door() { return door; }, get train() { return train; }, get ren() { return ren; }, step, frame, profile, limitNow, nextSig, setCamMode(m) { camMode = m; shotAt = null; setCam(); }, look, orb, get camMode() { return camMode; } };
 })();

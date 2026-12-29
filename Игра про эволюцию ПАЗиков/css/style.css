@@ -77,6 +77,7 @@ h1{font:700 27px/1 var(--head);align-self:center;white-space:nowrap}
 .paint select,.paint input[type=text]{grid-column:span 2;border:1px solid #0004;border-radius:6px;background:#fff;padding:7px 9px;min-width:0;user-select:text;-webkit-user-select:text}
 .livs .buyliv{display:block;text-align:center;background:#234a3e;color:#fff;font-weight:700;padding:10px;font-size:15px}.livs .buyliv:hover:not(:disabled){background:#2f6354}.livs .buyliv:disabled{background:#d9cfb2;color:#1d2a26;opacity:1}
 .cta{margin-top:auto;display:grid;gap:7px;padding-top:6px}
+@media (min-width:701px) and (min-height:501px){.cta{position:sticky;bottom:-18px;margin-bottom:-18px;padding:8px 0 18px;background:var(--gp);z-index:2}}
 .cta button{border:0;border-radius:6px;padding:11px 14px;font-weight:700;background:#ddd2b4}.cta button:hover:not(:disabled){background:#d1c49f}.cta button:disabled{opacity:.6;cursor:default}
 .cta .go{background:#e9ac1c;font:700 24px/1.1 var(--head);padding:15px}.cta .go:hover:not(:disabled){background:#f7bd31}
 .cta .two{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:14px}
@@ -324,7 +325,7 @@ body.wheel:not(.onfoot){--sw:var(--wd);--sh:var(--wd)}
 @media (max-width:700px),(max-height:500px) and (orientation:landscape),(pointer:coarse){.steerpick{display:grid}body.wheel:not(.onfoot) #wheel{display:block}body.wheel:not(.onfoot) .steer button{display:none}}
 .onfoot #mWheel{display:none!important}
 @media (max-width:700px),(max-height:500px) and (orientation:landscape){body #chat,body #radiosay,body:has(#toasts>*) #radiosay{top:var(--pb,112px)}}
-@media (max-width:700px) and (orientation:portrait){body:has(#toasts>*) #radiosay{top:max(176px,var(--pb,112px))}}
+@media (max-width:700px) and (orientation:portrait){#toasts{top:max(88px,var(--pb,112px))}body:has(#toasts>*) #radiosay{top:max(176px,calc(var(--pb,112px) + 78px))}}
 @media (max-height:500px) and (orientation:landscape){.more .mini{grid-template-columns:repeat(4,1fr)!important;width:350px;max-height:70vh;overflow-y:auto;overscroll-behavior:contain}}
 @media (max-width:700px) and (orientation:portrait){dialog{max-height:calc(100dvh - 2*max(16px,env(safe-area-inset-top),env(safe-area-inset-bottom)))}} /* окна не заходят под вырез */
 

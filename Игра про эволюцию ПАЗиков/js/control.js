@@ -89,7 +89,7 @@ const DAY = () => C.date[0], MON = { '01': 'янв.', '02': 'фев.', '03': 'м
 function paper(d) {
   const n = el('div', 'tk ' + d.t); if (d.t === 'none') { n.append(el('p', '', 'Билета нет'), el('small', '', 'Пассажир хлопает по карманам и смотрит в сторону')); return n; }
   const row = (a, b, c) => { const r = el('div', 'tkr'); r.append(el('span', '', a), el('b', c || '', b)); n.append(r); };
-  if (d.t === 'ticket') { n.append(el('strong', '', 'Светлогорск'), el('small', '', 'Билет на одну поездку')); row('Дата', d.date); row('Время', d.time); row('Маршрут', '№ ' + d.route); row('Цена', CFG.ERAS[CITY.era].fare + ' ₽'); n.append(el('i', '', '№ ' + d.no)); }
+  if (d.t === 'ticket') { n.append(el('strong', '', 'Северный'), el('small', '', 'Билет на одну поездку')); row('Дата', d.date); row('Время', d.time); row('Маршрут', '№ ' + d.route); row('Цена', CFG.ERAS[CITY.era].fare + ' ₽'); n.append(el('i', '', '№ ' + d.no)); }
   if (d.t === 'pass') { n.append(el('strong', '', d.city), el('small', '', 'Проездной билет')); row('Месяц', d.month, 'big'); row('Маршруты', 'все городские'); n.append(el('i', '', '№ ' + d.no), el('em', '', d.city)); }
   if (d.t === 'card') { const [a, b] = d.date.split('.'), ok = d.date === DAY() && d.route === C.num; n.append(el('strong', '', 'Терминал'), el('small', '', 'Транспортная карта, последняя оплата')); row('Дата', `${+a} ${MON[b]}`); row('Время', d.time); row('Маршрут', '№ ' + d.route); void ok; }
   return n;

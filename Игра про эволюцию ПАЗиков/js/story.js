@@ -23,21 +23,21 @@ const PAGES = {
   7: { date: 'Новая тетрадь, первая страница', text: ['Смена утренняя, погода ясная.', 'Посадил за руль новенького. Газует рано, тормозит поздно, но людей в зеркало видит.', 'Это главное. Остальному научу.'] }
 };
 const CHAPTERS = {
-  story1: { mentor: { name: K }, toyAt: 5, steps: [
+  story1: { mentor: { name: K }, toyAt: 5, show: [{ k: 'gate', at: 'school', al: 4, off: 7.5 }, { k: 'folk', key: 'vera', at: 'school', al: 4, off: 6, only: true, to: 2, tall: true, cam: [5.6, 1.9, 2.6, 1.25], list: [{ x: 0, z: .45, col: KID.col, leg: KID.leg, sc: .64, bow: true, bag: true }, { x: -.1, z: -.5, col: MUM.col }] }], steps: [
     { at: 'market', do: 'on', n: 5, kind: 'Первая остановка', sign: 'Кольцевой',
-      before: [[N, '1 сентября 1984 года, раннее утро. Ваша первая смена в автопарке Северного.'], [K, 'Стажёр? Ну здравствуй. Николай Иванович, но все зовут дядя Коля.'], [I, 'Ваня.'], [K, 'А это борт 07. Мы с ним с самого завода вместе. Поедешь ты, а я рядом постою.'], [I, 'А если я что-нибудь задену?'], [K, 'Тогда будешь красить. Давай, первая остановка у рынка.']],
+      before: [[N, '1 сентября 1984 года, раннее утро. Ваша первая смена в автопарке Северного.'], [K, 'Стажёр? Ну здравствуй. Николай Иванович, но все зовут дядей Колей.'], [I, 'Ваня.'], [K, 'А это борт 07. Мы с ним с самого завода вместе. Поедешь ты, а я рядом постою.'], [I, 'А если я что-нибудь задену?'], [K, 'Тогда будешь красить. Давай, первая остановка у рынка.']],
       chat: [[K, 'Трогай плавно. Люди в салоне не дрова.'], [K, 'Тетрадь в бардачке не трогай. Я в неё каждый рейс записываю.']] },
     { at: 'gagarin', do: 'on', n: 2, cast: [KID, MUM], load: 'Мама с дочкой садятся…', kind: 'Первоклассница',
       chat: [[K, 'Видишь, сели и даже не заметили, что ты новенький.'], [K, 'Впереди направо, на Гагарина. Перед углом сбрось скорость.']],
       after: [[V, 'Мама, смотри, он жёлтый! Как мой!'], [N, 'Девочка с огромными бантами показывает вам игрушечный автобус.'], [M, 'Вера, не мешай водителю. Нам до школы, у неё сегодня первый день.'], [V, 'А у вас тоже первый день?'], [I, 'Тоже первый.'], [V, 'Тогда не бойтесь. Я вот не боюсь. Почти.']] },
-    { at: 'school', do: 'off', keep: 5, cast: [KID, MUM], kind: 'Первый раз в первый класс',
+    { at: 'school', do: 'off', keep: 5, cast: [KID, MUM], look: 'vera', swap: true, kind: 'Первый раз в первый класс',
       chat: [[V, 'А он быстрее поезда?'], [K, 'Поезд только по рельсам может. А он куда угодно.']],
       after: [[M, 'Спасибо, довезли как хрусталь.'], [V, 'До свидания, автобус! Я ещё приеду!'], [N, 'Банты мелькнули у ворот, и зазвенел звонок.']] },
     { at: 'mira', do: 'on', n: 4, kind: 'По кольцу',
       chat: [[K, 'Вот за такие минуты эту работу и любят. Зарплату-то за другое дают.'], [I, 'Дядя Коля, а что в тетради?'], [K, 'Рейсы. Кого вёз, куда, какая погода была.'], [K, 'И один маршрут, который я сам придумал. Через весь город. Всё никак не проеду.']] },
     { at: 'depot', do: 'off', kind: 'Конечная', say: true,
       chat: [[K, 'Теперь до автовокзала. Там конечная, всех высадим.'], [I, 'А почему не проедете этот маршрут?'], [K, 'То смена, то ремонт. Успеется, вся жизнь впереди.']],
-      after: [[K, 'Так, осматриваем салон. Всегда после конечной, запомни.'], [N, 'На сиденье у окна лежит маленький жёлтый автобус.'], [I, 'Это же Верин!'], [K, 'Ну что стоишь? Школа недалеко, поехали.']] },
+      after: [[K, 'Так, осматриваем салон. Всегда после конечной, запомни.'], [N, 'На сиденье у окна лежит маленький жёлтый автобус.'], [I, 'Это же Верин!'], [K, 'Ну что стоишь? Поехали к школе, вдруг ещё застанем.']] },
     { at: 'schoolIn', do: 'talk', kind: 'Вернуть игрушку', sign: 'В парк',
       chat: [[K, 'Поставь его на панель, чтобы не укатился.'], [K, 'Только не гони. Опоздать не страшно, страшно не доехать.']],
       after: [[N, 'Двор школы пуст. Сторож подметает лепестки гладиолусов.'], ['Сторож', 'Первоклашки? Так у них один урок был. Разошлись давно.'], [I, 'И что теперь делать?'], [K, 'Беречь. Город маленький, дорога круглая. Ещё встретитесь.']] },
@@ -46,18 +46,21 @@ const CHAPTERS = {
       after: [[K, 'Глуши. Слышишь, как мотор остывает? Это он спасибо говорит.'], [I, 'А завтра?'], [K, 'А завтра в пять утра. Не опаздывай, водитель.'], [N, 'Дядя Коля достаёт из бардачка тетрадь и пишет. Потом показывает вам страницу.']] }
   ] },
 
-  story2: { mentor: { name: K }, toyAt: 0, steps: [
+  story2: { mentor: { name: K }, toyAt: 0, show: [
+      { k: 'folk', key: 'brig', at: 'factory', al: 9.8, off: 1.2, from: 1, to: 1, tall: true, cam: [4.6, 2.1, 5, 1.5], list: [{ col: '#c46a2b', hat: true }] },
+      { k: 'folk', key: 'doc', at: 'hosp', al: 9.8, off: 1.4, from: 2, to: 2, tall: true, cam: [1.6, 1.9, 5.4, 1.3], list: [{ col: '#f4f6f6', coat: true }] },
+      { k: 'folk', key: 'bye', at: 'sad', al: 9.8, off: 1.3, from: 3, to: 3, tall: true, only: true, cam: [2.2, 1.9, 6, 1.3], list: [{ x: -1.1, z: .2, col: '#6b4a2c', turn: -.3 }, { x: .1, z: -.35, col: '#56708a', cap: true, turn: -.9 }, { x: .95, z: -.1, col: '#33506e', turn: -1.3 }] }], steps: [
     { at: 'yB', do: 'on', n: 6, cast: [WORK], load: 'Ночная смена садится…', kind: 'Ночная смена', sign: 'Служебный',
       before: [[N, 'Осень 1995 года. Зарплату в парке не платят третий месяц.'], [K, 'Продали нашего. Завтра утром приедут забирать.'], [I, 'Как продали? Он же на ходу!'], [K, 'По бумагам он металлолом. А по бумагам и я пенсионер.'], [K, 'Одна ночь у нас осталась. Повезём смену на завод, как всегда.']],
-      chat: [[K, 'Включи свет в салоне, люди заходят.'], [K, 'Игрушку-то с панели не убирай. Одиннадцать лет с нами катается.']] },
-    { at: 'factory', do: 'on', n: 10, cast: [WORK], load: 'Рабочие бегут к автобусу…', kind: 'Пожар на складе', fire: true,
+      chat: [[K, 'Включи свет в салоне. Пусть издалека видят: свои едут.'], [K, 'Игрушку-то с панели не убирай. Одиннадцать лет с нами катается.']] },
+    { at: 'factory', do: 'on', n: 10, cast: [WORK], load: 'Рабочие бегут к автобусу…', look: 'brig', kind: 'Пожар на складе', fire: true,
       chat: [[I, 'Дядя Коля, а что это за свет над заводом?'], [K, 'Это не свет. Это склад горит. Жми!']],
       after: [['Бригадир', 'Дыма наглотались, скорые не едут! До больницы довезёте?'], [K, 'Для того и автобус. Давай, водитель, теперь можно и поторопиться.']] },
-    { at: 'hosp', do: 'off', limit: true, rush: ['Бригадир', 'Гони, водитель! Светофоры подождут, люди нет.'], kind: 'В больницу',
+    { at: 'hosp', do: 'off', cast: [WORK], look: 'doc', limit: true, rush: ['Бригадир', 'Гони, водитель! Светофоры подождут, люди нет.'], kind: 'В больницу',
       chat: [[K, 'Держись правее и не дёргай. Им и так дышать тяжело.'], ['Бригадир', 'Слышь, а машина-то у вас зверь!'], [K, 'Металлолом. По бумагам.']],
-      after: [['Врач', 'Все шестнадцать? Живы, откачаем. Вовремя вы.'], [N, 'Дядя Коля молча гладит рукой панель. Мотор работает ровно.']],
+      after: [['Врач', 'Дымом надышались десять? Все живы, откачаем. Вовремя вы.'], [N, 'Дядя Коля молча гладит рукой панель. Мотор работает ровно.']],
       late: [['Врач', 'Долго ехали, но ничего, все живы. Дальше мы сами.'], [K, 'Довезли, и это главное. Слышишь, старый? Довезли.']] },
-    { at: 'sad', do: 'talk', kind: 'Последний рейс 07-го', sign: 'В парк', fire: false,
+    { at: 'sad', do: 'talk', look: 'bye', out: true, kind: 'Последний рейс 07-го', sign: 'В парк', fire: false,
       chat: [[K, 'Светает скоро. Поехали на Садовую, покупатель там живёт.'], [I, 'Может, спрячем его?'], [K, 'Автобус не прячут. Автобус ездит.']],
       after: [['Покупатель', 'О, на ходу! А говорили, на буксире притащите. Мне-то под сарай.'], [I, 'Под сарай?!'], [K, 'Тихо. Крыша есть, и ладно. Дождётся.'], [N, 'Вы забираете с панели игрушечный автобус. Дядя Коля кладёт тетрадь обратно в бардачок.'], [K, 'Последнюю запись я сделал. Остальное потом допишем.']] }
   ] },
@@ -201,10 +204,11 @@ function talk(dt) {
   const c = $('chat'); if (chatT > 0) { chatT -= dt; if (chatT <= 0) { c.hidden = true; chatT = -.7; } return; } if (chatT < 0) { chatT = Math.min(0, chatT + dt); return; }
   if (CONTROL.open && chatQ[0] && !chatQ[0].quick) return; const l = chatQ.shift(); if (!l) return; if (typeof l === 'number') { chatT = -l; return; } chatNow = l; const text = str(l[1]); $('chatWho').textContent = l[0]; $('chatText').textContent = text; c.hidden = false; chatT = 2.4 + text.length * .055;
 }
-/* Наставник замечает удары и красный свет */
+/* Наставник замечает удары и красный свет. Про дистанцию говорит, только если задели машину */
+const pick = l => l[Math.floor(Math.random() * l.length)];
 function watch(task) {
   const r = GAME.run; if (!r) return; const hit = r.hit > lastHit, red = r.red > lastRed, m = task.c.mentor; lastHit = r.hit; lastRed = r.red; if (!m || !hit && !red) return;
-  chatQ.unshift([m.name, hit ? (m.hit || ['Эх! Это теперь красить.', 'Аккуратнее, автобус всё помнит.', 'Дистанцию держи!'])[Math.floor(Math.random() * 3)] : m.red || 'Красный же! Светофор не для красоты стоит.']); if (chatT > 0) chatT = .01;
+  chatQ.unshift([m.name, hit ? pick(m.hit || ['Эх! Это теперь красить.', 'Аккуратнее, автобус всё помнит.'].concat(CITY.cars.some(c => c.stun > 2.5) ? 'Дистанцию держи!' : [])) : m.red || 'Красный же! Светофор не для красоты стоит.']); if (chatT > 0) chatT = .01;
 }
 
 /* ---------- Наставник в салоне, игрушка на панели, старый 07-й ---------- */
@@ -251,11 +255,17 @@ const MAKE = {
     const c = new Batch(); for (const z of [-2.6, 2.6]) c.box(.2, 5.4, .2, -.2, 2.7, z, '#5b6469'); c.box(.16, 3, 7.2, 0, 4, 0, '#33383b'); const t = poster(896, 360, q => { const a = q.createLinearGradient(0, 0, 0, 360); a.addColorStop(0, '#8fc4e6'); a.addColorStop(1, '#eaf3f6'); q.fillStyle = a; q.fillRect(0, 0, 896, 360); q.fillStyle = '#57707f'; for (let i = 0; i < 5; i++) { const h = 150 + i * 32; q.fillRect(620 + i * 50, 360 - h, 42, h); } q.fillStyle = '#17324a'; q.textBaseline = 'middle'; KIT.fitText(q, o.text[0], 44, 96, 540, 90, 'bold $px "PT Sans Narrow",Arial'); KIT.fitText(q, o.text[1], 44, 200, 540, 64, '$px "PT Sans Narrow",Arial'); KIT.fitText(q, o.text[2] || '', 44, 290, 540, 44, '$px "PT Sans Narrow",Arial'); });
     const p = new T.Mesh(new T.PlaneGeometry(7, 2.8), t); p.position.set(.1, 4, 0); p.rotation.y = Math.PI / 2; g.add(c.mesh(new T.MeshLambertMaterial({ vertexColors: true }), true, true), p);
   },
-  /* Люди у входа в метро: x от дверей к дороге, z вдоль стены */
+  /* Ворота школы: забор, вывеска, шары */
+  gate(g) {
+    const c = new Batch(); for (const z of [-1.7, 1.7]) { c.box(.42, 2.6, .42, 0, 1.3, z, '#e8dcc3'); c.box(.54, .14, .54, 0, 2.66, z, '#b9552f'); } for (const e of [-1, 1]) for (let i = 0; i < 4; i++) { const z = e * (3 + i * 2.1); c.box(.3, 1.3, .3, 0, .65, z + e * 1.05, '#e8dcc3'); for (const y of [.35, 1.05]) c.box(.06, .06, 2.1, 0, y, z, '#3f6b52'); for (let k = -3; k < 4; k++) c.box(.04, 1.1, .04, 0, .65, z + k * .28, '#3f6b52'); }
+    ['#d9413a', '#f0b429', '#3f8fd0', '#4d9a5b'].forEach((q, i) => { for (const e of [-1, 1]) c.ball(.17, .05 + (i % 2) * .16, 2.95 + (i >> 1) * .3, e * (1.62 + (i % 2) * .22), q, 1); });
+    const t = poster(512, 96, q => { q.fillStyle = '#f7f1df'; q.fillRect(0, 0, 512, 96); q.fillStyle = '#8c2f23'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = 'bold 62px "PT Sans Narrow",Arial'; q.fillText('Школа № 7', 256, 52); }), p = new T.Mesh(new T.PlaneGeometry(3, .56), t); c.box(.1, .7, 3.2, 0, 2.3, 0, '#b9552f'); p.position.set(.07, 2.3, 0); p.rotation.y = Math.PI / 2; g.add(c.mesh(new T.MeshLambertMaterial({ vertexColors: true }), true, true), p);
+  },
+  /* Люди у входа в метро: x от дверей к дороге, z вдоль стены. hat — каска, coat — белый халат, bow — банты, bag — ранец; tall — рост как у прохожих, стоят на тротуаре */
   folk(g, o) {
     const mat = c => new T.MeshLambertMaterial({ vertexColors: true, color: c || '#ffffff' }); for (const q of o.list) {
-      const a = new T.Group(), c = new Batch(); for (const x of [-.09, .09]) c.box(.14, .4, .16, x, .18, 0, '#2f3438'); if (q.cap) { c.cyl(.15, .155, .07, 0, 1.22, -.01, '#3b3f42', 12); c.box(.2, .025, .12, 0, 1.2, .15, '#2a2d30'); } if (q.cap || q.cane) c.ball(.148, 0, 1.09, -.035, '#d9d9d4', 1); if (q.cane) { c.cyl(.016, .016, .72, .3, .36, .16, '#6b4a2c', 6); c.box(.03, .03, .14, .3, .72, .14, '#6b4a2c'); }
-      a.add(new T.Mesh(BUS.personBody, mat(q.col)), new T.Mesh(BUS.personHead, mat()), c.mesh(mat(), true)); a.position.set(q.x || 0, 0, q.z || 0); a.rotation.y = Math.PI / 2 + (q.turn || 0); a.scale.setScalar(1.12 * (q.sc || 1)); g.add(a);
+      const a = new T.Group(), c = new Batch(); for (const x of [-.09, .09]) c.box(.14, o.tall ? .8 : .4, .16, x, o.tall ? -.02 : .18, 0, q.leg || '#2f3438'); if (q.hat) { c.ball(.17, 0, 1.17, 0, '#f0a020', 1); c.cyl(.2, .2, .03, 0, 1.15, .02, '#f0a020', 12); } if (q.coat) { c.box(.4, .34, .3, 0, .44, 0, '#f4f6f6'); c.box(.3, .1, .3, 0, 1.24, 0, '#f4f6f6'); c.box(.1, .1, .02, 0, 1.24, .16, '#d8232a'); } if (q.bow) for (const x of [-.17, .17]) c.ball(.11, x, 1.2, -.03, '#ffffff', 1); if (q.bag) c.box(.32, .36, .16, 0, .72, -.22, '#b5432f'); if (q.cap) { c.cyl(.15, .155, .07, 0, 1.22, -.01, '#3b3f42', 12); c.box(.2, .025, .12, 0, 1.2, .15, '#2a2d30'); } if (q.cap || q.cane) c.ball(.148, 0, 1.09, -.035, '#d9d9d4', 1); if (q.cane) { c.cyl(.016, .016, .72, .3, .36, .16, '#6b4a2c', 6); c.box(.03, .03, .14, .3, .72, .14, '#6b4a2c'); }
+      a.add(new T.Mesh(BUS.personBody, mat(q.col)), new T.Mesh(BUS.personHead, mat()), c.mesh(mat(), true)); a.position.set(q.x || 0, 0, q.z || 0); a.rotation.y = Math.PI / 2 + (q.turn || 0); a.scale.setScalar((o.tall ? 1 : 1.12) * (q.sc || 1)); if (o.tall) a.position.y = .15 + .42 * (q.sc || 1); g.add(a);
     }
   },
   /* Вагон типа «А» во дворе депо, стоит вдоль стены */
@@ -326,16 +336,19 @@ function putWreck(w, fresh) {
 }
 /* Камера сцены: с дороги на старый 07-й */
 function view(cam) {
+  for (const q of props) if (q.o.only) q.g.visible = looking === q.o.key; // видны только в своей сцене
   for (const q of props) if (q.g.userData.tick) q.g.userData.tick(performance.now() / 1000);
-  if (!looking || aside) return; if (looking === 'school') { const t = GAME.task, s = t && t.steps && t.steps[t.i]; if (s) schoolCam(cam, s); return; } if (looking === 'tail') { const st = G.st, s = Math.sin(st.h), c = Math.cos(st.h); eye(cam, st.x + s * 15 + c * 9, 6.5, st.z + c * 15 - s * 9, st.x - s * 14, .5, st.z - c * 14); return; } if (looking !== true) { const q = props.find(a => (a.o.key || a.o.k) === looking); if (!q) return; const p = q.g.position, h = q.g.rotation.y - (q.o.turn || 0), s = Math.sin(h), c = Math.cos(h), [X, Y, Z, ly] = q.o.cam || [13, 3.6, 9, 2.6]; eye(cam, p.x + c * X + s * Z, p.y + Y, p.z - s * X + c * Z, p.x, p.y + ly, p.z); return; }
+  if (!looking || aside) return; if (looking === 'school') { const t = GAME.task, s = t && t.steps && t.steps[t.i]; if (s) schoolCam(cam, s); return; } if (looking === 'tail') { const st = G.st, s = Math.sin(st.h), c = Math.cos(st.h); eye(cam, st.x + s * 15 + c * 9, 6.5, st.z + c * 15 - s * 9, st.x - s * 14, .5, st.z - c * 14); return; } if (looking !== true) { const q = props.find(a => (a.o.key || a.o.k) === looking); if (!q) return; const p = q.g.position, h = q.g.rotation.y - (q.o.turn || 0), s = Math.sin(h), c = Math.cos(h), [X, Y, Z, ly] = q.o.cam || [13, 3.6, 9, 2.6], low = q.o.tall && innerHeight < 520 ? 1.4 : 0; eye(cam, p.x + c * X + s * Z, p.y + Y, p.z - s * X + c * Z, p.x, p.y + ly - low, p.z); return; } // low: на телефоне боком окно с репликой занимает низ, поднимаем людей над ним
   if (!wreck) return; const r = wreck.b.root, h = r.rotation.y, s = Math.sin(h), c = Math.cos(h), m = wreck.b.wb / 2, x = r.position.x + s * m, z = r.position.z + c * m; eye(cam, x + s * 6.5 + c * 7.5, 3.1, z + c * 6.5 - s * 7.5, x, .55, z); }
 function dropWreck() { looking = false; if (wreck) { G.scene.remove(wreck.b.root); wreck.b.dispose(); wreck = null; } }
 function restore() { if (wreck && !wreck.fresh) { const v = looking; putWreck(wreck.w, true); looking = v; wreck.b.setLights(true); SND.era(); UI.flash(); } }
+/* Сцена у автобуса: Ваня и дядя Коля стоят на улице, значит, в кабине их нет */
+let outBus = null; const stepOff = on => { if (outBus) outBus.driver.visible = true; outBus = on ? G.bus() : null; if (outBus) outBus.driver.visible = false; if (kolya) kolya.visible = !on; };
 const off = o => { if (o && o.parent) o.parent.remove(o); };
 const burn = (on, e) => { if (on === burning) return; burning = on; if (on) RESCUE.burn(e); else RESCUE.douse(); };
 
 /* ---------- Ход главы ---------- */
-function drop(task) { CONTROL.off(); if (task) for (const s of task.steps) for (const p of s.wait || []) p.dead = true; off(kolya); off(toy); kolya = toy = null; dropWreck(); burn(false); if (G) { props.forEach(unprop); setTail([]); lamps(true); } props = []; hush(); const d = $('scene'); if (d && d.open) { d.onclose = null; d.close(); } }
+function drop(task) { CONTROL.off(); stepOff(false); if (task) for (const s of task.steps) for (const p of s.wait || []) p.dead = true; off(kolya); off(toy); kolya = toy = null; dropWreck(); burn(false); if (G) { props.forEach(unprop); setTail([]); lamps(true); } props = []; hush(); const d = $('scene'); if (d && d.open) { d.onclose = null; d.close(); } }
 function start(kind, m) {
   drop(GAME.task && GAME.task.type === 'story' ? GAME.task : null); V0 = {}; const c = CHAPTERS[kind], steps = c.steps.map(s => Object.assign({}, s)), S = GAME.save, id = G.bus().spec.id; lastHit = lastRed = 0; S.fuel[id] = S.cond[id] = 100; // к главе автобус готовят в депо
   for (const s of steps) if (s.do === 'on') s.wait = Array.from({ length: s.n }, (_, k) => dress(G.waiter(P(s.at), (k - (s.n - 1) / 2) * 1.05), s, k));
@@ -356,7 +369,7 @@ const lead = s => (Array.isArray(s.rush) ? [s.rush] : []).concat(s.chat || []); 
 function begin(s, t, task) {
   if (s.rush && !(task.steps[task.i - 1] || {}).rush) G.rushTip();
   if (s.seat !== undefined && s.seat !== (task.steps[task.i - 1] || {}).seat && G.bus().flipSeat) { G.bus().flipSeat(s.seat); GAME.setCam(s.seat ? 1 : 0); }
-  s.began = true; s.age = 0; dress2(task); if (s.tail) setTail(s.tail); const st = G.st, b = G.bus(), W = task.c.wreck; if (task.i >= task.c.toyAt) putToy(); if (W && !wreck && task.i >= W.from) putWreck(W); if (s.fire !== undefined) burn(s.fire, t); if (s.sign) b.setBoard(/парк|Служ|Дети|Свадьба|Тех|Мед/.test(s.sign) ? '' : task.c.num || '1', s.sign);
+  s.began = true; s.age = 0; dress2(task); if (s.tail) setTail(s.tail); const st = G.st, b = G.bus(), W = task.c.wreck; if (task.i >= task.c.toyAt) putToy(); if (W && !wreck && task.i >= W.from) putWreck(W); if (s.fire !== undefined) burn(s.fire, t); if (s.sign) b.setBoard(/парк|Служ|Дети|Свадьба|Праздн|Тех|Мед/.test(s.sign) ? '' : task.c.num || '1', s.sign);
   if (s.limit) { const p = CITY.plan(st.x + Math.sin(st.h) * b.wb, st.z + Math.cos(st.h) * b.wb, st.h, t); s.max = s.left = Math.round(35 + (p ? p[0].left : 700) / 7); }
 }
 function step(dt, t, z, task) {
@@ -368,14 +381,14 @@ function step(dt, t, z, task) {
   }
   if (s.limit && s.left > 0 && !task.busy) { s.left = Math.max(0, s.left - dt); if (!s.left) UI.toast('Время вышло, но доехать всё равно нужно', 'bad'); }
   if (s.push && V0[s.push] && !z) shove(s, st, dt); if (!z) return s.shoved ? 'Пассажиры толкают! Держите руль' : task.busy ? 'Вернитесь в жёлтую зону' : ''; if (!G.stopped()) return 'Остановитесь в жёлтой зоне';
-  const end = () => { if (s.fire) { GAME.orbit.yaw = -1.05; GAME.orbit.idle = -60; } looking = s.look || (atSchool(s) ? 'school' : false); if (looking) GAME.orbit.yaw = GAME.orbit.pitch = 0; if (s.lamps !== undefined) lamps(s.lamps); if (s.charge) GAME.save.fuel[b.spec.id] = Math.min(s.charge, GAME.fuelOf(b.spec.id)); if (s.flash) UI.flash(); let L = s.limit && !s.left && s.late || s.after; if (typeof L === 'function') L = L(V0); const go = () => { GAME.orbit.idle = 0; GAME.orbit.yaw = GAME.orbit.pitch = 0; looking = false; if (s.part) UI.toast('Есть деталь: ' + s.part, 'good'); next(task); }; const fin = () => { if (!s.train) { go(); return; } task.riding = true; GAME.paused = true; looking = false; METRO.job(s.train, r => { task.riding = false; GAME.paused = false; V0.ride = r; looking = s.look || false; const Q = typeof s.then === 'function' ? s.then(V0) : s.then; if (Q) scene(Q, go); else go(); }); }; if (L) scene(L, fin); else fin(); };
+  const end = () => { if (s.fire) { GAME.orbit.yaw = -1.05; GAME.orbit.idle = -60; } looking = s.look || (atSchool(s) ? 'school' : false); if (looking) GAME.orbit.yaw = GAME.orbit.pitch = 0; if (s.out) stepOff(true); if (s.swap) for (const p of s.gone || []) p.dead = true; if (s.lamps !== undefined) lamps(s.lamps); if (s.charge) GAME.save.fuel[b.spec.id] = Math.min(s.charge, GAME.fuelOf(b.spec.id)); if (s.flash) UI.flash(); let L = s.limit && !s.left && s.late || s.after; if (typeof L === 'function') L = L(V0); const go = () => { stepOff(false); GAME.orbit.idle = 0; GAME.orbit.yaw = GAME.orbit.pitch = 0; looking = false; if (s.part) UI.toast('Есть деталь: ' + s.part, 'good'); next(task); }; const fin = () => { if (!s.train) { go(); return; } task.riding = true; GAME.paused = true; looking = false; METRO.job(s.train, r => { task.riding = false; GAME.paused = false; V0.ride = r; looking = s.look || false; const Q = typeof s.then === 'function' ? s.then(V0) : s.then; if (Q) scene(Q, go); else go(); }); }; if (L) scene(L, fin); else fin(); };
   if (s.do === 'talk') { end(); return ''; }
   if (st.door < .95 && !task.busy) return st.doorOpen ? '' : 'Откройте двери: F'; task.busy = true; const ready = G.boardT() <= 0 && st.door > .9;
   if (s.do === 'on') { if (s.wait.length && ready) { G.board(.5); s.going = (s.going || 0) + 1; G.getOn(s.wait.pop(), () => { s.going--; st.pax++; b.setRiders(st.pax); }); } if (s.wait.length || s.going) return s.load || 'Пассажиры садятся…'; }
   if (s.do === 'open') { s.open = (s.open || 0) + dt; if (s.open < 1.6) return 'Двери открыты, никого нет…'; }
   if (s.do === 'off') {
     if (s.say && !s.said) { s.said = true; SND.say('fin'); } const keep = s.keep || 0;
-    if (st.pax > keep) { if (ready) { G.board(.4); st.pax--; b.setRiders(st.pax); const k = st.pax - keep, q = dress({}, s, k); dress(G.letOff(q.sc || 1), s, k); } return 'Выходят…'; }
+    if (st.pax > keep) { if (ready) { G.board(.4); st.pax--; b.setRiders(st.pax); const k = st.pax - keep, q = dress({}, s, k), w = dress(G.letOff(q.sc || 1), s, k); (s.gone = s.gone || []).push(w); } return 'Выходят…'; }
   }
   if (st.doorOpen) return 'Закройте двери: F'; if (st.door > .1) return ''; end(); return '';
 }
