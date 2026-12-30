@@ -443,7 +443,7 @@ const PLACES = {
   d4: { name: 'Улица Гагарина, дом 5', a: [1, 0], b: [1, 1], t: .5 },
   d5: { name: 'Автостанция, касса № 2', a: [3, 2], b: [3, 3], t: .5 },
   k1: { name: 'Остановка «Мемориальная»', a: [4, 1], b: [4, 2], t: .5 },
-  police:   { name: 'Отдел полиции', a: [1, 3], b: [2, 3], t: .5, bay: true },
+  police:   { get name() { return window.CITY && ERAS[CITY.era] && ERAS[CITY.era].year < 2011 ? 'Отдел милиции' : 'Отдел полиции'; }, a: [1, 3], b: [2, 3], t: .5, bay: true },
   prison:   { name: 'Заречный, колония № 2', a: [7, 1], b: [7, 0], t: .5, bay: true },
   factory:  { name: 'Машзавод, площадь у цехов', pad: 'plant', off: 36 },
   morgue:   { name: 'Поликлиника, служебный въезд', a: [4, 1], b: [3, 1], t: .5 },
@@ -672,7 +672,7 @@ for (const [id, base] of Object.entries({ s7a: 'paz3204', s7b: 'liaz5292', s7c: 
 for (const b of Object.values(BUSES)) if (!b.car && !b.mission && !b.liveryLocked && !b.g.cargo && b.liveries[0] !== 'aero') b.liveries = b.liveries.concat(b.engine === 'electric' ? ['ny_lights'] : [], ['ny_frost', 'ny_forest']);
 for (const k of ['x_paz32053', 'x_liaz5292']) MISSIONS[k].night = true; // «Развозка ночной смены» и «Ночь музеев» идут ночью
 /* Номер версии, который видно в меню. Сборка сайта сверяет его со своим */
-const VERSION = '2.5.12';
+const VERSION = '2.5.15';
 window.CFG = { VERSION, low: s => s.replace(/^Двор: /, 'двор, '), ERAS, eraOf, NIGHT_PAY: 1.5, LIVERIES, BUSES, TABS, STOPS, ROUTES, PADS, PLATS, PLACES, MISSIONS, STO_PRICE: 14,
   START_MONEY: 2500, FULL_RANGE: 12400, FUEL_PRICE: 9, REPAIR_PRICE: 22, SPEED_LIMIT: 60, HW_LIMIT: 120,
   LIVERY_PRICE: 100, REPAINT_PRICE: 200 };

@@ -18,7 +18,7 @@
 <style>@media (max-width:950px){header h1{display:none!important}}</style>
 <script>if (window.top === window) addEventListener('DOMContentLoaded', () => { const h = document.querySelector('header'), a = document.createElement('a'); if (!h) return; a.href = '../index.html'; a.textContent = '☰'; a.setAttribute('aria-label', 'Меню трёх игр'); a.style.cssText = 'flex:none;align-self:center;padding:6px 12px;font-size:22px;line-height:1;color:inherit;text-decoration:none'; h.prepend(a); });</script>
 <style>#ver{display:none}@media (pointer:coarse){#ver{display:block;position:fixed;z-index:60;top:max(0px,calc(env(safe-area-inset-top) - 9px));right:max(10px,calc(env(safe-area-inset-right) - 12px));font:bold 8px/8px Arial,sans-serif;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;opacity:.7;pointer-events:none}}</style>
-<script>if (window.top === window) addEventListener('DOMContentLoaded', () => { const v = document.createElement('div'); v.id = 'ver'; v.textContent = 'Версия 2.5.12'; document.body.append(v); });</script>
+<script>if (window.top === window) addEventListener('DOMContentLoaded', () => { const v = document.createElement('div'); v.id = 'ver'; v.textContent = 'Версия 2.5.15'; document.body.append(v); });</script>
 </head>
 <body data-mode="garage" data-era="ussr">
 <canvas id="view"></canvas>
@@ -108,7 +108,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
 <script>window.THREE || document.write('<script src="vendor/three.min.js"><\/script>')</script>
 <script>/* скрипты всегда свежие: без этого браузер может показать старую версию из кэша */
-for (const n of ['config', 'dur', 'kit', 'teach', 'cab', 'buses', 'niva', 'cars', 'yards', 'elektrichki', 'crossing', 'branch', 'trains', 'planes', 'airport', 'vokzal', 'rail', 'decor', 'newcity', 'mall', 'city', 'folk', 'rover', 'pet', 'home', 'addr', 'avenue', 'weather', 'audio', 'radio', 'marks', 'ui', 'missions', 'rescue', 'stories', 'stories2', 'stories3', 'stories4', 'stories-teach', 'story', 'control', 'events', 'driver', 'pupil', 'game', 'walk', 'metro', 'taxi', 'phone', 'cargo', 'gigs', 'courier', 'talk', 'pad']) document.write('<script src="js/' + n + '.js?' + Date.now() + '"><\/script>');</script>
+for (const n of ['config', 'dur', 'kit', 'teach', 'cab', 'buses', 'niva', 'cars', 'dps', 'yards', 'elektrichki', 'crossing', 'branch', 'trains', 'planes', 'airport', 'vokzal', 'rail', 'decor', 'newcity', 'mall', 'city', 'folk', 'rover', 'pet', 'home', 'addr', 'avenue', 'weather', 'audio', 'radio', 'marks', 'ui', 'missions', 'rescue', 'stories', 'stories2', 'stories3', 'stories4', 'stories-teach', 'story', 'control', 'events', 'driver', 'pupil', 'game', 'walk', 'metro', 'taxi', 'phone', 'cargo', 'gigs', 'courier', 'patrol', 'talk', 'pad']) document.write('<script src="js/' + n + '.js?' + Date.now() + '"><\/script>');</script>
 <script>(document.fonts && document.fonts.load ? Promise.race([Promise.all(['700 20px "PT Sans Narrow"', '700 20px "PT Sans Caption"', '700 20px "PT Sans"'].map(f => document.fonts.load(f, 'ПАЗик'))), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve()).catch(() => 0).then(() => GAME.init());</script>
 </body>
 </html>

@@ -26,9 +26,9 @@ function van() { // скорая
 const CARS = {
   fire: { name: 'пожарная', make: () => RESCUE.truck(), L: 7, w: 1.25 },
   amb: { name: 'скорая', make: van, L: 5.1, w: 1 },
-  pol: { name: old, make: () => sedan(old() ? '#e2b92e' : '#f4f6f7', { band: '#2456a8', blue: true }), L: 4.3, w: .9 }
+  pol: { name: old, make: () => DPS.model(), L: 4.4, w: .9 }
 };
-const nameOf = k => k === 'pol' ? old() ? 'милиция' : 'полиция' : CARS[k].name;
+const nameOf = k => k === 'pol' ? DPS.nameOf() : CARS[k].name;
 
 /* ---------- Место впереди на пути ---------- */
 /* Путь до следующей остановки короткий, поэтому продолжаем его ещё на две остановки маршрута */
@@ -129,7 +129,7 @@ function works(e) {
 function put2(m, e, al, off) { put(m, e, al, off); return { m, v: null }; }
 function crash(e) {
   const C = ['#b9402f', '#3f6ea5', '#d9d6cc', '#4d7a55'], i = Math.floor(R() * 4); ev.len = 14; const a = sedan(C[i], { wreck: true }), b = sedan(C[(i + 1) % 4], { wreck: true });
-  put(a, e, 5, 6.1, .35); put(b, e, 9.2, 6.7, Math.PI + .7); wall(e, 5, 6.1, .95, 2.15, .35); wall(e, 9.2, 6.7, .95, 2.15, .7); put(SIGN.stop(), e, -9, 6); { const p = sedan(old() ? '#e2b92e' : '#f4f6f7', { band: '#2456a8', blue: true }); put(p, e, 16.5, 6.6); wall(e, 16.5, 6.6, .95, 2.2); ev.blink = p; }
+  put(a, e, 5, 6.1, .35); put(b, e, 9.2, 6.7, Math.PI + .7); wall(e, 5, 6.1, .95, 2.15, .35); wall(e, 9.2, 6.7, .95, 2.15, .7); put(SIGN.stop(), e, -9, 6); { const p = DPS.model(); put(p, e, 16.5, 6.6); wall(e, 16.5, 6.6, .95, 2.2); ev.blink = p; }
   { const f = new T.Group(), c = new Batch(); for (let k = 0; k < 14; k++) c.box(.1 + R() * .18, .02, .1 + R() * .12, (R() - .5) * 3.2, .03, (R() - .5) * 4, ['#cfe3ea', '#2b2d2f', '#d9822b'][k % 3], 0, R() * 3, 0); f.add(c.mesh(solid())); put(f, e, 7, 6.2); }
   stand(e, 3, 9.2, '#7a5a8a'); stand(e, 5, 9.7, '#4d6a7a'); stand(e, 13, 9, '#22406e'); mark(e, 1, 19, [6.4, 8.4]); ev.e = e;
 }
@@ -173,5 +173,5 @@ function cones(dt) {
 function bend(P) {
   if (!P || !ev || !ev.zone) return P; const z = ev.zone, E = CITY.edge(z.a, z.b); for (const p of P) { const dx = p.x - E.x, dz = p.z - E.z, s = dx * E.dx + dz * E.dz, k = clamp((s - z.s0 + 30) / 18, 0, 1) * clamp((z.s1 + 22 - s) / 16, 0, 1); if (k <= 0) continue; const w = CITY.at(z.a, z.b, s, 5.9), v = CITY.at(z.a, z.b, s, 2.1); if (Math.hypot(p.x - w.x, p.z - w.z) > 2.5) continue; const q = k * k * (3 - 2 * k); p.x += (v.x - w.x) * q; p.z += (v.z - w.z) * q; } return P;
 }
-window.EVENTS = { bind(g) { G = g; }, tick, bend, clear: () => clear0(), start: k => { clear0(); owner = GAME.task; return begin(k); }, prio: () => ev && ev.car && !ev.car.parked ? [{ x: ev.car.x, z: ev.car.z, h: ev.car.h, r: 75 }] : [], obst: () => ev ? ev.obst.concat(ev.car && !ev.car.parked ? [{ x: ev.car.x, z: ev.car.z, y: ev.car.y }] : []) : [], get now() { return ev; } };
+window.EVENTS = { kit: { route, at, dirAt, clear, STOP: () => SIGN.stop() }, bind(g) { G = g; }, tick, bend, clear: () => clear0(), start: k => { clear0(); owner = GAME.task; return begin(k); }, prio: () => ev && ev.car && !ev.car.parked ? [{ x: ev.car.x, z: ev.car.z, h: ev.car.h, r: 75 }] : [], obst: () => ev ? ev.obst.concat(ev.car && !ev.car.parked ? [{ x: ev.car.x, z: ev.car.z, y: ev.car.y }] : []) : [], get now() { return ev; } };
 })();
