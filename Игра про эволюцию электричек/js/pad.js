@@ -2,7 +2,7 @@
 (() => {
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const KIND = window.BUS ? 'bus' : /метро/i.test(document.title) ? 'metro' : 'el', NAMES = ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', '↑', '↓', '←', '→', 'PS', 'тачпад'];
-let on = false, prev = [], was = '', lastScope = null, cur = null, curAt = null, pick = false, nav = { d: '', t: 0 }, rep = {}, held = {}, far = null, farAt = 0, last = 0, looked = false, shake = 0, seen = false;
+let on = false, prev = [], was = '', lastScope = null, cur = null, curAt = null, pick = false, nav = { d: '', t: 0 }, rep = {}, held = {}, far = null, farAt = 0, last = 0, looked = false, shake = 0, seen = false, used = -1e9, gone = 0; const STAY = 2000; // столько подсказки держатся после последнего касания контроллера
 const vis = e => !!e && !e.hidden && !e.closest('[hidden]') && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
 
 /* ---- чтение контроллера ---- */
@@ -126,9 +126,9 @@ function tapAt() { const e = under(); if (!e) return; if (window.SND && SND.init
 
 /* ---- каждый кадр ---- */
 function tick(now) {
-  requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const p = raw(); if (!p) { if (on) { drop(); sleep(); prev = []; cursor(false); if (MAPS[was] && !far) key('Escape'); } return; }
+  requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const p = raw(); if (!p) { if (on) { if (!gone) { gone = now; drop(); prev = []; cursor(false); if (MAPS[was] && !far) key('Escape'); } if (now - gone > STAY) { gone = 0; sleep(); } } return; } gone = 0;
   const w0 = where(); if (w0 === 'frame') { drop(); mark(null); bar.classList.remove('on'); const f = $('metroWin'); f.contentWindow.postMessage({ pad: p }, '*'); prev = p.b.map(v => v > .4); was = w0; if (p.b.some(v => v > .4)) on = true; return; }
-  if (w0 === 'none') return; const b = p.b.map((v, i) => prev[i] ? v > .18 : v > .28), hit = i => b[i] && !prev[i], [lx, ly] = dead(p.a[0], p.a[1], .07), [rx, ry] = dead(p.a[2], p.a[3], .07); if (b.some((v, i) => v && !prev[i]) || lx || ly || rx || ry) wake();
+  if (w0 === 'none') return; const b = p.b.map((v, i) => prev[i] ? v > .18 : v > .28), hit = i => b[i] && !prev[i], [lx, ly] = dead(p.a[0], p.a[1], .07), [rx, ry] = dead(p.a[2], p.a[3], .07); const tilt = Math.max(...p.a.map(Math.abs)) > .15; if (b.some(v => v) || tilt) used = now; if (b.some((v, i) => v && !prev[i]) || tilt) wake();
   if (!on) { prev = b; return; }
   if (w0 !== was) { drop(); rep = {}; if (MAPS[w0]) mark(null); was = w0; } const w = w0; if (hand.on && !cabin(w)) cursor(false);
   let sc = scope(); if (sc && sc.id === 'help') { help(); sc = scope(); } if (w === 'menu' && sc !== lastScope) { mark(null); curAt = null; if (sc && sc.contains(document.activeElement) && document.activeElement !== sc && document.activeElement.matches(SEL)) mark(document.activeElement); } lastScope = sc;
@@ -151,7 +151,7 @@ function tick(now) {
   label(w); prev = b;
 }
 addEventListener('message', e => { if (window.parent !== window && e.source === window.parent && e.data && e.data.pad) { far = e.data.pad; farAt = performance.now(); } });
-for (const n of ['keydown', 'pointerdown', 'mousemove']) addEventListener(n, e => { if (!e.isTrusted || n === 'mousemove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 6) return; if (on && where() !== 'frame') sleep(); }, true);
+for (const n of ['keydown', 'pointerdown', 'mousemove']) addEventListener(n, e => { if (!e.isTrusted || n === 'mousemove' && Math.abs(e.movementX) + Math.abs(e.movementY) < 6) return; if (on && performance.now() - used > STAY && where() !== 'frame') sleep(); }, true);
 for (const n of ['hint', 'toast']) { const f = window.UI && UI[n]; if (f) UI[n] = (t, ...a) => { const g = on && typeof t === 'string' && glyphs(where()); return f.call(UI, g ? words(t, g) : t, ...a); }; }
 /* ---- телефон: в текстах вместо клавиш названия кнопок на экране ---- */
 const FINGER = matchMedia('(pointer: coarse)').matches, TAPS = { W: '«Газ»', S: '«Тормоз»', C: '«Камера»', L: '«Ещё», затем «Фары»', X: '«Ещё», затем «Аварийка»', K: '«Ещё», затем «Свет в салоне»', T: '«Ещё», затем «Эвакуатор»', O: '«Ещё», затем «Дворники»', G: '«Ещё», затем «Депо»', Y: '«Ремонт на СТО»' };
