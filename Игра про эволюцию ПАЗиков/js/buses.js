@@ -161,7 +161,7 @@ function sideTexture(g, S, L, side, spec) {
     const label = (s, z, y, h, col, maxM, bg) => { c.save(); c.translate(f(z), Y(y)); c.scale(k / ky, 1); if (bg) { c.font = `bold ${h * ky}px ${FONT}`; const w = Math.min(maxM * ky, c.measureText(s).width) + .2 * ky; c.fillStyle = bg; rr(c, -w / 2, -h * .68 * ky, w, h * 1.36 * ky, .06 * ky); c.fill(); } c.fillStyle = col; fitText(c, s, 0, 0, maxM * ky, h * ky, `bold $px ${FONT}`); c.restore(); };
     const seg = S.textZ[side > 0 ? 0 : 1], mid = (seg[0] + seg[1]) / 2, segW = seg[1] - seg[0] - .3;
     if (g.cash) { band(g.belt - .06, g.top - .07, L.pillars); label('ИНКАССАЦИЯ', S.zR + 2.6, 1.62, .42, '#f2c31a', 3.4); label('банк «Северный»', S.zR + 2.6, 1.08, .2, '#1c2422', 2.6); c.fillStyle = '#10201a'; for (const z of [1.1, 2.6, 4.1]) { const x = f(S.zR + z); c.fillRect(x - .2 * k, Y(2.12), .4 * k, .14 * ky); } }
-    else if (g.cargo) { band(g.belt - .06, g.top - .07, L.pillars); label('ПОЧТА РОССИИ', S.zR + 2.4, 1.98, .5, '#ffffff', 3.7); label('Посылки и письма', S.zR + 2.4, 1.26, .2, '#1c4f9c', 3.2); }
+    else if (g.cargo) { band(g.belt - .06, g.top - .07, L.pillars); label('ПОЧТА СТРАНЫ', S.zR + 2.4, 1.98, .5, '#ffffff', 3.7); label('Посылки и письма', S.zR + 2.4, 1.26, .2, '#1c4f9c', 3.2); }
     else if (g.school) { label('ДЕТИ', mid, g.belt - .32, .34, '#1b1c1d', 1.6); label('школьный автобус', S.zR + 1.15, g.belt - .24, .14, '#1b1c1d', 1.3); }
     else if (g.big) ; else if (L.pattern === 'rzd') EL_ART.rzdLogo(c, f(mid), Y(g.belt - .39), .56 * ky, k / ky, L.accent); else if (spec.badge) label(spec.badge, mid, g.belt - .42, .3, '#ffffff', Math.min(3.1, segW), '#0e6fb0');
     else if (L.text) label(L.text, mid, g.belt - (L.pattern === 'mta' ? .3 : L.textH ? .06 + L.textH / 2 : .5), L.textH || (L.pattern === 'mta' ? .15 : .2), L.textColor, Math.min(2.6, segW));
@@ -186,7 +186,7 @@ function endTexture(g, cap, L, spec, front) {
     const label = (s, y, h, col, mw, bg) => { c.save(); c.translate(W / 2, Y(y)); c.scale(kx / ky, 1); if (bg) { c.fillStyle = bg; c.fillRect(-mw / 2 * ky, -h * .65 * ky, mw * ky, h * 1.3 * ky); } c.fillStyle = col; fitText(c, s, 0, 0, mw * ky * .94, h * ky, `bold $px ${FONT}`); c.restore(); };
     if (!front) { c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 4; rr(c, W / 2 - .7 * kx, Y(g.skirt + .85), 1.4 * kx, .55 * ky, 14); c.stroke(); c.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 5; i++) c.fillRect(W / 2 - .5 * kx, Y(g.skirt + .75 - i * .08), kx, 7); }
     if (g.school) label('ДЕТИ', front ? 1.33 : 1.36, .24, '#1b1c1d', 1.0);
-    if (g.cash) label('ИНКАССАЦИЯ', front ? 1.34 : 1.42, .16, '#f2c31a', 1.4); else if (g.cargo) label('ПОЧТА РОССИИ', front ? 1.34 : 1.42, .16, '#1c4f9c', 1.6);
+    if (g.cash) label('ИНКАССАЦИЯ', front ? 1.34 : 1.42, .16, '#f2c31a', 1.4); else if (g.cargo) label('ПОЧТА СТРАНЫ', front ? 1.34 : 1.42, .16, '#1c4f9c', 1.6);
     if (L.pattern === 'rzd' && !front) EL_ART.rzdLogo(c, W / 2, Y(1.36), .46 * ky, kx / ky, '#ffffff'); else if (spec.badge && !front) label(spec.badge, 1.38, .2, '#ffffff', 1.32, '#0e6fb0');
     if (L.pattern === 'mta' && !front && !spec.badge) label(L.text, g.belt + .1, .14, '#ffffff', 1.3);
     const gr = c.createLinearGradient(0, Y(g.skirt + .3), 0, Y(g.skirt)); gr.addColorStop(0, 'rgba(40,34,26,0)'); gr.addColorStop(1, 'rgba(40,34,26,.28)'); c.fillStyle = gr; c.fillRect(0, Y(g.skirt + .3), W, H);
@@ -658,7 +658,7 @@ function build(id, liveryId) {
     put(M.board, own ? makeBoard('', '', true) : makeBoard(text, num, paper)); put(M.board2, makeBoard(text, num, paper, 640)); put(M.board3, makeNum(num, paper));
     if (api.order) { if (own && !M.order.map) put(M.order, makeOrder()); api.order.visible = own; } // листок в углу лобового стекла
   };
-  api.setBoard('', spec.badge || spec.board || (g.cargo ? 'Почта России' : g.hearse ? 'Ритуал' : g.school ? 'ДЕТИ' : ['work', 'wedding', 'tour'].includes(spec.mission) ? 'Заказной' : 'В парк'));
+  api.setBoard('', spec.badge || spec.board || (g.cargo ? 'Почта страны' : g.hearse ? 'Ритуал' : g.school ? 'ДЕТИ' : ['work', 'wedding', 'tour'].includes(spec.mission) ? 'Заказной' : 'В парк'));
   api.setCabin = (v, lamp) => { M.wind.opacity = v ? .06 : .42; M.glass.opacity = v ? .16 : .5; api.driver.visible = !v || !!api.seat2; if (api.mentor) api.mentor.visible = !(v && api.seat2); for (const m of [M.lining, M.liningF]) { m.emissive.set(lamp ? '#ffe9c4' : '#6b7378'); m.emissiveIntensity = v ? lamp ? .42 : .22 : 0; } };
   api.dispose = () => { CAB.free(api.cab); KIT.dispose(root); };
   api.setBrake(false); if (api.setHatch) api.setHatch(0);

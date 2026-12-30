@@ -435,7 +435,7 @@ const PLACES = {
   /* Инкассатор: касса рядом с остановкой, банк в центре */
   cash1: { name: 'Рынок, касса', a: [0, 2], b: [0, 1], t: .5 }, cash2: { name: 'Торговый центр, касса', a: [3, 1], b: [3, 2], t: .5 }, cash3: { name: 'Кинотеатр «Заря», касса', a: [2, 1], b: [2, 0], t: .5 }, cash4: { name: 'Театр, билетная касса', a: [3, 0], b: [3, 1], t: .5 }, cash5: { name: 'Вокзал, кассы', a: [3, 3], b: [2, 3], t: .5 },
   bank: { name: 'Банк «Северный»', a: [1, 1], b: [1, 0], t: .5 },
-  postoff:  { name: 'Почта России', a: [3, 1], b: [2, 1], t: .5 },
+  postoff:  { name: 'Почта страны', a: [3, 1], b: [2, 1], t: .5 },
   schoolIn: { name: 'Школа № 7', a: [2, 1], b: [1, 1], t: .5 },
   d1: { name: 'Поликлиника', a: [4, 1], b: [3, 1], t: .5 },
   d2: { name: 'Дом быта', a: [0, 1], b: [1, 1], t: .5 },
@@ -493,7 +493,7 @@ const MISSIONS = {
   story36: { bus: 's3f', story: true, night: true, name: 'Глава 6. Ангар', text: 'Ночь, дождь, фонарь и восемь бутербродов. До утра надо успеть на Луговую…', pay: 1400 },
   story37: { bus: 's3g', story: true, name: 'Глава 7. Парад', text: 'Пятница, утро. Борт 07 выезжает из парка, и не один. А пассажир сегодня непростой…', pay: 2000 },
   learn: { bus: 'pazlearn', name: 'Обучение: первая смена', text: 'Инструктор покажет всё по шагам: газ, тормоз, поворотники, двери, посадку и поворот на перекрёстке. Штрафов нет. За первое прохождение — премия.', pay: 500 },
-  post: { bus: 'pazpost', name: 'Почта России: развоз посылок', text: 'Заберите посылки у отделения и развезите по трём адресам. Быстрее — дороже.', from: 'postoff', to: ['yB', 'yC', 'yD', 'yE', 'd2'], count: 3, pay: 900, bonus: 1500 },
+  post: { bus: 'pazpost', name: 'Почта страны: развоз посылок', text: 'Заберите посылки у отделения и развезите по трём адресам. Быстрее — дороже.', from: 'postoff', to: ['yB', 'yC', 'yD', 'yE', 'd2'], count: 3, pay: 900, bonus: 1500 },
   cash: { bus: 'pazcash', name: 'Инкассатор', letter: 'И', text: 'Заберите выручку в четырёх кассах и сдайте в банк. Пока инкассатор ходит за сумкой, автобус стоит с закрытыми дверями. Чем быстрее, тем больше премия.', pay: 1300, bonus: 1700, bar: 'time', time: 420, count: 4,
     steps: [{ pick: ['cash1', 'cash2', 'cash3', 'cash4', 'cash5'], do: 'cash', kind: 'Касса' }, { at: 'bank', do: 'bank', kind: 'Сдать выручку' }], done: 'Выручка сдана в банк' },
   school: { bus: 'pazschool', name: 'Школьный рейс', text: 'Соберите детей на трёх точках, дождитесь ремней и доставьте всех к школе. Резко тормозить нельзя.', from: ['yB', 'yC', 'yD', 'yE'], to: 'schoolIn', count: 3, pay: 700, bonus: 1800 },
@@ -671,7 +671,7 @@ for (const [id, base] of Object.entries({ s7a: 'paz3204', s7b: 'liaz5292', s7c: 
 /* Новогодние ливреи: гирлянда у всех электробусов, две зимние у всех городских и междугородних */
 for (const b of Object.values(BUSES)) if (!b.car && !b.mission && !b.liveryLocked && !b.g.cargo && b.liveries[0] !== 'aero') b.liveries = b.liveries.concat(b.engine === 'electric' ? ['ny_lights'] : [], ['ny_frost', 'ny_forest']);
 /* Номер версии, который видно в меню. Сборка сайта сверяет его со своим */
-const VERSION = '2.3';
+const VERSION = '2.4';
 window.CFG = { VERSION, low: s => s.replace(/^Двор: /, 'двор, '), ERAS, eraOf, NIGHT_PAY: 1.5, LIVERIES, BUSES, TABS, STOPS, ROUTES, PADS, PLATS, PLACES, MISSIONS, STO_PRICE: 14,
   START_MONEY: 2500, FULL_RANGE: 6200, FUEL_PRICE: 9, REPAIR_PRICE: 22, SPEED_LIMIT: 60, HW_LIMIT: 120,
   LIVERY_PRICE: 100, REPAINT_PRICE: 200 };

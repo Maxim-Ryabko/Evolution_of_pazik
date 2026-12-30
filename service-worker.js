@@ -1,6 +1,6 @@
 /* Три игры без интернета. Файл собран скриптом «собрать-сайт.py», руками не править.
    Сначала всегда сеть, кэш только когда сети нет. */
-const PREFIX = 'pazik-', CACHE = PREFIX + 'site-6676f59bf5', SOUNDS = PREFIX + 'sounds';
+const PREFIX = 'pazik-', CACHE = PREFIX + 'site-9b7aae723c', SOUNDS = PREFIX + 'sounds';
 const CORE = [
  "icons/icon-180.png",
  "icons/icon-192.png",
@@ -43,6 +43,7 @@ const CORE = [
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%9F%D0%90%D0%97%D0%B8%D0%BA%D0%BE%D0%B2/js/city.js",
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%9F%D0%90%D0%97%D0%B8%D0%BA%D0%BE%D0%B2/js/config.js",
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%9F%D0%90%D0%97%D0%B8%D0%BA%D0%BE%D0%B2/js/control.js",
+ "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%9F%D0%90%D0%97%D0%B8%D0%BA%D0%BE%D0%B2/js/courier.js",
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%9F%D0%90%D0%97%D0%B8%D0%BA%D0%BE%D0%B2/js/crossing.js",
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%9F%D0%90%D0%97%D0%B8%D0%BA%D0%BE%D0%B2/js/decor.js",
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%9F%D0%90%D0%97%D0%B8%D0%BA%D0%BE%D0%B2/js/driver.js",

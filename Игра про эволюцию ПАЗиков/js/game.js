@@ -347,7 +347,7 @@ function startMission(kind) {
   if (kind === 'learn' || m.teach) { for (const id in CFG.STOPS) fillStop(id, id === 'market'); task = { type: 'learn', kind, L: m.teach ? TEACH.lessons(LESSONS, bus.spec.electric) : LESSONS, m, i: 0, t: 0, did: {}, earned: 0 }; return; }
   if (kind === 'crew') { st.pax = 6; bus.setRiders(6); task = { type: 'crew', m, phase: 'go', list: pick(m.from), i: 0, t: 0, earned: 0, out: 0, back: 0 }; UI.toast('Авария! Бригада в салоне. Включите маячки — клавиша B'); return; }
   if (kind === 'tour') { task = { type: 'tour', m, phase: 'pick', list: pick(m.from), i: 0, t: 0, earned: 0, comfort: 100 }; kids = [{ id: m.start, wait: Array.from({ length: 10 }, (_, i) => waiter(CFG.PLACES[m.start], (i - 4) * 1.1)) }]; UI.toast('Туристы ждут на автостанции'); return; }
-  if (kind === 'post') { task = { type: 'post', m, phase: 'load', list: pick(m.to), i: 0, earned: 0, t: 0 }; kids = task.list.map(id => ({ id, wait: [waiter(CFG.PLACES[id], 1.5)] })); if (bus.cargo) bus.cargo.visible = false; UI.toast('Кузов пуст. Подъезжайте к отделению «Почта России»'); }
+  if (kind === 'post') { task = { type: 'post', m, phase: 'load', list: pick(m.to), i: 0, earned: 0, t: 0 }; kids = task.list.map(id => ({ id, wait: [waiter(CFG.PLACES[id], 1.5)] })); if (bus.cargo) bus.cargo.visible = false; UI.toast('Кузов пуст. Подъезжайте к отделению «Почта страны»'); }
   else { task = { type: 'school', m, phase: 'pick', list: pick(m.from), i: 0, earned: 0, t: 0, comfort: 100 }; kids = task.list.map(id => { const e = CFG.PLACES[id], wait = []; for (let i = 0; i < 5; i++) { const p = CITY.point(CITY.shift(e, (i - 1) * 1.1), CITY.curb(e) + 1.2 + Math.random()); wait.push(CITY.person({ st: 'wait', y: padY(e), x: p.x, z: p.z, h: Math.atan2(-p.d.rx, -p.d.rz), sc: .68 + Math.random() * .1 })); } return { id, wait }; }); UI.toast('Заберите детей на трёх точках и привезите к школе № 7'); }
   path = null;
 }
@@ -485,7 +485,7 @@ bindWheel();
 /* Крупные кнопки не должны налезать друг на друга: если экрану тесно, убавляем понемногу */
 let fitK = '', fitU = 1, fitB = ''; const UIK = { s: .84, m: 1, l: 1.16, xl: 1.24 };
 function fitSize() {
-  if (mode !== 'drive') return; const P = ['.plate', '.top', '.steer', '.controls', '.dash'].map(q => document.querySelector('#hud ' + q)), key = [save.ui, save.wheel, innerWidth, innerHeight, WALK.on, camMode === 1, WALK.on && TAXI.rov ? 1 : 0].join(), css = u => document.body.style.setProperty('--ui', u); if (key !== fitK) { fitK = key; fitU = UIK[save.ui] || 1; css(fitU); }
+  if (mode !== 'drive') return; const P = ['.plate', '.top', '.steer', '.controls', '.dash'].map(q => document.querySelector('#hud ' + q)), key = [save.ui, save.wheel, innerWidth, innerHeight, WALK.on, camMode === 1, WALK.on && (TAXI.rov || COURIER.on) ? 1 : 0].join(), css = u => document.body.style.setProperty('--ui', u); if (key !== fitK) { fitK = key; fitU = UIK[save.ui] || 1; css(fitU); }
   const hit = () => { const R = P.map(e => e.getBoundingClientRect()).filter(r => r.width); return R.some((a, i) => a.left < -1 || a.right > innerWidth + 1 || R.some((c, j) => j > i && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)); };
   while (fitU > .72 && hit()) { fitU -= .03; css(fitU); }
   { const r = P[0].getBoundingClientRect(), v = r.height ? Math.round(r.bottom + 6) + 'px' : ''; if (v !== fitB) { fitB = v; document.body.style.setProperty('--pb', v || '66px'); } } // субтитры ниже таблички

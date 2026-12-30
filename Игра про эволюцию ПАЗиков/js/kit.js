@@ -59,6 +59,11 @@ const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 function rr(ctx, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function fitText(ctx, s, x, y, maxW, size, font) { do { ctx.font = font.replace('$', size); size -= 2; } while (ctx.measureText(s).width > maxW && size > 8); ctx.fillText(s, x, y); }
+/* Слово с красной первой буквой: «Индекс» */
+function red1(c, s, x, y, col = '#e8261c') { const al = c.textAlign, ink = c.fillStyle, w = c.measureText(s).width, x0 = al === 'center' ? x - w / 2 : x; c.textAlign = 'left'; c.fillStyle = col; c.fillText(s[0], x0, y); c.fillStyle = ink; c.fillText(s.slice(1), x0 + c.measureText(s).width - c.measureText(s.slice(1)).width, y); c.textAlign = al; }
+/* Свои знаки. «Еда»: миска, над которой завивается пар; «Лавка»: пакет с сердечком */
+function bowl(c, x, y, r, col) { c.save(); c.translate(x, y); c.scale(r, r); c.fillStyle = c.strokeStyle = col; c.lineCap = 'round'; c.lineWidth = .17; c.beginPath(); for (let i = 0; i <= 70; i++) { const u = i / 70, a = -.5 + u * Math.PI * 3.35, q = .06 + .5 * u; c.lineTo(.02 - Math.cos(a) * q, -.38 + Math.sin(a) * q); } c.stroke(); c.beginPath(); c.moveTo(-.95, .2); c.lineTo(.95, .2); c.bezierCurveTo(.9, .72, .55, .95, 0, .95); c.bezierCurveTo(-.55, .95, -.9, .72, -.95, .2); c.fill(); c.restore(); }
+function sack(c, x, y, r, disc, ink) { c.save(); c.translate(x, y); c.scale(r, r); c.fillStyle = disc; c.beginPath(); c.arc(0, 0, 1, 0, 7); c.fill(); c.strokeStyle = c.fillStyle = ink; c.lineWidth = .1; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(-.26, -.25); c.bezierCurveTo(-.26, -.82, .26, -.82, .26, -.25); c.stroke(); c.beginPath(); c.moveTo(-.5, -.3); c.lineTo(.5, -.3); c.lineTo(.6, .58); c.lineTo(-.6, .58); c.closePath(); c.fill(); c.stroke(); c.fillStyle = disc; c.beginPath(); c.moveTo(0, .47); c.bezierCurveTo(-.5, .12, -.28, -.26, 0, -.02); c.bezierCurveTo(.28, -.26, .5, .12, 0, .47); c.fill(); c.restore(); }
 /* Текст матрицей светодиодов */
 function led(ctx, W, H, text, color, bg = '#0b0c0d', rows = 18, num = '') {
   const p = H / rows, cols = Math.floor(W / p);
@@ -72,5 +77,5 @@ function led(ctx, W, H, text, color, bg = '#0b0c0d', rows = 18, num = '') {
 }
 function dispose(o) { o.traverse(m => { if (m.geometry && !m.geometry.userData.shared) m.geometry.dispose(); const l = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : []; for (const x of l) { if (x.map) x.map.dispose(); x.dispose(); } }); }
 
-window.KIT = { Batch, canvas, tex, rng, clamp, lerp, damp, wrap, rr, fitText, led, dispose };
+window.KIT = { Batch, canvas, tex, rng, clamp, lerp, damp, wrap, rr, fitText, red1, bowl, sack, led, dispose };
 })();
