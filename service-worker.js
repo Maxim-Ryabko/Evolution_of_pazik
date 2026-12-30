@@ -1,6 +1,6 @@
 /* Три игры без интернета. Файл собран скриптом «собрать-сайт.py», руками не править.
    Сначала всегда сеть, кэш только когда сети нет. */
-const PREFIX = 'pazik-', CACHE = PREFIX + 'site-0ce09a524d', SOUNDS = PREFIX + 'sounds';
+const PREFIX = 'pazik-', CACHE = PREFIX + 'site-b0b9ac91ec', SOUNDS = PREFIX + 'sounds';
 const CORE = [
  "icons/icon-180.png",
  "icons/icon-192.png",
