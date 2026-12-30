@@ -670,9 +670,10 @@ for (const [id, base] of Object.entries({ s7a: 'paz3204', s7b: 'liaz5292', s7c: 
 }
 /* Новогодние ливреи: гирлянда у всех электробусов, две зимние у всех городских и междугородних */
 for (const b of Object.values(BUSES)) if (!b.car && !b.mission && !b.liveryLocked && !b.g.cargo && b.liveries[0] !== 'aero') b.liveries = b.liveries.concat(b.engine === 'electric' ? ['ny_lights'] : [], ['ny_frost', 'ny_forest']);
+for (const k of ['x_paz32053', 'x_liaz5292']) MISSIONS[k].night = true; // «Развозка ночной смены» и «Ночь музеев» идут ночью
 /* Номер версии, который видно в меню. Сборка сайта сверяет его со своим */
-const VERSION = '2.5';
+const VERSION = '2.5.12';
 window.CFG = { VERSION, low: s => s.replace(/^Двор: /, 'двор, '), ERAS, eraOf, NIGHT_PAY: 1.5, LIVERIES, BUSES, TABS, STOPS, ROUTES, PADS, PLATS, PLACES, MISSIONS, STO_PRICE: 14,
-  START_MONEY: 2500, FULL_RANGE: 6200, FUEL_PRICE: 9, REPAIR_PRICE: 22, SPEED_LIMIT: 60, HW_LIMIT: 120,
+  START_MONEY: 2500, FULL_RANGE: 12400, FUEL_PRICE: 9, REPAIR_PRICE: 22, SPEED_LIMIT: 60, HW_LIMIT: 120,
   LIVERY_PRICE: 100, REPAINT_PRICE: 200 };
 })();

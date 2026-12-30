@@ -14,19 +14,19 @@ const WAVES = [
 /* Что говорят в эфире. say — реплики по порядку: D — ведущий, S — ведущая; по этому же тексту идут субтитры. Одна реплика — файл k.mp3, несколько — k_1.mp3, k_2.mp3…
    w — только на этой волне, y — годы, wx — погода, dark — только ночью */
 const TALK = [
-  { k: 'id_koleso', w: 'koleso', say: [['D', 'Радио «Колесо», сто один и два. Крутится всё: и песни, и колёса!']] },
-  { k: 'id_retro', w: 'retro', say: [['S', 'Радио «Ретро-рейс», восемьдесят восемь и четыре. Старые мелодии по знакомому маршруту.']] },
-  { k: 'id_night', w: 'night', say: [['D', 'Радио «Ночная трасса», девяносто пять и восемь. Дорога длинная, но вы не одни.']] },
-  { k: 'id_road', w: 'road', say: [['S', 'Радио «Дорожное», сто четыре и шесть. Мы в пути, и вы в пути!']] },
-  { k: 'joke1', say: [['D', 'Пассажир спрашивает: «Водитель, этот автобус до вокзала?» — «До вокзала». — «А мне куда садиться?» — «Лучше на сиденье».']] },
-  { k: 'joke2', say: [['S', 'Объявление в автобусе: «Уважаемые пассажиры, не прислоняйтесь к дверям. Они тоже устали».']] },
-  { k: 'joke3', say: [['D', 'Старый ПАЗик не ломается. Он просто останавливается подумать.']] },
-  { k: 'joke4', say: [['D', 'Водителя спросили, бывает ли он в отпуске. «Бываю, — говорит. — На конечной, пять минут».']] },
-  { k: 'jam', say: [['S', 'О пробках. Если вы стоите, значит, вы уже в курсе. Не сердитесь, пропускайте автобусы: в них людей больше.']] },
-  { k: 'weather', say: [['S', 'О погоде. Посмотрите в окно: там самый точный прогноз. На мокрой дороге тормозите заранее.']] },
-  { k: 'hello', say: [['D', 'Привет всем, кто сейчас за рулём! И отдельный привет тем, кто встал в пять утра.']] },
-  { k: 'stop', say: [['S', 'Напоминаем водителям: на остановке подъезжайте ближе к бордюру. Бабушки скажут вам спасибо.']] },
-  { k: 'sto', say: [['D', 'Стучит, скрипит, дымит? Загляните на СТО. Починим, пока пьёте чай.']] },
+  { k: 'id_koleso', w: 'koleso', say: [['D', 'Вы слушаете радио «Колесо». Музыка крутится, как колёса.']] },
+  { k: 'id_retro', w: 'retro', say: [['D', 'Радио «Ретро-рейс». Музыка, под которую ездили наши дедушки.']] },
+  { k: 'id_night', w: 'night', say: [['D', 'Радио «Ночная трасса». Для тех, кто за рулём, когда все спят.']] },
+  { k: 'id_road', w: 'road', say: [['D', 'Радио «Дорожное». Добавьте громкости, но не скорости.']] },
+  { k: 'joke1', say: [['D', 'Пассажир спрашивает водителя: «Вы до вокзала?» — «Нет, я до пятидесяти шести, а потом на пенсию».']] },
+  { k: 'joke2', say: [['D', 'Старинная примета: если автобус уехал из-под носа, значит, следующий придёт сразу два.']] },
+  { k: 'joke3', say: [['D', 'Наш слушатель написал: «Мой пазик старше меня, но заводится быстрее».']] },
+  { k: 'joke4', say: [['D', '«Кондуктор, а можно с собакой?» — «Можно». — «А муж?» — «А муж пусть купит билет».']] },
+  { k: 'jam', say: [['D', 'Новости дорог. На кольце движение свободное, у автовокзала много автобусов. Водители, пропустите их.']] },
+  { k: 'weather', say: [['D', 'Коротко о погоде. За окном ровно то, что вы видите в лобовое стекло. Хорошей дороги.']] },
+  { k: 'hello', say: [['D', 'Привет всем, кто сейчас за рулём. Застегните ремни, начинаем.']] },
+  { k: 'stop', say: [['D', 'Напоминаем: остановились на остановке — молодец. Остановились посреди дороги — включите аварийку.']] },
+  { k: 'sto', say: [['D', 'Совет от нашего механика. Заезжайте на заправку заранее, а на СТО починят дешевле, чем в депо.']] },
   { k: 'joke5', say: [['D', 'Новый водитель спрашивает у старого: «Как запомнить все остановки?» — «Никак. Они сами тебя запомнят».']] },
   { k: 'joke6', say: [['S', 'Кондуктор просит: «Проходите в середину салона!» А середина отвечает: «Мы уже здесь, нам и самим тесно».']] },
   { k: 'joke7', y: [2000, 2100], say: [['D', 'Лежачий полицейский — единственный, кому на дороге кланяются все.']] },
@@ -60,6 +60,16 @@ const TALK = [
   { k: 'duo5', say: [['S', 'Ты почему опоздал на эфир?'], ['D', 'Автобус сломался.'], ['S', 'Ты же ездишь на велосипеде!'], ['D', 'Вот я и остановился посмотреть.']] }
 ];
 let cur = -1, timer = 0, bus = null, song = null, t0 = 0, step = 0, voice = null, last = '', paused = false, talkT = 0, duck = 1;
+/* Помехи: время от времени волна пропадает на несколько секунд. На трассе и в грозу чаще; если сменить волну, новая сначала ловит чисто */
+let air = 0, bad = null, wait = 0, was = 0, hiss = null; const GAP = () => 45 + Math.random() * 75;
+function signal() {
+  const n = performance.now() / 1000, dt = Math.min(.3, n - was); was = n; const far = window.GAME && GAME.onHw && GAME.st && GAME.st.x !== undefined && GAME.onHw(), W = window.WX || {};
+  if (bad) { bad.t += dt; if (bad.t > bad.len) { bad = null; wait = GAP(); } } else if ((wait -= dt * (far ? 2.2 : 1) * ((W.rain || 0) > .8 ? 1.8 : 1)) <= 0) bad = { t: 0, len: 5 + Math.random() * 7, k: Math.random() < .4 ? 1 : .6 + Math.random() * .25 };
+  const to = bad ? bad.k * Math.min(1, bad.t / .9, (bad.len - bad.t) / .9) * (bad.k === 1 ? 1 : .8 + Math.random() * .2) : 0; air += (to - air) * .5; if (air < .01) air = 0; const ac = bus.ac;
+  if (air && !hiss && SND.noiseBuf) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = SND.noiseBuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = .5; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(SND.out); s.start(); hiss = { ac, s, g, f }; }
+  if (hiss) { hiss.g.gain.setTargetAtTime(air * .2 * duck * (.75 + Math.random() * .5), ac.currentTime, .05); hiss.f.frequency.setTargetAtTime(1600 + Math.random() * 1800, ac.currentTime, .15); if (!air) quiet(); }
+}
+function quiet() { if (!hiss) return; const h = hiss; hiss = null; h.g.gain.setTargetAtTime(0, h.ac.currentTime, .04); setTimeout(() => { h.s.stop(); h.g.disconnect(); }, 300); }
 function out() { if (bus && bus.ac === SND.ctx) return bus; const ac = SND.ctx; if (!ac) return null; const g = ac.createGain(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 130; lp.type = 'lowpass'; lp.frequency.value = 6500; g.gain.value = 0; g.connect(hp); hp.connect(lp); lp.connect(SND.out); bus = { ac, g }; return bus; }
 /* Песня: мотив на два такта, из него куплет и припев; структура по 8 тактов */
 function compose(w) {
@@ -86,18 +96,22 @@ function talk(w, more = Math.random() < .5 ? 1 : 0) {
   const ok = TALK.filter(q => fits(q, w) && !heard.includes(q.k)), own = ok.filter(q => q.w || q.wx || q.dark), q = pick(own.length && Math.random() < .35 ? own : ok); heard.push(q.k); if (heard.length > 16) heard.shift(); last = q.k; let i = 0;
   const line = () => {
     if (i >= q.say.length) { voice = null; sub(); if (more && cur >= 0) talk(w, more - 1); else song = null; return; }
-    const [who, text] = q.say[i], n = q.say.length > 1 ? '_' + (i + 1) : ''; i++; const a = voice = new Audio(`sound/radio/${q.k + n}.mp3`), end = () => { if (voice === a) line(); }; a.onended = end; a.onerror = end; a.volume = SND.on ? .7 : 0; sub(who, text, w); a.play().catch(end);
+    const [who, text] = q.say[i], n = q.say.length > 1 ? '_' + (i + 1) : ''; i++; const a = voice = new Audio(`sound/radio/${q.k + n}.mp3`), end = () => { if (voice === a) line(); }; a.onended = end; a.onerror = end; a.volume = SND.on ? .7 : 0; sub(who, text, w); a.play().catch(e => { if (e.name !== 'AbortError') end(); });
   }; line();
 }
+/* Говорит персонаж, телефон или идёт сцена: ведущий ждёт, а потом повторяет фразу сначала. Иначе слышно ведущего, а на экране чужие слова */
+function busy() { const up = id => { const e = document.getElementById(id); return !!e && !e.hidden; }, sc = document.getElementById('scene'); return up('chat') || up('call') || !!sc && sc.open || !!window.TALK && !!TALK.playing; }
 /* Субтитры: та же рамка, что у персонажей. Пока говорит персонаж, радио уступает ему место (css) */
 function sub(who, text, w) { const b = document.getElementById('radiosay'); if (!b) return; b.hidden = !who; if (!who) return; b.firstElementChild.textContent = (who === 'S' ? 'Ведущая' : 'Ведущий') + ', ' + w.name.split(',')[0].replace('Радио', 'радио'); b.lastElementChild.textContent = text; }
 function tick() {
-  if (cur < 0 || paused || !out()) return; const ac = bus.ac, w = WAVES[cur], want = SND.talking ? .16 : 1; duck += (want - duck) * .4; bus.g.gain.setTargetAtTime(.8 * duck, ac.currentTime, .08); if (voice) { voice.volume = SND.on ? .7 * duck : 0; return; }
+  if (cur < 0 || paused || !out()) return; const ac = bus.ac, w = WAVES[cur], hold = busy(), want = SND.talking || hold ? .16 : 1; duck += (want - duck) * .4; signal(); const clear = 1 - .94 * air; bus.g.gain.setTargetAtTime(.8 * duck * clear, ac.currentTime, .08); noisy(w); if (voice) { voice.volume = SND.on ? .7 * duck * clear : 0; if (hold && !voice.held) { voice.held = true; voice.pause(); voice.currentTime = 0; } else if (!hold && voice.held) { voice.held = false; voice.play().catch(() => {}); } return; }
   if (!song) { song = compose(w); step = 0; t0 = ac.currentTime + .15; } const dur = 60 / song.bpm / 4; if (t0 < ac.currentTime - .5) t0 = ac.currentTime + .05; // вкладка спала
-  while (t0 < ac.currentTime + .35) { if (step >= song.form.length * 8 * w.steps) { talkT = talkT || t0; if (ac.currentTime > talkT) { talkT = 0; talk(w); } return; } schedule(w, t0, dur); step++; t0 += dur; }
+  while (t0 < ac.currentTime + .35) { if (step >= song.form.length * 8 * w.steps) { talkT = talkT || t0; if (ac.currentTime > talkT && !hold) { talkT = 0; talk(w); } return; } schedule(w, t0, dur); step++; t0 += dur; }
 }
-function hush() { if (voice) { voice.onended = voice.onerror = null; voice.pause(); voice = null; } sub(); if (bus) { const g = bus.g; g.gain.cancelScheduledValues(bus.ac.currentTime); g.gain.setTargetAtTime(0, bus.ac.currentTime, .03); setTimeout(() => g.disconnect(), 250); bus = null; } song = null; talkT = 0; }
-function start(i) { stop(); cur = i; if (i < 0) return; duck = 1; timer = setInterval(tick, 90); if (Math.random() < .5 && out()) talk(WAVES[i]); }
+/* Во время помех в рамке субтитров так и написано */
+function noisy(w) { const b = document.getElementById('radiosay'); if (!b || b.hidden) return; const e = b.firstElementChild, t = e.textContent.replace(' · помехи', '') + (air > .3 ? ' · помехи' : ''); if (e.textContent !== t) e.textContent = t; }
+function hush() { quiet(); air = 0; if (voice) { voice.onended = voice.onerror = null; voice.pause(); voice = null; } sub(); if (bus) { const g = bus.g; g.gain.cancelScheduledValues(bus.ac.currentTime); g.gain.setTargetAtTime(0, bus.ac.currentTime, .03); setTimeout(() => g.disconnect(), 250); bus = null; } song = null; talkT = 0; }
+function start(i) { stop(); cur = i; if (i < 0) return; duck = 1; bad = null; wait = GAP(); was = performance.now() / 1000; timer = setInterval(tick, 90); if (Math.random() < .5 && out()) talk(WAVES[i]); }
 function stop() { clearInterval(timer); timer = 0; hush(); cur = -1; }
-window.RADIO = { WAVES, start, stop, next() { const n = cur + 1 >= WAVES.length ? -1 : cur + 1; start(n); return n; }, pause(v) { if (paused === !!v) return; paused = !!v; if (voice) v ? voice.pause() : voice.play().catch(() => {}); if (bus && v) bus.g.gain.setTargetAtTime(0, bus.ac.currentTime, .05); }, get on() { return cur >= 0; }, get name() { return cur < 0 ? '' : WAVES[cur].name; }, get state() { return { cur, step, talking: !!voice, song, last, list: TALK, talk: () => cur >= 0 && talk(WAVES[cur]) }; } };
+window.RADIO = { WAVES, start, stop, next() { const n = cur + 1 >= WAVES.length ? -1 : cur + 1; start(n); return n; }, pause(v) { if (paused === !!v) return; paused = !!v; if (voice) v ? voice.pause() : voice.held || voice.play().catch(() => {}); if (bus && v) { quiet(); bus.g.gain.setTargetAtTime(0, bus.ac.currentTime, .05); } }, get on() { return cur >= 0; }, get weak() { return cur >= 0 && air > .3; }, get air() { return air; }, jam(s) { wait = 0; bad = s ? { t: 0, len: s, k: 1 } : null; }, get name() { return cur < 0 ? '' : WAVES[cur].name; }, get state() { return { cur, step, talking: !!voice, song, last, list: TALK, talk: () => cur >= 0 && talk(WAVES[cur]) }; } };
 })();

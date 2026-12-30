@@ -2,7 +2,7 @@
 (() => {
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const KIND = window.BUS ? 'bus' : /метро/i.test(document.title) ? 'metro' : 'el', NAMES = ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', '↑', '↓', '←', '→', 'PS', 'тачпад'];
-let on = false, prev = [], was = '', lastScope = null, cur = null, curAt = null, pick = false, nav = { d: '', t: 0 }, rep = {}, held = {}, far = null, farAt = 0, last = 0, looked = false, shake = 0, seen = false, used = -1e9, gone = 0; const STAY = 2000; // столько подсказки держатся после последнего касания контроллера
+let longT = 0, on = false, prev = [], was = '', lastScope = null, cur = null, curAt = null, pick = false, nav = { d: '', t: 0 }, rep = {}, held = {}, far = null, farAt = 0, last = 0, looked = false, shake = 0, seen = false, used = -1e9, gone = 0; const STAY = 2000; // столько подсказки держатся после последнего касания контроллера
 const vis = e => !!e && !e.hidden && !e.closest('[hidden]') && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
 
 /* ---- чтение контроллера ---- */
@@ -37,8 +37,8 @@ function where() {
 const seenKey = list => { for (const [id, code] of list) if (vis($(id))) return code; return null; };
 const extra = () => seenKey([['bFix', 'KeyY'], ['bHold', 'KeyR'], ['bSiren', 'KeyV'], ['bBeacon', 'KeyB'], ['bGar', 'KeyB']]) || 'KeyK';
 const MAPS = {
-  bus: { 0: 'KeyF', 1: 'KeyH', 3: 'Enter', 4: 'KeyQ', 5: 'KeyE', 9: 'Escape', 10: 'KeyO', 11: 'KeyC', 12: 'KeyL', 13: extra, 14: 'KeyN', 15: 'KeyX' },
-  walk: { 1: 'KeyZ', 2: 'KeyT', 3: 'Enter', 4: 'KeyQ', 5: 'KeyE', 9: 'Escape', 11: 'KeyC', 12: 'KeyL', 13: 'KeyF', 14: 'KeyK', 15: 'KeyX' },
+  bus: { 0: 'KeyF', 1: 'KeyO', 3: 'Enter', 4: 'KeyQ', 5: 'KeyE', 9: 'Escape', 10: 'KeyH', 11: 'KeyC', 12: 'KeyL', 13: 'KeyX', 14: 'KeyN', 15: extra },
+  walk: { 1: 'KeyZ', 2: 'KeyT', 3: 'Enter', 4: 'KeyQ', 5: 'KeyE', 9: 'Escape', 11: 'KeyC', 12: 'KeyL', 13: 'KeyX', 14: 'KeyK', 15: 'KeyF' },
   ride: { 0: 'KeyF', 1: 'KeyH', 2: 'KeyX', 3: 'KeyN', 4: 'KeyA', 5: 'KeyD', 9: 'Escape', 11: 'KeyC', 12: 'KeyL', 13: 'KeyK' },
   el: { 0: 'KeyF', 1: 'KeyH', 2: 'KeyX', 3: 'Digit2', 4: 'KeyA', 5: 'KeyD', 9: 'Escape', 11: 'KeyC', 12: 'KeyL', 13: 'KeyK', 14: 'Digit1', 15: 'Digit4' },
   metro: { 0: 'KeyF', 1: 'KeyH', 2: 'KeyX', 3: () => seenKey([['bOut', 'Enter'], ['bTr', 'KeyT'], ['bBack', 'KeyB']]) || 'Digit2', 4: 'KeyA', 5: 'KeyD', 9: 'Escape', 11: 'KeyC', 12: 'KeyO', 13: 'Digit7', 14: 'Digit1', 15: 'Digit4' }
@@ -72,7 +72,7 @@ function scroller() { let e = cur; while (e && e !== document.body) { if (e.scro
 
 /* ---- подсказки ---- */
 const HELP = {
-  bus: [['R2 / L2', 'газ / тормоз и задний ход, сила зависит от нажатия'], ['Левый стик', 'руль'], ['Правый стик', 'осмотреться'], ['✕', 'двери'], ['□', 'ручник'], ['○', 'сигнал'], ['△', 'выйти из автобуса, сесть обратно, войти в метро'], ['L1 / R1', 'поворотники'], ['R3', 'камера'], ['L3', 'дворники'], ['↑', 'фары'], ['←', 'радио'], ['→', 'аварийка'], ['↓', 'ремонт на СТО, багажник, сирена, гирлянда, а если их нет — свет в салоне'], ['Пешком', 'левый стик — идти, R2 — бег, ✕ — прыжок, ○ — телефон, □ — подогнать машину'], ['В электричке', 'R2 / L2 — рукоятка, L1 / R1 — двери, ✕ — закрыть, □ — рукоятка в ноль, △ — объявить']],
+  bus: [['R2 / L2', 'газ / тормоз и задний ход, сила зависит от нажатия'], ['Левый стик', 'руль'], ['Правый стик', 'осмотреться'], ['✕', 'двери'], ['□', 'ручник'], ['○', 'дворники, каждое нажатие — другая скорость'], ['△', 'выйти из автобуса, сесть обратно, войти в метро'], ['L1 / R1', 'поворотники'], ['R3', 'камера'], ['L3', 'сигнал'], ['↑', 'фары; подержать — круиз-контроль, у машин с 2000 года'], ['←', 'радио'], ['↓', 'аварийка'], ['→', 'ремонт на СТО, багажник, сирена, гирлянда, а если их нет — свет в салоне'], ['Пешком', 'левый стик — идти, R2 — бег, ✕ — прыжок, ○ — телефон, □ — подогнать машину'], ['В электричке', 'R2 / L2 — рукоятка, L1 / R1 — двери, ✕ — закрыть, □ — рукоятка в ноль, △ — объявить']],
   train: [['R2', 'рукоятка на шаг к тяге, удерживайте для набора'], ['L2', 'рукоятка на шаг к тормозу'], ['□', 'рукоятка в ноль'], ['L3 + R3', 'экстренное торможение'], ['L1 / R1', 'двери слева / справа'], ['✕', 'закрыть двери'], ['○', 'гудок'], ['R3', 'камера'], ['Правый стик', 'осмотреться']]
 };
 const TAIL = [['Тачпад или Create в кабине', 'маленький курсор для тумблеров: правый стик — вести, ✕ — нажать, ○ — убрать'], ['Create (на PS4 Share) или тачпад', 'вне кабины: выбрать любую кнопку на экране: ✕ — нажать, ○ — выйти из выбора'], ['Options', 'пауза, а в депо — на линию'], ['В меню', 'стик или стрелки — рамка, ✕ — выбрать, ○ — назад, L1 / R1 — вкладки, правый стик — крутить машину и листать']];
@@ -146,7 +146,9 @@ function tick(now) {
     else { const st = v => Math.sign(v) * Math.abs(v) ** 1.15; /* почти прямая связь: полстика — около 40 % руля */ put('left', lx < 0 ? w === 'walk' ? -lx : st(-lx) : 0); put('right', lx > 0 ? w === 'walk' ? lx : st(lx) : 0); const tr = i => p.b[i] > .04 ? clamp(((p.b[i] - .04) / .62) ** .8, .15, 1) : 0;
       if (w === 'walk') { put('up', ly < -.2 ? 1 : 0); put('down', ly > .45 ? 1 : 0); put('run', b[7] || b[10] ? 1 : 0); put('hand', b[0] ? 1 : 0); } else { put('up', tr(7)); put('down', tr(6)); put('hand', b[2] ? 1 : 0); }
       const s = GAME.st && GAME.st.shake || 0; if (s > shake + .05) rumble(clamp(.35 + s, 0, 1), 260); shake = s; }
-    for (const i in M) if (hit(+i) && !(cur0 && +i < 2) && !(TRAINS.includes(w) && +i === 11 && b[10])) { key(typeof M[i] === 'function' ? M[i]() : M[i]); if (where() !== w) break; }
+    /* ↑ в автобусе и машине: коротко — фары, подержать полсекунды — круиз */
+    if (w === 'bus' && window.GAME.canCruise && GAME.canCruise()) { if (hit(12)) longT = now; else if (longT && b[12] && now - longT > 500) { longT = 0; key('Digit0'); } else if (longT && !b[12]) { longT = 0; key(M[12]); } } else longT = 0;
+    for (const i in M) if (!(+i === 12 && longT) && hit(+i) && !(cur0 && +i < 2) && !(TRAINS.includes(w) && +i === 11 && b[10])) { key(typeof M[i] === 'function' ? M[i]() : M[i]); if (where() !== w) break; }
   }
   label(w); prev = b;
 }
