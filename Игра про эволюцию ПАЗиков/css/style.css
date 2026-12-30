@@ -346,3 +346,4 @@ body.wheel:not(.onfoot){--sw:var(--wd);--sh:var(--wd)}
 @media (pointer:coarse),(max-width:950px),(max-height:520px){#gameVer{display:none}}
 /* Курьер: кнопки пешехода и карточка в депо */
 #hud .foot .cr{display:none}.courier #hud .foot .cr,.rover #hud .foot .rv.cr{display:block}.courier #hud .foot [data-act=wear]{display:none!important}.livs .yrs.tri{grid-template-columns:.9fr 1.25fr .75fr}.livs .yrs.tri button{font-size:clamp(12px,1vw,14.5px);min-width:0;padding:8px 1px}.livs .yrs.duo2{grid-template-columns:1fr 1fr}.livs small{font-size:13.5px;color:#6d6a5c}
+.livs.gigs button{position:relative}.livs.gigs i{display:grid;place-items:center;height:36px;color:#fff;font:700 15px/1 var(--body)}.livs.gigs b{display:block;font-size:15.5px}.livs.gigs small{display:block;color:#6d6a5c;font-size:13.5px}

@@ -167,7 +167,7 @@ const runs = (line, id) => LINES[line].aero || TRAINS[id].aero ? !!LINES[line].a
 /* Сделать линию текущей: все размеры и станции берутся отсюда */
 function useLine(id) { const q = LINES[id]; STATIONS.splice(0, 1e9, ...q.stations); Object.assign(CFG, { line: id, LEN: q.len, PLAT: q.plat, CURVES: q.curves, LIMITS: q.limits, LINE_LIMIT: q.limit, CROSSINGS: q.crossings, RIVER: q.river, LAKE: q.lake, SIDINGS: q.sidings, BIOMES: q.biomes, AIRPORT: q.airport || 0 }); SHIFTS.short.n = q.shifts[0]; SHIFTS.short.note = q.shifts[1]; SHIFTS.full.n = q.stations.length; SHIFTS.full.note = q.shifts[2]; }
 /* Номер версии, который видно в меню. Сборка сайта сверяет его со своим */
-const VERSION = '2.4';
+const VERSION = '2.5';
 window.CFG = { VERSION, ERAS, eraOf, NIGHT_PAY: 1.5, LOCOS, MISSIONS, FIELD, LIVERIES, TRAINS, LINES, STATIONS, SHIFTS, runs, useLine, PAY_STOP: 420, PAY_BONUS: 520, LEARN_PAY: 1000, LIVERY_PRICE: 300, REPAINT_PRICE: 500 };
 useLine('north');
 })();
