@@ -37,7 +37,7 @@ function where() {
 const seenKey = list => { for (const [id, code] of list) if (vis($(id))) return code; return null; };
 const extra = () => seenKey([['bFix', 'KeyY'], ['bHold', 'KeyR'], ['bSiren', 'KeyV'], ['bBeacon', 'KeyB'], ['bGar', 'KeyB']]) || 'KeyK';
 const MAPS = {
-  bus: { 0: 'KeyF', 1: 'KeyO', 3: 'Enter', 4: 'KeyQ', 5: 'KeyE', 9: 'Escape', 10: 'KeyH', 11: 'KeyC', 12: 'KeyL', 13: 'KeyX', 14: 'KeyN', 15: extra },
+  bus: { 0: 'KeyF', 1: 'KeyO', 3: 'Enter', 4: 'KeyQ', 5: 'KeyE', 9: 'Escape', 10: () => vis($('bQuack')) && $('bBeacon').classList.contains('on') ? 'Digit1' : 'KeyH', 11: 'KeyC', 12: 'KeyL', 13: 'KeyX', 14: 'KeyN', 15: extra },
   walk: { 1: 'KeyZ', 2: 'KeyT', 3: 'Enter', 4: 'KeyQ', 5: 'KeyE', 9: 'Escape', 11: 'KeyC', 12: 'KeyL', 13: 'KeyX', 14: 'KeyK', 15: 'KeyF' },
   ride: { 0: 'KeyF', 1: 'KeyH', 2: 'KeyX', 3: 'KeyN', 4: 'KeyA', 5: 'KeyD', 9: 'Escape', 11: 'KeyC', 12: 'KeyL', 13: 'KeyK' },
   el: { 0: 'KeyF', 1: 'KeyH', 2: 'KeyX', 3: 'Digit2', 4: 'KeyA', 5: 'KeyD', 9: 'Escape', 11: 'KeyC', 12: 'KeyL', 13: 'KeyK', 14: 'Digit1', 15: 'Digit4' },

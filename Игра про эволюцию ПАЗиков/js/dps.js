@@ -52,7 +52,7 @@ function traffic(c, cars) {
   const F = FLEET[E], L = F.filter(k => !units.some(u => u.kind === k)), kind = L[Math.floor(Math.random() * L.length)] || F[0], q = CARS.geo(kind, true); c.kind = kind; c.near = true; c.heavy = false; c.top = 33; c.L = q.L; c.meshes[0].geometry = q.p; c.meshes[1].geometry = q.d; c.meshes[2].geometry = q.g; c.pm.color.set(style(E).col); c.dps = wear(kind, E); c.dpsT = 20 + Math.random() * 60; c.g.add(c.dps); units.push(c);
 }
 let clock = 0; // иногда патруль включает маячки на несколько секунд
-function tick(dt) { clock += dt; for (const c of units) { if (!c.dps) continue; c.dpsT -= dt; const on = c.dpsT < 0; if (c.dpsT < -9) c.dpsT = 40 + Math.random() * 90; const f = clock % .5 < .25; if (on) c.dps.userData.set(f, !f); else if (c.dpsOn) c.dps.userData.set(false, false); c.dpsOn = on; } }
+function tick(dt) { clock += dt; for (const c of units) { if (!c.dps) continue; c.dpsT -= dt; const on = c.dpsT < 0; if (c.dpsT < -9) c.dpsT = 40 + Math.random() * 90; const f = clock % .5 < .25; if (on) c.dps.userData.set(f, !f); else if (c.dpsOn) c.dps.userData.set(false, false); if (on && !c.dpsOn && !old()) { const p = c.g.position, d = Math.hypot(p.x - GAME.st.x, p.z - GAME.st.z); if (d < 70 && GAME.mode === 'drive') SND.quack(.5 * (1 - d / 70)); } c.dpsOn = on; } }
 
 /* ---------- Раскраска личной машины, на которой едет игрок ---------- */
 function deco(b, id = NIVA.now) {
@@ -63,8 +63,8 @@ function deco(b, id = NIVA.now) {
     const a = plane(.56, .22, S.a), w = plane(nv ? .74 : .6, nv ? .15 : .14, S.b), zd = nv ? 1.1 : (D[1] + D[2]) / 2, ya = nv ? .6 : y - .19; a.position.set(s * (X + .017), ya, zd + (nv ? .0 : .02)); a.rotation.y = s * Math.PI / 2; put(a, f); w.position.set(s * (X + .017), nv ? 1.0 : ya + .01, nv ? 1.08 : (D[0] + D[1]) / 2 + .06); w.rotation.y = s * Math.PI / 2; put(w, nv ? f : f + 2); }
   { const z0 = nv ? 1.72 : K.fz, h0 = nv ? 1.06 : K.h0, h1 = nv ? .985 : K.h1, m = plane(.62, .24, S.a), k = Math.atan2(h0 - h1, zF - z0); m.rotation.order = 'YXZ'; m.rotation.x = -Math.PI / 2 + k; m.position.set(0, (h0 + h1) / 2 + .055, (z0 + zF) / 2 + .1); put(m); }
   const set = lamps(g, roof + (nv ? .01 : .025), nv ? .35 : (K.rfz + K.rrz) / 2 + .1, S.bar, 1.08); const was = b.M.paint.color.getHex(); b.M.paint.color.set(S.col); b.root.updateMatrixWorld(true); for (const [m, i] of stuck) b.doorG[i].attach(m);
-  const spec = b.spec; b.spec = Object.assign({}, spec, { signal: true }); b.hasBeacon = true; b.setBeacon = (l, r) => set(l, r); set(false, false);
-  b.dps = { era: id, off() { b.setBeacon = () => {}; b.hasBeacon = false; b.spec = spec; b.body.remove(g); for (const [m] of stuck) g.add(m); KIT.dispose(g); b.M.paint.color.setHex(was); b.dps = null; } };
+  const spec = b.spec; b.spec = Object.assign({}, spec, { signal: true }); b.hasBeacon = true; b.hasQuack = !old(id); b.setBeacon = (l, r) => set(l, r); set(false, false);
+  b.dps = { era: id, off() { b.setBeacon = () => {}; b.hasBeacon = b.hasQuack = false; b.spec = spec; b.body.remove(g); for (const [m] of stuck) g.add(m); KIT.dispose(g); b.M.paint.color.setHex(was); b.dps = null; } };
 }
 window.DPS = { FLEET, style, old, nameOf, wear, plain, model, traffic, tick, deco, get units() { return units; } };
 })();

@@ -220,7 +220,7 @@ body:has(#scene[open]) #hint{opacity:0}
  .steer{left:var(--sl);bottom:var(--sb);gap:8px}.steer button{width:66px!important;height:calc(62px + var(--bh))!important;font-size:calc(22px + var(--bh)/3)}
  .controls{right:var(--sr);bottom:var(--sb);width:208px!important;gap:6px}.pedals{gap:6px}.pedals button{height:calc(58px + var(--bh))!important;font-size:calc(16px + var(--bh)/6)}
  .controls .acts{grid-template-columns:repeat(4,1fr)!important;gap:5px}.controls .acts button{padding:0 2px!important;min-height:calc(34px + var(--bh)/2.6);font:700 calc(15px + var(--bh)/10)/1.05 var(--head)!important}.controls .acts [data-act=horn]{grid-column:span 2;order:-1}.controls .acts :is([data-act=left],[data-act=right]){order:-2}
- .controls .acts :is([data-act=lights],[data-act=hazard],#bSalon):not(.need){display:none}.controls .acts #bSalon.need{grid-column:span 4}.controls .acts #bHold{grid-column:span 4}.controls .acts :is(#bFix,#bGar,#bBeacon){grid-column:span 4}
+ .controls .acts :is([data-act=lights],[data-act=hazard],#bSalon):not(.need){display:none}.controls .acts #bSalon.need{grid-column:span 4}.controls .acts #bHold{grid-column:span 4}.controls .acts :is(#bFix,#bGar,#bBeacon){grid-column:span 4}.controls .acts :is(#bSiren,#bQuack){grid-column:span 2}
  #doorSel{grid-column:span 4;order:2}.controls .acts #doorSel button{min-height:26px}
  .foot{grid-template-columns:1fr 1fr!important;gap:5px}.foot button{min-height:34px;padding:0 2px!important;font-size:13px!important}.foot .wide{grid-column:span 2;font-size:14px!important}.foot [data-act=camera]{display:block}
  .dash{top:auto;right:auto;transform:none;bottom:var(--sb);left:calc(var(--sl) + var(--sw) + 10px);width:auto;max-width:none;overflow:visible;grid-template-columns:auto 112px;gap:0 10px;padding:5px 10px 4px}
@@ -347,3 +347,5 @@ body.wheel:not(.onfoot){--sw:var(--wd);--sh:var(--wd)}
 /* Курьер: кнопки пешехода и карточка в депо */
 #hud .foot .cr{display:none}.courier #hud .foot .cr,.rover #hud .foot .rv.cr{display:block}.courier #hud .foot [data-act=wear]{display:none!important}.livs .yrs.tri{grid-template-columns:.9fr 1.25fr .75fr}.livs .yrs.tri button{font-size:clamp(12px,1vw,14.5px);min-width:0;padding:8px 1px}.livs .yrs.duo2{grid-template-columns:1fr 1fr}.livs small{font-size:13.5px;color:#6d6a5c}
 .livs.gigs button{position:relative}.livs.gigs i{display:grid;place-items:center;height:36px;color:#fff;font:700 15px/1 var(--body)}.livs.gigs b{display:block;font-size:15.5px}.livs.gigs small{display:block;color:#6d6a5c;font-size:13.5px}
+/* В кабине легковой на компьютере эти кнопки есть на самой панели, а карта — на большом экране новой «Волги» */
+@media (pointer:fine) and (min-width:951px) and (min-height:521px){.carcab .controls :is([data-act=left],[data-act=right],[data-act=lights],[data-act=salon],[data-act=hazard],[data-act=horn],[data-act=beacon],[data-act=siren],[data-act=quack]),.carscr #map{display:none!important}}
