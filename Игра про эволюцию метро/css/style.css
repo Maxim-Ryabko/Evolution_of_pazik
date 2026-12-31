@@ -196,3 +196,6 @@ body{--sl:max(8px,calc(env(safe-area-inset-left) - 12px));--sr:max(8px,calc(env(
 /* Номер версии под названием: только на компьютере, на телефоне его показывает сайт */
 #gameVer{display:block;font:500 11px/1 Arial,sans-serif;opacity:.75;margin-top:3px}
 @media (pointer:coarse),(max-width:950px),(max-height:520px){#gameVer{display:none}}
+/* «Читы» на компьютере открываются клавишами Shift + C или L3 + R3 на геймпаде, кнопка нужна только на телефоне */
+@media (hover:hover) and (pointer:fine){.tools :is(#tCheat,[data-act=cheats]){display:none}}
+.tools label[hidden]{display:none}

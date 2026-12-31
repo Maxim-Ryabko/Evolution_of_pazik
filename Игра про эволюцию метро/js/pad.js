@@ -75,7 +75,7 @@ const HELP = {
   bus: [['R2 / L2', 'газ / тормоз и задний ход, сила зависит от нажатия'], ['Левый стик', 'руль'], ['Правый стик', 'осмотреться'], ['✕', 'двери'], ['□', 'ручник'], ['○', 'дворники, каждое нажатие — другая скорость'], ['△', 'выйти из автобуса, сесть обратно, войти в метро'], ['L1 / R1', 'поворотники'], ['R3', 'камера'], ['L3', 'сигнал'], ['↑', 'фары; подержать — круиз-контроль, у машин с 2000 года'], ['←', 'радио'], ['↓', 'аварийка'], ['→', 'ремонт на СТО, багажник, сирена, гирлянда, а если их нет — свет в салоне'], ['Пешком', 'левый стик — идти, R2 — бег, ✕ — прыжок, ○ — телефон, □ — подогнать машину'], ['В электричке', 'R2 / L2 — рукоятка, L1 / R1 — двери, ✕ — закрыть, □ — рукоятка в ноль, △ — объявить']],
   train: [['R2', 'рукоятка на шаг к тяге, удерживайте для набора'], ['L2', 'рукоятка на шаг к тормозу'], ['□', 'рукоятка в ноль'], ['L3 + R3', 'экстренное торможение'], ['L1 / R1', 'двери слева / справа'], ['✕', 'закрыть двери'], ['○', 'гудок'], ['R3', 'камера'], ['Правый стик', 'осмотреться']]
 };
-const TAIL = [['Тачпад или Create в кабине', 'маленький курсор для тумблеров: правый стик — вести, ✕ — нажать, ○ — убрать'], ['Create (на PS4 Share) или тачпад', 'вне кабины: выбрать любую кнопку на экране: ✕ — нажать, ○ — выйти из выбора'], ['Options', 'пауза, а в депо — на линию'], ['В меню', 'стик или стрелки — рамка, ✕ — выбрать, ○ — назад, L1 / R1 — вкладки, правый стик — крутить машину и листать']];
+const TAIL = [['Тачпад или Create в кабине', 'маленький курсор для тумблеров: правый стик — вести, ✕ — нажать, ○ — убрать'], ['Create (на PS4 Share) или тачпад', 'вне кабины: выбрать любую кнопку на экране: ✕ — нажать, ○ — выйти из выбора'], ['Options', 'пауза, а в депо — на линию'], ['В меню', 'стик или стрелки — рамка, ✕ — выбрать, ○ — назад, L1 / R1 — вкладки, правый стик — крутить машину и листать'], ['L3 + R3 в депо', 'меню «Читы»']];
 function help() {
   let d = $('padHelp'); if (!d) { d = document.createElement('dialog'); d.id = 'padHelp'; const L = (KIND === 'bus' ? HELP.bus : HELP.train.concat(KIND === 'el' ? [['△, ←, →', 'объявления'], ['↑ / ↓', 'прожектор / свет в салоне']] : [['△', 'выйти в город, пересадка, осадить поезд, а если их нет — объявление'], ['←, →, ↓', 'объявления'], ['↑', 'автоведение, у «Москвы»']])).concat(TAIL); d.innerHTML = '<h2>Управление контроллером</h2><dl>' + L.map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('') + '</dl><button>Понятно</button>'; d.querySelector('button').onclick = () => d.close(); d.addEventListener('close', () => { const h = $('help'); if (h && h.open) h.close(); }); document.body.append(d); }
   if (!d.open) d.showModal();
@@ -124,6 +124,10 @@ function guide(w, x, y, dt, now) {
 }
 function tapAt() { const e = under(); if (!e) return; if (window.SND && SND.init) SND.init(); if (e.tagName === 'CANVAS') poke(e, ['pointermove', 'pointerdown', 'pointerup']); else if (e.matches(SEL)) e.click(); dot.classList.remove('tap'); void dot.offsetWidth; dot.classList.add('tap'); }
 
+/* ---- «Читы»: Shift + C или L3 + R3 вместе, только в депо. На телефоне для этого есть кнопка ---- */
+function cheats() { if (pick || scope() || !window.GAME || !/^(garage|depot)$/.test(GAME.mode)) return false; const e = $('tCheat') || document.querySelector('[data-act=cheats]'); if (!e) return false; e.click(); return true; }
+addEventListener('keydown', e => { if (e.code !== 'KeyC' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName || '') && !/checkbox|range|color/.test(e.target.type)) return; if (cheats()) e.preventDefault(); });
+
 /* ---- каждый кадр ---- */
 function tick(now) {
   requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; const p = raw(); if (!p) { if (on) { if (!gone) { gone = now; drop(); prev = []; cursor(false); if (MAPS[was] && !far) key('Escape'); } if (now - gone > STAY) { gone = 0; sleep(); } } return; } gone = 0;
@@ -133,7 +137,7 @@ function tick(now) {
   if (w0 !== was) { drop(); rep = {}; if (MAPS[w0]) mark(null); was = w0; } const w = w0; if (hand.on && !cabin(w)) cursor(false);
   let sc = scope(); if (sc && sc.id === 'help') { help(); sc = scope(); } if (w === 'menu' && sc !== lastScope) { mark(null); curAt = null; if (sc && sc.contains(document.activeElement) && document.activeElement !== sc && document.activeElement.matches(SEL)) mark(document.activeElement); } lastScope = sc;
   if (w === 'menu') {
-    if (pick && sc) pick = false; keep(); let d = b[12] ? 'u' : b[13] ? 'd' : b[14] ? 'l' : b[15] ? 'r' : ''; if (!d && Math.hypot(lx, ly) > .45) d = Math.abs(lx) > Math.abs(ly) ? lx > 0 ? 'r' : 'l' : ly > 0 ? 'd' : 'u';
+    if (pick && sc) pick = false; if (b[10] && b[11] && !(prev[10] && prev[11]) && cheats()) { prev = b; return; } keep(); let d = b[12] ? 'u' : b[13] ? 'd' : b[14] ? 'l' : b[15] ? 'r' : ''; if (!d && Math.hypot(lx, ly) > .45) d = Math.abs(lx) > Math.abs(ly) ? lx > 0 ? 'r' : 'l' : ly > 0 ? 'd' : 'u';
     if (d !== nav.d) { nav = { d, t: now + 260 }; if (d) move(d); } else if (d && now > nav.t) { nav.t = now + 75; move(d); }
     if (hit(0)) press(); else if (hit(1)) back(); else if (hit(4)) tabs(-1); else if (hit(5)) tabs(1); else if (hit(3) && !pick) { if (!(sc && sc.id === 'padHelp')) help(); } else if (hit(8) || hit(17)) { if (pick) back(); } else if (hit(9)) { if (pick) back(); else if (sc) back(); else { const e = startBtn(); if (e) e.click(); } }
     if (rx || ry) { if (sc || pick) { const s = scroller(); if (s && ry) s.scrollTop += ry * 900 * dt; } else turn(rx, ry, dt); }

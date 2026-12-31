@@ -17,7 +17,7 @@ const livOf = id => save.liv[id] === 'custom' && save.custom[id] ? customLivery(
 /* Скорость поворота руля, её выбирает игрок в паузе: 1 — обычная */
 const padOn = () => !!(window.PAD && PAD.on); // с геймпада руль, тормоз и возврат камеры отвечают быстрее
 const steerK = () => clamp(+save.steerK || 1, .4, 2);
-const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* без сохранения */ } };
+const store = () => { if (CARRY.frozen) return; try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { CARRY.fail(); } };
 const fuelOf = id => save.fuel[id] === undefined ? 100 : save.fuel[id], condOf = id => save.cond[id] === undefined ? 100 : save.cond[id];
 
 let renderer, scene, cam, bus, mode = 'garage', task = null, camMode = 0, path = null, pathIdx = 0, pathT = 0, paused = false;

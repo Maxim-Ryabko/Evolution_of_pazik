@@ -360,6 +360,10 @@ body.wheel:not(.onfoot){--sw:var(--wd);--sh:var(--wd)}
 @media (max-width:860px) and (min-height:561px){#list .saga{max-width:none}#list .saga .sagab{width:max-content}#list .sagab .sn,#list .sagab .sn small{white-space:nowrap}}
 @media (max-width:860px){#list .extra{flex:none;align-self:center;max-width:110px;margin:0 4px 0 12px;padding:0 0 0 10px;border-top:0;border-left:2px solid #0002}}
 @media (max-height:560px) and (orientation:landscape){#list .extra{max-width:none;margin:16px 6px 0 10px;padding:10px 0 0;border-left:0;border-top:2px solid #0002}#list .saga{max-width:none!important}}
-#skips{width:100%;box-sizing:border-box}#skips summary{cursor:pointer;padding:12px 14px;border-radius:8px;background:rgba(0,0,0,.1);font-weight:700;font-size:18px;text-align:left}#skips>div{display:grid;gap:6px;margin-top:6px}#skips .allopen{min-height:44px;font-size:17px}#cheats[open]{max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+#cheats details{width:100%;box-sizing:border-box}#cheats details summary{cursor:pointer;padding:12px 14px;border-radius:8px;background:rgba(0,0,0,.1);font-weight:700;font-size:18px;text-align:left}#cheats details>div{display:grid;gap:6px;margin-top:6px}#cheats details .allopen{min-height:44px;font-size:17px}#cheats[open]{max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
 #list .extra:first-child{margin-top:0;border-top:0;padding-top:0}
-#skips:not([open])>:not(summary){display:none}
+#cheats details:not([open])>:not(summary){display:none}
+#carry p{margin:0;font-size:16px;line-height:1.3;white-space:pre-line}#carry textarea{width:100%;box-sizing:border-box;height:64px;padding:8px;font:16px monospace;resize:none}#carry [hidden]{display:none}#carry button{min-height:44px}
+/* «Читы» на компьютере открываются клавишами Shift + C или L3 + R3 на геймпаде, кнопка нужна только на телефоне */
+@media (hover:hover) and (pointer:fine){.tools :is(#tCheat,[data-act=cheats]){display:none}}
+.tools label[hidden]{display:none}
