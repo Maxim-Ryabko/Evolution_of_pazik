@@ -349,3 +349,17 @@ body.wheel:not(.onfoot){--sw:var(--wd);--sh:var(--wd)}
 .livs.gigs button{position:relative}.livs.gigs i{display:grid;place-items:center;height:36px;color:#fff;font:700 15px/1 var(--body)}.livs.gigs b{display:block;font-size:15.5px}.livs.gigs small{display:block;color:#6d6a5c;font-size:13.5px}
 /* В кабине легковой на компьютере эти кнопки есть на самой панели, а карта — на большом экране новой «Волги» */
 @media (pointer:fine) and (min-width:951px) and (min-height:521px){.carcab .controls :is([data-act=left],[data-act=right],[data-act=lights],[data-act=salon],[data-act=hazard],[data-act=horn],[data-act=beacon],[data-act=siren],[data-act=quack]),.carscr #map{display:none!important}}
+/* Экзаменатор: две большие кнопки вместо руля и педалей */
+.exa{display:none;grid-template-columns:1fr 1fr;gap:6px}#exS{grid-column:span 2;margin:0;padding:6px 8px;border-radius:var(--r);background:#14181be6;color:#fff;font-size:13px;text-align:center}#hud .exa button{height:calc(64px + var(--bh,0px));font-size:18px;font-weight:700}#hud .exa .err{background:#e9ac1c;color:#17191b}#hud .exa .halt{background:#c4322b;color:#fff}#hud .exa button.on{filter:brightness(1.25)}
+.exam .exa{display:grid}.exam :is(.steer,#wheel),.exam .controls :is(.acts,.foot,.pedals),.exam .mini [data-act=tow]{display:none!important}
+@media (pointer:coarse){.exa kbd{display:none}}
+/* Сюжеты в списке: сворачиваются стрелкой, учебные отдельным блоком */
+#list .saga .sagab{display:flex!important;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:4px 12px 4px 0;background:none!important;border:0;box-shadow:none;color:inherit;font:inherit;text-align:left;cursor:pointer}#list .sagab .sn{flex:1;min-width:0}#list .sagab .tick{position:static;flex:none;margin:0}
+#list .arr{flex:none;width:9px;height:9px;margin:0 4px;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(-45deg);transition:transform .15s}#list [aria-expanded=true] .arr{transform:translateY(-3px) rotate(45deg)}
+#list .extra{font:700 15px/1.2 var(--head);color:#6d6a5c;margin:22px 0 0 20px;padding-top:12px;border-top:2px solid #0002}
+@media (max-width:860px) and (min-height:561px){#list .saga{max-width:none}#list .saga .sagab{width:max-content}#list .sagab .sn,#list .sagab .sn small{white-space:nowrap}}
+@media (max-width:860px){#list .extra{flex:none;align-self:center;max-width:110px;margin:0 4px 0 12px;padding:0 0 0 10px;border-top:0;border-left:2px solid #0002}}
+@media (max-height:560px) and (orientation:landscape){#list .extra{max-width:none;margin:16px 6px 0 10px;padding:10px 0 0;border-left:0;border-top:2px solid #0002}#list .saga{max-width:none!important}}
+#skips{width:100%;box-sizing:border-box}#skips summary{cursor:pointer;padding:12px 14px;border-radius:8px;background:rgba(0,0,0,.1);font-weight:700;font-size:18px;text-align:left}#skips>div{display:grid;gap:6px;margin-top:6px}#skips .allopen{min-height:44px;font-size:17px}#cheats[open]{max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+#list .extra:first-child{margin-top:0;border-top:0;padding-top:0}
+#skips:not([open])>:not(summary){display:none}

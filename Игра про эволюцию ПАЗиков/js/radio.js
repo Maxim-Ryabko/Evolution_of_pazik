@@ -92,7 +92,9 @@ function schedule(w, t, dur) {
 }
 const heard = []; // недавнее не повторяем
 function fits(q, w) { const y = window.CFG && window.CITY && CITY.era ? CFG.ERAS[CITY.era].year : 2024, W = window.WX || {}; return (!q.w || q.w === w.id) && (!q.y || y >= q.y[0] && y <= q.y[1]) && (!q.wx || (W[q.wx] || 0) > .3) && (!q.dark || CITY.dark); }
+const inPlot = () => !!(window.GAME && GAME.task && /^(story|pupil)$/.test(GAME.task.type) && !GAME.task.over);
 function talk(w, more = Math.random() < .5 ? 1 : 0) {
+  if (inPlot()) { song = null; return; } // в сюжете ведущие не вставляют ни слова
   const ok = TALK.filter(q => fits(q, w) && !heard.includes(q.k)), own = ok.filter(q => q.w || q.wx || q.dark), q = pick(own.length && Math.random() < .35 ? own : ok); heard.push(q.k); if (heard.length > 16) heard.shift(); last = q.k; let i = 0;
   const line = () => {
     if (i >= q.say.length) { voice = null; sub(); if (more && cur >= 0) talk(w, more - 1); else song = null; return; }
@@ -101,17 +103,19 @@ function talk(w, more = Math.random() < .5 ? 1 : 0) {
 }
 /* Говорит персонаж, телефон или идёт сцена: ведущий ждёт, а потом повторяет фразу сначала. Иначе слышно ведущего, а на экране чужие слова */
 function busy() { const up = id => { const e = document.getElementById(id); return !!e && !e.hidden; }, sc = document.getElementById('scene'); return up('chat') || up('call') || !!sc && sc.open || !!window.TALK && !!TALK.playing; }
+/* Между репликами разговора музыка не возвращается: ждём две секунды тишины */
+let still = 0; const lull = hold => { const n = performance.now(); if (hold) still = n; return n - still < 2000; };
 /* Субтитры: та же рамка, что у персонажей. Пока говорит персонаж, радио уступает ему место (css) */
 function sub(who, text, w) { const b = document.getElementById('radiosay'); if (!b) return; b.hidden = !who; if (!who) return; b.firstElementChild.textContent = (who === 'S' ? 'Ведущая' : 'Ведущий') + ', ' + w.name.split(',')[0].replace('Радио', 'радио'); b.lastElementChild.textContent = text; }
 function tick() {
-  if (cur < 0 || paused || !out()) return; const ac = bus.ac, w = WAVES[cur], hold = busy(), want = SND.talking || hold ? .16 : 1; duck += (want - duck) * .4; signal(); const clear = 1 - .94 * air; bus.g.gain.setTargetAtTime(.8 * duck * clear, ac.currentTime, .08); noisy(w); if (voice) { voice.volume = SND.on ? .7 * duck * clear : 0; if (hold && !voice.held) { voice.held = true; voice.pause(); voice.currentTime = 0; } else if (!hold && voice.held) { voice.held = false; voice.play().catch(() => {}); } return; }
+  if (cur < 0 || paused || !out()) return; const ac = bus.ac, w = WAVES[cur], hold = busy(), plot = inPlot(), want = lull(hold) ? 0 : SND.talking ? .16 : 1; if (plot && voice) { voice.onended = voice.onerror = null; voice.pause(); voice = null; sub(); song = null; } /* в сюжете ведущие молчат, играет только музыка */ duck += (want - duck) * .4; signal(); const clear = 1 - .94 * air; bus.g.gain.setTargetAtTime(.8 * duck * clear, ac.currentTime, .08); noisy(w); if (voice) { voice.volume = SND.on ? .7 * duck * clear : 0; if (hold && !voice.held) { voice.held = true; voice.pause(); voice.currentTime = 0; } else if (!hold && voice.held) { voice.held = false; voice.play().catch(() => {}); } return; }
   if (!song) { song = compose(w); step = 0; t0 = ac.currentTime + .15; } const dur = 60 / song.bpm / 4; if (t0 < ac.currentTime - .5) t0 = ac.currentTime + .05; // вкладка спала
-  while (t0 < ac.currentTime + .35) { if (step >= song.form.length * 8 * w.steps) { talkT = talkT || t0; if (ac.currentTime > talkT && !hold) { talkT = 0; talk(w); } return; } schedule(w, t0, dur); step++; t0 += dur; }
+  while (t0 < ac.currentTime + .35) { if (step >= song.form.length * 8 * w.steps) { talkT = talkT || t0; if (ac.currentTime > talkT && !hold) { talkT = 0; if (plot) song = null; else talk(w); } return; } schedule(w, t0, dur); step++; t0 += dur; }
 }
 /* Во время помех в рамке субтитров так и написано */
 function noisy(w) { const b = document.getElementById('radiosay'); if (!b || b.hidden) return; const e = b.firstElementChild, t = e.textContent.replace(' · помехи', '') + (air > .3 ? ' · помехи' : ''); if (e.textContent !== t) e.textContent = t; }
 function hush() { quiet(); air = 0; if (voice) { voice.onended = voice.onerror = null; voice.pause(); voice = null; } sub(); if (bus) { const g = bus.g; g.gain.cancelScheduledValues(bus.ac.currentTime); g.gain.setTargetAtTime(0, bus.ac.currentTime, .03); setTimeout(() => g.disconnect(), 250); bus = null; } song = null; talkT = 0; }
 function start(i) { stop(); cur = i; if (i < 0) return; duck = 1; bad = null; wait = GAP(); was = performance.now() / 1000; timer = setInterval(tick, 90); if (Math.random() < .5 && out()) talk(WAVES[i]); }
 function stop() { clearInterval(timer); timer = 0; hush(); cur = -1; }
-window.RADIO = { WAVES, start, stop, next() { const n = cur + 1 >= WAVES.length ? -1 : cur + 1; start(n); return n; }, pause(v) { if (paused === !!v) return; paused = !!v; if (voice) v ? voice.pause() : voice.held || voice.play().catch(() => {}); if (bus && v) { quiet(); bus.g.gain.setTargetAtTime(0, bus.ac.currentTime, .05); } }, get on() { return cur >= 0; }, get weak() { return cur >= 0 && air > .3; }, get air() { return air; }, jam(s) { wait = 0; bad = s ? { t: 0, len: s, k: 1 } : null; }, get name() { return cur < 0 ? '' : WAVES[cur].name; }, get state() { return { cur, step, talking: !!voice, song, last, list: TALK, talk: () => cur >= 0 && talk(WAVES[cur]) }; } };
+window.RADIO = { WAVES, start, stop, next() { const n = cur + 1 >= WAVES.length ? -1 : cur + 1; start(n); return n; }, pause(v) { if (paused === !!v) return; paused = !!v; if (voice) v ? voice.pause() : voice.held || inPlot() || voice.play().catch(() => {}); if (bus && v) { quiet(); bus.g.gain.setTargetAtTime(0, bus.ac.currentTime, .05); } }, get on() { return cur >= 0; }, get weak() { return cur >= 0 && air > .3; }, get air() { return air; }, jam(s) { wait = 0; bad = s ? { t: 0, len: s, k: 1 } : null; }, get name() { return cur < 0 ? '' : WAVES[cur].name; }, get state() { return { cur, step, talking: !!voice, song, last, list: TALK, talk: () => cur >= 0 && talk(WAVES[cur]) }; } };
 })();

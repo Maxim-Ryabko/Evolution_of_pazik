@@ -122,5 +122,5 @@ add(93, 's9c', 'kamazlearn', 2024, 'y2020', 'Учебный КАМАЗ, посл
 
 Object.assign(DUR.MIN, { story81: 6, story82: 6, story83: 5, story91: 6, story92: 5, story93: 7 }); // минуты, как в dur.js
 Object.assign(STORIES.chapters, chapters); Object.assign(STORIES.pages, pages);
-{ const A = STORIES.sagas, i = A.findIndex(g => g.name === 'Город за рекой') + 1, of = d => Object.keys(chapters).filter(k => k[5] === d); A.splice(i, 0, { name: 'Двенадцать метров', side: true, after: 'Город за рекой', list: of('8') }, { name: 'Место сзади', side: true, after: 'Двенадцать метров', list: of('9') }); }
+{ const of = d => Object.keys(chapters).filter(k => k[5] === d); STORIES.sagas.push({ name: 'Двенадцать метров', side: true, after: 'Город за рекой', list: of('8') }, { name: 'Место сзади', side: true, after: 'Двенадцать метров', list: of('9') }); } // учебные стоят после основных
 })();

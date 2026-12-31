@@ -155,6 +155,6 @@ LINES.push({ name: 'Кольцевая линия', to: 'Кольцевую', de
 /* Куда можно пересесть со станции name: ветка и номер станции на ней. С конечной ехать дальше некуда, поэтому её не предлагаем */
 const change = (line, name) => { for (const l of LINES) if (l !== line) { const i = l.STATIONS.findIndex(s => s.name === name); if (i >= 0) return { line: l, n: LINES.indexOf(l), i, go: i < l.STATIONS.length - 1 }; } return null; };
 /* Номер версии, который видно в меню. Сборка сайта сверяет его со своим */
-const VERSION = '2.5.18';
+const VERSION = '2.5.19';
 window.CFG = { VERSION, change, MISSIONS, ERAS, TRAINS, LINES, PLAT, HEAD, TAIL, SHIFTS };
 })();

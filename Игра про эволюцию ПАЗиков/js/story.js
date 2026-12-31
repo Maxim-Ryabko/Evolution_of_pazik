@@ -165,6 +165,7 @@ const unlocked = kind => { const L = saga(kind).list, i = L.indexOf(kind), q = p
 
 let G, kolya = null, toy = null, wreck = null, lines = [], onEnd = null, chatQ = [], chatNow = null, chatT = 0, lastHit = 0, lastRed = 0, goNext = '', burning = false, looking = false, aside = false, props = [], tail = [], trail = [], dark = false, V0 = {};
 const str = q => typeof q === 'function' ? q() : q;
+const seen = m => { const q = SAGAS.find(g => m.includes('«' + g.name + '»')); return !q || q.list.some(done); }; // «Помните?» только о том, что игрок уже видел
 
 /* ---------- Разговор на паузе ---------- */
 /* Во время разговора можно осматриваться и менять камеру: вид сцены, сзади, из кабины, сверху */
@@ -179,8 +180,8 @@ function wake(d) {
 function show() {
   const d = $('scene'); while (lines[0] && lines[0].act) { if (lines.shift().act === 'restore') restore(); } const l = lines[0]; if (!l) { d.close(); return; } if (l.ask) { ask(d, l); return; } const p = l.page; d.textContent = ''; d.classList.toggle('page', !!p);
   if (p) { d.append(el('small', '', p.title || 'Тетрадь дяди Коли'), el('h2', '', p.date)); for (const t of p.text) d.append(el('p', '', str(t))); }
-  else { if (l[0]) d.append(el('b', l[0] === I || l[0] === U ? 'who me' : 'who', l[0])); d.append(el('p', l[0] ? '' : 'tale', str(l[1]))); if (l[2]) d.append(el('small', 'memo', 'Помните? ' + l[2])); }
-  const row = el('div', 'srow'), go = el('button', '', p ? 'Закрыть тетрадь' : 'Дальше'); if (window.TALK && TALK.button) { const v = TALK.button('skip', 'icon'); v.style.cssText = 'margin-right:auto;flex:none;padding:12px 6px'; v.addEventListener('click', () => go.focus()); row.append(v); } if (!p) row.append(camKey()); if (!p && lines.length > 1) { const s = el('button', 'skip', 'Пропустить'); s.onclick = () => { lines = lines.filter(q => q.page || q.act || q.ask); show(); }; row.append(s); }
+  else { if (l[0]) d.append(el('b', l[0] === I || l[0] === U ? 'who me' : 'who', l[0])); d.append(el('p', l[0] ? '' : 'tale', str(l[1]))); if (l[2] && seen(l[2])) d.append(el('small', 'memo', 'Помните? ' + l[2])); }
+  const row = el('div', 'srow'), go = el('button', '', p ? p.go || 'Закрыть тетрадь' : 'Дальше'); if (window.TALK && TALK.button) { const v = TALK.button('skip', 'icon'); v.style.cssText = 'margin-right:auto;flex:none;padding:12px 6px'; v.addEventListener('click', () => go.focus()); row.append(v); } if (!p) row.append(camKey()); if (!p && lines.length > 1) { const s = el('button', 'skip', 'Пропустить'); s.onclick = () => { lines = lines.filter(q => q.page || q.act || q.ask); show(); }; row.append(s); }
   go.onclick = () => { lines.shift(); show(); }; row.append(go); d.append(row); go.focus();
 }
 /* Вопрос с ответами: opts — t (кнопка), say (что скажут в ответ), set (что запомнить), again (спросить ещё раз) */
@@ -268,6 +269,11 @@ const MAKE = {
       a.add(new T.Mesh(BUS.personBody, mat(q.col)), new T.Mesh(BUS.personHead, mat()), c.mesh(mat(), true)); a.position.set(q.x || 0, 0, q.z || 0); a.rotation.y = Math.PI / 2 + (q.turn || 0); a.scale.setScalar((o.tall ? 1 : 1.12) * (q.sc || 1)); if (o.tall) a.position.y = .15 + .42 * (q.sc || 1); g.add(a);
     }
   },
+  /* Вера и дети с плакатом у школы */
+  cheer(g) {
+    MAKE.folk(g, { list: [{ x: -.5, z: -1.9, col: '#8a3b5c', leg: '#2b2f36' }].concat(['#3f6fa8', '#c4513a', '#4d9a5b', '#e0a72e'].map((col, i) => ({ x: i % 3 ? 0 : .2, z: -1.05 + i * .78, col, sc: .72, bag: i % 2 > 0, bow: i === 1 }))) });
+    const c = new Batch(); for (const z of [-1.05, 1.29]) c.cyl(.02, .02, 1.9, .28, .95, z, '#a5814f', 6); const t = poster(768, 176, q => { q.fillStyle = '#ffffff'; q.fillRect(0, 0, 768, 176); q.fillStyle = '#c4322b'; q.textAlign = 'center'; q.textBaseline = 'middle'; KIT.fitText(q, 'Дима, не бойся!', 384, 94, 700, 130, 'bold $px "PT Sans Narrow",Arial'); }), m = new T.Mesh(new T.PlaneGeometry(2.5, .57), t); t.side = T.DoubleSide; m.position.set(.31, 1.62, .12); m.rotation.y = Math.PI / 2; g.add(c.mesh(new T.MeshLambertMaterial({ vertexColors: true }), true), m);
+  },
   /* Вагон типа «А» во дворе депо, стоит вдоль стены */
   wagon(g) {
     const c = new Batch(), l = new Batch(), X = 7, Z0 = 11, lo = '#6a3a22', hi = '#e2cf9c', len = 15; for (const e of [-.76, .76]) c.box(.1, .14, len + 5, X + e, .1, Z0, '#a9b0b3'); c.box(2.2, .5, len - 1, X, .62, Z0, '#23282b'); for (const z of [-5, -3, 3, 5]) for (const e of [-.76, .76]) c.cyl(.42, .42, .12, X + e, .55, Z0 + z, '#3a3f42', 14, 0, 0, Math.PI / 2);
@@ -352,7 +358,7 @@ function drop(task) { CONTROL.off(); stepOff(false); if (task) for (const s of t
 function start(kind, m) {
   drop(GAME.task && GAME.task.type === 'story' ? GAME.task : null); V0 = {}; const c = CHAPTERS[kind], steps = c.steps.map(s => Object.assign({}, s)), S = GAME.save, id = G.bus().spec.id; lastHit = lastRed = 0; S.fuel[id] = S.cond[id] = 100; // к главе автобус готовят в депо
   for (const s of steps) if (s.do === 'on') s.wait = Array.from({ length: s.n }, (_, k) => dress(G.waiter(P(s.at), (k - (s.n - 1) / 2) * 1.05), s, k));
-  if (c.mentor && !c.mentor.seat) mentor(c.mentor); if (c.wx) WX.set(c.wx, true); if (c.dark) lamps(false); if (c.tail) setTail(typeof c.tail === 'function' ? c.tail(S.story || {}) : c.tail); const tk = { type: 'story', kind, m, c, steps, i: 0, t: 0, earned: 0 }; if (c.ctl) CONTROL.begin(tk, { scene, say, cut, hush, next, begin, vars: () => V0, waiter: (...a) => G.waiter(...a), getOn: (...a) => G.getOn(...a), letOff: (...a) => G.letOff(...a) }); return tk;
+  if (c.mentor && !c.mentor.seat) mentor(c.mentor); if (c.wx) WX.set(c.wx, true); if (c.dark) lamps(false); if (c.tail) setTail(typeof c.tail === 'function' ? c.tail(S.story || {}) : c.tail); const tk = { type: 'story', kind, m, c, steps, i: 0, t: 0, earned: 0 }; if (c.ctl) CONTROL.begin(tk, { scene, say, cut, hush, next, begin, vars: () => V0, waiter: (...a) => G.waiter(...a), getOn: (...a) => G.getOn(...a), letOff: (...a) => G.letOff(...a) }); if (c.exam) { EXAM.begin(tk); for (const s of steps) if (s.late) EXAM.late(s.wait[0]); } return tk;
 }
 /* Первые в cast — главные герои, последний наряд повторяется для остальных, если их больше двух */
 function dress(p, s, k) { const A = s.cast; if (!A) return p; const o = A[k] || (A.length > 2 ? A[1 + k % (A.length - 1)] : A.length === 1 ? A[0] : null); if (o) Object.assign(p, o); return p; }
@@ -365,6 +371,12 @@ function next(task) {
   if (task.c.gift) task.c.gift(S, V0, G);
   scene([{ page: PAGES[n] }], () => { const k = L[num(task.kind)] || (L.every(q => q === task.kind || done(q)) ? ORDER[ORDER.indexOf(task.kind) + 1] : ''); goNext = CFG.MISSIONS[k || task.kind].bus; G.earn(task.m.pay, 'Глава пройдена'); G.store(); G.again(task.kind); });
 }
+/* Читы: засчитать сюжет без прохождения. S.skip помнит, что отметил чит: снять можно только это, честно пройденные главы остаются */
+function skip(name, on) {
+  const S = GAME.save, g = SAGAS.find(q => q.name === name); if (!g) return; const K = S.skip = S.skip || {}, M = S.marks = S.marks || {}; S.story = S.story || { pages: [] }; const pg = S.story.pages;
+  for (const k of g.list) { if (on && !M[k]) { K[k] = 1; M[k] = 3; if (!pg.includes(page(k))) pg.push(page(k)); const c = CHAPTERS[k]; if (c.gift) c.gift(S, {}, { earn() {} }); } else if (!on && K[k]) { delete K[k]; delete M[k]; S.story.pages = S.story.pages.filter(n => n !== page(k)); } }
+  if (on && g === SAGAS[0] && !(S.livOwn.paz672 || []).includes('bort07')) (S.livOwn.paz672 = S.livOwn.paz672 || []).push('bort07'); GAME.store();
+}
 const lead = s => (Array.isArray(s.rush) ? [s.rush] : []).concat(s.chat || []); // сначала просят гнать, потом обычный разговор
 function begin(s, t, task) {
   if (s.rush && !(task.steps[task.i - 1] || {}).rush) G.rushTip();
@@ -372,7 +384,8 @@ function begin(s, t, task) {
   s.began = true; s.age = 0; dress2(task); if (s.tail) setTail(s.tail); const st = G.st, b = G.bus(), W = task.c.wreck; if (task.i >= task.c.toyAt) putToy(); if (W && !wreck && task.i >= W.from) putWreck(W); if (s.fire !== undefined) burn(s.fire, t); if (s.sign) b.setBoard(/парк|Служ|Дети|Свадьба|Праздн|Тех|Мед/.test(s.sign) ? '' : task.c.num || '1', s.sign);
   if (s.limit) { const p = CITY.plan(st.x + Math.sin(st.h) * b.wb, st.z + Math.cos(st.h) * b.wb, st.h, t); s.max = s.left = Math.round(35 + (p ? p[0].left : 700) / 7); }
 }
-function step(dt, t, z, task) {
+function step(dt, t, z, task) { const h = flow(dt, t, z, task); return task.ex ? EXAM.step(dt, t, z, task, h) : h; }
+function flow(dt, t, z, task) {
   if (task.c.ctl) { task.t += dt; G.board(-dt); talk(dt); return CONTROL.step(dt, t, z); } // вы контролёр, за рулём дядя Коля
   const s = task.steps[task.i], st = G.st, b = G.bus(); if (!s || task.riding) return ''; task.t += dt; G.board(-dt); if (burning) RESCUE.tick(dt); watch(task); talk(dt); follow(); s.age += dt || 0;
   if (!s.began) {
@@ -401,7 +414,7 @@ const blind = () => { const t = GAME.task, s = t && t.type === 'story' && t.step
 function hud(task) {
   if (task.c.ctl) return CONTROL.hud();
   const i = clamp(task.i, 0, task.steps.length - 1), s = task.steps[i], cap = G.bus().spec.cap, H = { num: task.c.num || '07', kind: `${s.kind}, ${i + 1} из ${task.steps.length}`, name: blind() ? s.clue : place(s).name, bar: 'Пассажиры', v: G.st.pax / cap, n: G.st.pax + '/' + cap, noDoor: s.do === 'talk' };
-  if (s.limit && s.max) Object.assign(H, { bar: 'Время', v: s.left / s.max, n: Math.ceil(s.left) + ' с' }); else if (task.c.parts) { const k = Math.min(task.i, task.c.parts); Object.assign(H, { bar: 'Детали', v: k / task.c.parts, n: k + '/' + task.c.parts }); } return H;
+  if (s.limit && s.max) Object.assign(H, { bar: 'Время', v: s.left / s.max, n: Math.ceil(s.left) + ' с' }); else if (task.c.parts) { const k = Math.min(task.i, task.c.parts); Object.assign(H, { bar: 'Детали', v: k / task.c.parts, n: k + '/' + task.c.parts }); } return task.ex ? EXAM.hud(task, H) : H;
 }
-window.STORY = { bind(g) { G = g; }, before, prior, start, step, hud, drop, read, view, deco, blind, unlocked, num, page, follow: () => tail.filter(c => c.root.visible).flatMap(c => [0, c.wb].map(k => ({ x: c.root.position.x + Math.sin(c.root.rotation.y) * k, z: c.root.position.z + Math.cos(c.root.rotation.y) * k }))), get sagas() { return SAGAS; }, get order() { return ORDER; }, get props() { return props; }, get vars() { return V0; }, get open() { return $('scene').open; }, get wreck() { return wreck; }, target: task => place(task.steps[clamp(task.i, 0, task.steps.length - 1)]), takeNext() { const q = goNext; goNext = ''; return q; } };
+window.STORY = { skip, bind(g) { G = g; }, say, cut, get quiet() { return !chatQ.length && chatT <= 0 && $('chat').hidden && !$('scene').open; }, before, prior, start, step, hud, drop, read, view, deco, blind, unlocked, num, page, follow: () => tail.filter(c => c.root.visible).flatMap(c => [0, c.wb].map(k => ({ x: c.root.position.x + Math.sin(c.root.rotation.y) * k, z: c.root.position.z + Math.cos(c.root.rotation.y) * k }))), get sagas() { return SAGAS; }, get order() { return ORDER; }, get props() { return props; }, get vars() { return V0; }, get open() { return $('scene').open; }, get wreck() { return wreck; }, target: task => place(task.steps[clamp(task.i, 0, task.steps.length - 1)]), takeNext() { const q = goNext; goNext = ''; return q; } };
 })();

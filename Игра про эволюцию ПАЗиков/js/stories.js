@@ -231,5 +231,5 @@ const pages = {
   36: { title: T3, date: 'Ночь на пятницу', text: ['Нашли ангар. Внутри вся история.', 'Дядя Коля прятал её тридцать лет, по одному автобусу.', 'Дождь, верёвка, ЛиАЗ. Лучшая ночь в жизни.'] },
   37: { title: T3, date: 'Пятница', text: ['Дело закрыто.', 'Депо остаётся. Музей открывается. Варежка под стеклом.', 'Завтра в пять утра моя первая смена. Не бояться. Почти.'] }
 };
-window.STORIES = { chapters, pages, sagas: [{ name: 'Город за рекой', list: Object.keys(chapters).filter(k => k[5] === '2') }, { name: 'Красная варежка', list: Object.keys(chapters).filter(k => k[5] === '3') }] };
+window.STORIES = { chapters, pages, sagas: [{ name: 'Красная варежка', list: Object.keys(chapters).filter(k => k[5] === '3') }, { name: 'Город за рекой', list: Object.keys(chapters).filter(k => k[5] === '2') }] };
 })();

@@ -12,7 +12,7 @@ const state = (a, d) => { const s = GAME.st; switch (a) { case 'left': return d.
 /* ---------- Детали ---------- */
 function build(api, kn, inn, M) {
   const C = { kn, hits: [], sw: [], pads: [], tr: { m: 0, t: 0, top: 0 }, page: 'map', zones: [], next: 0, at: 0 }, neo = kn === 'c50', old = kn === 'old' || kn === 'vaz2106' || kn === 'gaz24', V = (x, y, z) => new T.Vector3(x, y, z), pan = C.pan = new T.Group(); inn.add(pan);
-  const side = (x, y, z, up, turn) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.set(-up, Math.PI + turn, 0, 'YXZ'); pan.add(g); return g; };
+  const side = (x, y, z, up) => /* всё стоит вдоль торпеды, без разворота к пассажиру */ { const g = new T.Group(); g.position.set(x, y, z); g.rotation.set(-up, Math.PI, 0, 'YXZ'); pan.add(g); return g; };
   const zone = (g, a, x, y, w, h, z = .03) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ visible: false, side: T.DoubleSide })); m.position.set(x, y, z); m.userData.a = a; g.add(m); C.hits.push(m); return m; };
   /* Тумблер: гайка, рычажок, лампочка и подпись */
   const tumblers = (g, L, w, h) => {
@@ -25,16 +25,16 @@ function build(api, kn, inn, M) {
   const radio = (g, w, h) => { const p = plane(w - .09, h, 640, Math.round(640 * h / (w - .09))), b = new Batch(), kn2 = []; b.box(w, h + .014, .03, 0, 0, -.017, old ? '#8f9699' : '#15181a'); g.add(p.m); for (const s of [-1, 1]) { const q = new T.Group(), c = new Batch(); c.cyl(.017, .019, .02, 0, 0, .01, old ? '#e8e2cf' : '#3a4146', 18, Math.PI / 2); c.box(.003, .013, .004, 0, .008, .021, old ? '#5a2a24' : '#e8ecee'); q.add(c.mesh(M.trim)); q.position.set(s * (w / 2 - .022), 0, 0); g.add(q); kn2.push(q); } g.add(b.mesh(M.trim)); C.rad = { p, kn: kn2, was: '' }; zone(g, 'radioOn', -w / 2 + .022, 0, .044, h + .02); zone(g, 'radioNext', w / 2 - .022, 0, .044, h + .02); zone(g, 'radioPrev', -(w - .09) / 4, 0, (w - .09) / 2, h); zone(g, 'radioNext', (w - .09) / 4, 0, (w - .09) / 2, h); };
 
   if (neo) {
-    const g = side(-.135, 1.128, 1.262, .2, .3), p = plane(.44, .25, 1056, 600), b = new Batch(); b.box(.462, .272, .016, 0, 0, -.0095, '#0b0d0f'); b.box(.05, .1, .06, 0, -.1, -.045, '#15181a'); g.add(b.mesh(M.trim), p.m); C.scr = p; C.touch = p.m; p.m.userData.a = 'screen'; C.hits.push(p.m);
-    keys(side(-.135, .93, 1.235, .62, .3), ['left', 'hazard', 'right', 'horn', 'doors', 'lights', 'salon', 'wipers', 'fan', 'radio'], 5, .084, .05);
-  } else if (old) { tumblers(side(-.14, .957, 1.238, .3, .3), ['lights', 'salon', 'hazard', 'wipers', 'fan', 'doors'], .46, .078); radio(side(-.13, .868, 1.24, .42, .3), .3, .05); }
-  else { keys(side(-.14, .962, 1.235, .3, .3), ['lights', 'salon', 'hazard', 'wipers', 'fan', 'doors'], 6, .076, .058); radio(side(-.135, .87, 1.232, .42, .3), .33, .062); }
+    const g = side(-.135, 1.128, 1.262, .2), p = plane(.44, .25, 1056, 600), b = new Batch(); b.box(.462, .272, .016, 0, 0, -.0095, '#0b0d0f'); b.box(.05, .1, .06, 0, -.1, -.045, '#15181a'); g.add(b.mesh(M.trim), p.m); C.scr = p; C.touch = p.m; p.m.userData.a = 'screen'; C.hits.push(p.m);
+    keys(side(-.135, .93, 1.235, .62), ['left', 'hazard', 'right', 'horn', 'doors', 'lights', 'salon', 'wipers', 'fan', 'radio'], 5, .084, .05);
+  } else if (old) { tumblers(side(-.14, .957, 1.238, .3), ['lights', 'salon', 'hazard', 'wipers', 'fan', 'doors'], .46, .078); radio(side(-.13, .868, 1.24, .42), .3, .05); }
+  else { keys(side(-.14, .962, 1.235, .3), ['lights', 'salon', 'hazard', 'wipers', 'fan', 'doors'], 6, .076, .058); radio(side(-.135, .87, 1.232, .42), .33, .062); }
 
   /* Рычажки под рулём и сигнал на руле */
   C.stalk = [1, -1].map(s => { const g = new T.Group(), b = new Batch(); b.cyl(.0058, .0075, .17, s * .15, 0, 0, '#1b1e20', 8, 0, 0, Math.PI / 2); b.box(.055, .017, .015, s * .245, 0, 0, old ? '#ded8c6' : '#33393d'); g.add(b.mesh(M.trim)); g.position.set(DX, .975, 1.185); inn.add(g); const f = new T.Group(); f.position.copy(g.position); f.rotation.y = Math.PI; inn.add(f); if (s > 0) { zone(f, 'right', -.24, .045, .1, .075, .02); zone(f, 'left', -.24, -.035, .1, .075, .02); } else zone(f, 'wipers', .24, 0, .1, .13, .02); return g; });
   { const f = new T.Group(); f.position.set(DX, .93, 1.13); f.rotation.set(-.42, Math.PI, 0, 'YXZ'); inn.add(f); const m = new T.Mesh(new T.CircleGeometry(.062, 18), new T.MeshBasicMaterial({ visible: false })); m.position.z = .03; m.userData.a = 'horn'; f.add(m); C.hits.push(m); }
   /* Пульт спецсигналов появляется, когда машина становится патрульной */
-  C.duty = () => { const on = !!api.dps, L = api.hasQuack ? ['beacon', 'siren', 'quack'] : ['beacon', 'siren']; if (on === !!C.dg) return; if (!on) { pan.remove(C.dg); KIT.dispose(C.dg); C.hits = C.hits.filter(h => h.userData.g !== C.dg); C.sw = C.sw.filter(q => !q.duty); C.pads = C.pads.filter(q => !q.duty); C.dg = null; return; } const n = [C.hits.length, C.sw.length, C.pads.length], g = side(-.12, neo ? .815 : .79, neo ? 1.2 : 1.215, .62, .3); C.dg = g; if (old) tumblers(g, L, .2, .07); else keys(g, L, L.length, .1, .056); for (const h of C.hits.slice(n[0])) h.userData.g = g; for (const q of C.sw.slice(n[1])) q.duty = 1; for (const q of C.pads.slice(n[2])) q.duty = 1; };
+  C.duty = () => { const on = !!api.dps, L = api.hasQuack ? ['beacon', 'siren', 'quack'] : ['beacon', 'siren']; if (on === !!C.dg) return; if (!on) { pan.remove(C.dg); KIT.dispose(C.dg); C.hits = C.hits.filter(h => h.userData.g !== C.dg); C.sw = C.sw.filter(q => !q.duty); C.pads = C.pads.filter(q => !q.duty); C.dg = null; return; } const n = [C.hits.length, C.sw.length, C.pads.length], g = side(-.12, neo ? .815 : .79, neo ? 1.2 : 1.215, .62); C.dg = g; if (old) tumblers(g, L, .2, .07); else keys(g, L, L.length, .1, .056); for (const h of C.hits.slice(n[0])) h.userData.g = g; for (const q of C.sw.slice(n[1])) q.duty = 1; for (const q of C.pads.slice(n[2])) q.duty = 1; };
   api.cab.ctl = C; void V; return C;
 }
 
@@ -49,7 +49,7 @@ function update(api, d) {
 }
 /* На телефоне справа экранные кнопки, поэтому панель стоит вплотную к рулю, а весь вид сдвинут влево (shift зовёт game.js) */
 const small = () => innerWidth < 951 || innerHeight < 521 || matchMedia('(pointer:coarse)').matches, PX = .165, PY = .95, PZ = 1.235;
-function fit(C) { const k = small() ? .93 + clamp((innerWidth / innerHeight - 1.78) / .38, 0, 1) * .27 : 0; if (C.sm === k) return; C.sm = k; const s = k || 1, x0 = C.scr ? .085 : .09; C.pan.scale.setScalar(s); C.pan.position.set(k ? PX - x0 * s : 0, k ? PY * (1 - s) + (C.scr ? .02 : .035) : 0, k ? PZ * (1 - s) - .03 : 0); }
+function fit(C) { const k = small() ? .93 + clamp((innerWidth / innerHeight - 1.78) / .38, 0, 1) * .27 : 0; if (C.sm === k) return; C.sm = k; const s = k || .94, x0 = C.scr ? .085 : .09; C.pan.scale.setScalar(s); C.pan.position.set(k ? PX - x0 * s : .025, PY * (1 - s) + (k ? C.scr ? .02 : .035 : 0), PZ * (1 - s) - (k ? .03 : .004)); }
 function shift(cam, on) { const k = on && small() && innerWidth > innerHeight ? Math.round(innerWidth * (.125 + .045 * clamp((2.16 - innerWidth / innerHeight) / .38, 0, 1))) : 0, v = cam.view; if (k ? v && v.enabled && v.offsetX === k && v.fullWidth === innerWidth && v.fullHeight === innerHeight : !(v && v.enabled)) return; if (k) cam.setViewOffset(innerWidth, innerHeight, k, 0, innerWidth, innerHeight); else cam.clearViewOffset(); }
 function face(p, a, s) {
   const x = p.x, on = s >= 1, c = HUE[a] || '#7cc7f2', W = p.w, H = p.h; x.fillStyle = on ? '#3b464d' : '#272e33'; x.fillRect(0, 0, W, H); x.strokeStyle = '#4c575e'; x.lineWidth = 5; x.strokeRect(3, 3, W - 6, H - 6); x.fillStyle = on ? c : s ? '#6b5230' : '#12171a'; x.fillRect(W * .25, H - 20, W * .5, 9); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = on ? c : '#e8ecee'; const wide = a === 'left' || a === 'right'; fitText(x, a === 'wipers' && s ? NAME[a] + ' ' + s : NAME[a], W / 2, H * .43, W - 18, wide ? 62 : 44, 'bold $px ' + F); p.t.needsUpdate = true;
