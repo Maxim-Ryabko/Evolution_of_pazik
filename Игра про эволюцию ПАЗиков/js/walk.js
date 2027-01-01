@@ -117,7 +117,7 @@ function toggle() {
   pos.y = s.y; const p = side((b.doorPts[b.doorOrder[0]] || { z: 0 }).z); if (!p) { UI.hint('Здесь не выйти: рядом стена', 1.6); return; }
   if (!s.doorOpen) { s.doorOpen = true; SND.door(); } Object.assign(pos, p, { h: s.h, v: 0, vy: 0 }); on = true; was = GAME.camMode; GAME.setCam(0); call = null; run = false; dress(); b.driver.visible = false; orbit().yaw = orbit().pitch = 0; view = save().walkMc === undefined ? matchMedia('(pointer: coarse)').matches ? 0 : 1 : save().walkMc; look = s.h; vx = vz = 0; cd = 0; cy = pos.h; hud(); UI.hint(matchMedia('(pointer: coarse)').matches ? 'Идти: стрелки и «Вперёд». Смотреть: ведите пальцем по картинке' : 'W A S D — идти, мышь — смотреть (щёлкните по картинке), Shift — бег, Z — телефон и такси', 5);
 }
-function off() { if (!on) return; on = false; call = null; if (me) me.root.visible = false; const c = $('call'); if (c) c.hidden = true; hud(); }
+function off() { if (!on) return; on = false; if (window.BUY) BUY.drop(); call = null; if (me) me.root.visible = false; const c = $('call'); if (c) c.hidden = true; hud(); }
 function back() { off(); GAME.setCam(was); if (was !== 1) GAME.bus.driver.visible = true; orbit().yaw = orbit().pitch = 0; if (GAME.bus.car) { GAME.st.doorOpen = true; GAME.st.dt = 0; SND.door(); } else if (GAME.st.doorOpen && !(GAME.task && (GAME.task.srv || GAME.task.busy))) UI.hint('Закройте двери: клавиша F', 2); }
 function hud() { document.body.classList.toggle('onfoot', on); for (const [k, a, b] of [['up', 'Газ', 'Вперёд'], ['down', 'Тормоз', 'Назад']]) { const n = document.querySelector(`.pedals [data-hold=${k}]`); if (n) n.textContent = on ? b : a; } $('bRun').classList.toggle('on', run); }
 /* Прыжок с пути, если рядом поезд */
@@ -150,11 +150,13 @@ function mine(dt, I, lock) {
   setInterval(() => { if (held() && (!on || GAME.mode !== 'drive' || GAME.paused || UI.blocked())) document.exitPointerLock(); document.body.classList.toggle('aim', held() && on && !!view); }, 150); }
 /* Поза: шаг, бег, телефон */
 const PH = { pocket: [.12, -.05, -.3], look: [-.9, .3, -1.2], ear: [-1.5, -.12, -2.36] };
+let held = null; function hold(o) { if (held && held.parent) held.parent.remove(held); held = o; }
 function pose(dt, sp) {
   const L = me.limbs, back = pos.v < 0 ? -1 : 1, k = clamp(sp / 6.4, 0, 1), air = pos.vy !== 0; ph += sp * dt * (2.9 - k * 1.15) * back; amp = damp(amp, sp > .15 ? .5 + k * .45 : 0, 10, dt); const s = Math.sin(ph), t = performance.now() / 1000;
   for (const [n, q] of [['L', 1], ['R', -1]]) { const a = L[n], w = s * q; a.l.rotation.x = -w * amp; a.k.rotation.x = Math.max(0, Math.sin(ph * 1 + (q > 0 ? 0 : Math.PI) + 2.2)) * amp * (1.1 + k * .8) + .02; a.f.rotation.x = -a.k.rotation.x * .25; const bend = view ? -1.0 - k * .25 : -.12 - k * 1.25; a.a.rotation.set(w * amp * (view ? .3 : .8) - (view ? .84 : 0), 0, q * (.07 + (view ? -.05 : 0))); a.e.rotation.set(bend - amp * .15, 0, view ? -q * .22 : 0); a.p.rotation.set(0, 0, 0); }
   if (air) { L.L.l.rotation.x = -.5; L.L.k.rotation.x = .7; } me.hips.position.y = .87 + Math.abs(Math.cos(ph)) * amp * .045 + (amp < .05 ? Math.sin(t * 1.6) * .003 : 0); me.chest.rotation.set(k * .16, s * amp * .1, 0); me.head.rotation.set(-k * .1, -s * amp * .06, 0);
   if (call) { const c = call.t, S = [[0, PH.pocket], [.45, PH.pocket], [.95, PH.look], [2.1, PH.look], [2.7, PH.ear], [call.end - 1.3, PH.ear], [call.end - .8, PH.look], [call.end - .3, PH.pocket], [call.end, PH.pocket]]; let i = 0; while (i < S.length - 2 && c > S[i + 1][0]) i++; const u = clamp((c - S[i][0]) / Math.max(.01, S[i + 1][0] - S[i][0]), 0, 1), e = u * u * (3 - 2 * u), P = S[i][1].map((v, n) => v + (S[i + 1][1][n] - v) * e), m = clamp(Math.min(c / .3, (call.end - c) / .3), 0, 1), A = L.R; A.a.rotation.x += (P[0] - A.a.rotation.x) * m; A.a.rotation.z += (P[1] - A.a.rotation.z) * m; A.e.rotation.x += (P[2] - A.e.rotation.x) * m; A.e.rotation.z *= 1 - m; me.phone.visible = c > .42 && c < call.end - .3; const ear = clamp((c - 2.1) / .6, 0, 1) * clamp((call.end - .8 - c) / .5, 0, 1); me.phone.rotation.set(0, ear * 1.45, Math.PI); me.head.rotation.z = ear * .1; }
+  if (held) { const A = L.L; if (held.parent !== A.p) { A.p.add(held); held.position.set(0, -.045, .03); } if (!view) { A.a.rotation.set(-.35, 0, -.12); A.e.rotation.set(-1.15, 0, -.25); } A.p.rotation.set(0, 0, 0); held.rotation.x = -(A.a.rotation.x + A.e.rotation.x); } // стаканчик в левой руке, правая для телефона
   me.root.position.set(pos.x, pos.y, pos.z); me.root.rotation.y = pos.h; me.head.visible = !view;
 }
 /* ---------- Телефон ---------- */
@@ -192,5 +194,5 @@ function draw() {
 }
 /* Подарок за миссию: вызывается до записи оценки */
 const gift = k => { const L = ['jacket', 'hat'].map(q => WEAR[q].list.find(w => w.need === k)).filter(w => w && !open(w)); return L.map((w, i) => i ? w.name[0].toLowerCase() + w.name.slice(1) : w.name).join(' и '); };
-window.WALK = { bind(g) { G = g; }, dial: phone, look(h) { look = cy = pos.h = h; vx = vz = 0; }, toggle, off, step, camera, phone, flip, wardrobe, gift, paint, figure, handset, WEAR, missionName, blocked, ground, pos, runKey(v) { run = v === undefined ? !run : v; hud(); }, get on() { return on; }, get view() { return view; }, get calling() { return call; }, get me() { return me; } };
+window.WALK = { hold, bind(g) { G = g; }, dial: phone, look(h) { look = cy = pos.h = h; vx = vz = 0; }, toggle, off, step, camera, phone, flip, wardrobe, gift, paint, figure, handset, WEAR, missionName, blocked, ground, pos, runKey(v) { run = v === undefined ? !run : v; hud(); }, get on() { return on; }, get view() { return view; }, get calling() { return call; }, get me() { return me; } };
 })();

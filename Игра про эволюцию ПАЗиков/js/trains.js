@@ -5,7 +5,7 @@ const { clamp } = KIT, UP = .48, OFF = 2.6;
 /* Поезда по годам: первый в списке — основной */
 const FLEET = { ussr: [['er2', 'green75'], ['sr3', 'green57'], ['er2', 'redcream'], ['sr3', 'blue57']], n90: [['er2t', 'green94'], ['er2', 'green75'], ['er2t', 'blue94'], ['er200', 'er200']], y2000: [['ed4m', 'redgrey'], ['et2m', 'et2mGreen'], ['er2t', 'rzd'], ['ed4m', 'exp08']], y2010: [['ed4m', 'rzd'], ['sapsan', 'sapsan'], ['et2m', 'rzd'], ['es2g', 'lasto'], ['ed4ma', 'aeroRed']], y2020: [['ivolga', 'oriole'], ['es2g', 'lasto'], ['ep2d', 'rzd'], ['sapsan', 'sapsan'], ['esh2', 'aero']] };
 /* В 2014 году в аэропорт ходит ЭД4М в красной ливрее Аэроэкспресса: лицо поздних выпусков, снято с фотографий */
-const FAST = { er200: 1, sapsan: 1 }, CARS = 4; let scene, list = [], X0 = -900, X1 = 3200, stops = [], player = null, night = false, eraNow = '', DX = 0;
+const FAST = { er200: 1, sapsan: 1 }, CARS = 4; let scene, list = [], X0 = -900, X1 = 0, stops = [], player = null, night = false, eraNow = '', DX = 0;
 const city = x => x < 330 || x > 750 + DX, limit = (x, br) => br && x > BRANCH.J - 15 ? 60 : city(x) ? 60 : 100, AERO = 65;
 function put(q) {
   const r = q.m.root; if (!q.br) { r.position.set(q.x, UP, XING.rail + q.d * OFF); return; } const n = BRANCH.at(q.x, q.d), th = q.d * Math.PI / 2; r.position.set(n.x, UP, n.z);
@@ -19,8 +19,8 @@ function make(id, liv, d, o = {}) {
 }
 function clear() { for (const q of list) { scene.remove(q.m.root); q.m.dispose(); } list = []; }
 function set(sc, era, dark, st, dx) {
-  scene = sc; stops = st; DX = dx; if (eraNow === era && night === dark && list.length) return; clear(); eraNow = era; night = dark; const E = CFG.eraOf(era, dark), n = E.night > .5;
-  FLEET[era].forEach(([id, liv], i) => { const d = i % 2 ? -1 : 1, q = Object.assign(make(id, liv, d, { night: n, shadowless: false }), { v: 14, stop: 0, door: 0, express: !!FAST[id], i, br: !!EL_CFG.TRAINS[id].aero }); q.x = [40, 2360, 1250, 640, 1180][i]; if (q.br) dock(q); else q.m.setBoard(FAST[id] ? 'Экспресс' : d > 0 ? 'Заречный' : 'Северный'); list.push(q); put(q); });
+  scene = sc; stops = st; DX = dx; X1 = 1800 + dx; if (eraNow === era && night === dark && list.length) return; clear(); eraNow = era; night = dark; const E = CFG.eraOf(era, dark), n = E.night > .5;
+  FLEET[era].forEach(([id, liv], i) => { const d = i % 2 ? -1 : 1, q = Object.assign(make(id, liv, d, { night: n, shadowless: false }), { v: 14, stop: 0, door: 0, express: !!FAST[id], i, br: !!EL_CFG.TRAINS[id].aero }); q.x = [40, 960 + dx, 1250, 640, 1180][i]; if (q.br) dock(q); else q.m.setBoard(FAST[id] ? 'Экспресс' : d > 0 ? 'Заречный' : 'Северный'); list.push(q); put(q); });
 }
 /* Аэроэкспресс ждёт пассажиров в аэропорту */
 function dock(q) { q.d = -1; q.m.root.rotation.y = -Math.PI / 2; q.x = BRANCH.US - Math.min(q.len / 2, 57); q.v = 0; q.stop = 18; q.door = 0; q.m.setDoors('R', 0); q.m.setBoard('Северный'); }

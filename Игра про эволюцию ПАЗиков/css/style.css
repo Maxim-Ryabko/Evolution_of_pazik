@@ -196,7 +196,7 @@ body:has(#scene[open]) #hint{opacity:0}
 /* ---------- Метро ---------- */
 #metroWin{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:50;background:#0b0c0d}
 .mways{display:grid;gap:8px;margin-top:14px}#metro .mways button{display:grid;grid-template-columns:18px 1fr;gap:2px 12px;align-items:center;text-align:left;margin:0;padding:12px 16px;background:#fffaf0;color:#1d2a26;font-size:20px}.mways i{width:18px;height:18px;border-radius:50%;grid-row:1/3}.mways small{font:400 15px/1.25 var(--body,Arial)}
-.mrow{display:flex;gap:10px;flex-wrap:wrap}#metro .mrow button{font-size:17px;padding:11px 18px}#bMetro{background:#ffd23a;color:#1c1c1c}#bMetro[hidden]{display:none}
+.mrow{display:flex;gap:10px;flex-wrap:wrap}#metro .mrow button{font-size:17px;padding:11px 18px}#bMetro,#bBerry{background:#ffd23a;color:#1c1c1c}#bMetro[hidden],#bBerry[hidden]{display:none}
 
 /* Прогулка и личные машины */
 .yrs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.livs .yrs button{display:block;text-align:center;background:#ddd2b4;font-weight:700;padding:8px 2px}.livs .yrs button[aria-pressed=true]{background:#e9ac1c;border-color:#234a3e}

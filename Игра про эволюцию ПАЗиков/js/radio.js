@@ -1,19 +1,23 @@
-/* Радио: четыре волны. Музыка сочиняется на ходу (аккорды, бас, ударные, мелодия), поэтому чужих песен здесь нет.
-   Между песнями говорит ведущий — записи в папке sound/radio. */
+/* Радио: пять волн, у каждой свой характер. Музыка сочиняется на ходу (аккорды, бас, ударные, мелодия), поэтому чужих песен здесь нет.
+   Между песнями говорит ведущий. Записи с чистым голосом лежат в sound/radio, а играют их копии из sound/radio/fm:
+   там голос уже пропущен через «динамик в кабине» (узкая полоса, лёгкий перегруз, тише). Фильтр в браузере не годится: при открытии игры из папки он даёт тишину. */
 (function () {
 'use strict';
 const hz = n => 440 * Math.pow(2, (n - 69) / 12), pick = a => a[Math.floor(Math.random() * a.length)];
 const MIN = [0, 2, 3, 5, 7, 8, 10], MAJ = [0, 2, 4, 5, 7, 9, 11];
-/* steps — шестнадцатых в такте, prog — ступени аккордов по тактам */
+/* steps — шестнадцатых в такте, progs — ступени аккордов по тактам.
+   kind — чем волна отличается (подпись при переключении), says — какие общие фразы на ней звучат (по началу имени), rate — как часто после песни говорит ведущий, more — как часто сразу вторая фраза.
+   Номер волны хранится в сохранении, поэтому новые добавляем только в конец */
 const WAVES = [
-  { name: 'Радио «Колесо», 101,2 FM', id: 'koleso', bpm: 118, steps: 16, scale: MIN, progs: [[0, 5, 2, 6], [0, 3, 5, 4], [5, 6, 0, 0]], kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14], bass: [0, 3, 6, 8, 11, 14], lead: 'square', pad: 'sawtooth' },
-  { name: 'Радио «Ретро-рейс», 88,4 FM', id: 'retro', bpm: 146, steps: 12, scale: MIN, progs: [[0, 0, 3, 4], [0, 3, 6, 2], [3, 0, 4, 0]], kick: [0], snare: [], hat: [4, 8], bass: [0], chop: [4, 8], lead: 'accordion', pad: 'none' },
-  { name: 'Радио «Ночная трасса», 95,8 FM', id: 'night', bpm: 92, steps: 16, scale: MIN, progs: [[0, 5, 3, 4], [0, 6, 5, 6], [5, 2, 6, 0]], kick: [0, 7, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [0, 2, 4, 6, 8, 10, 12, 14], lead: 'sine', pad: 'triangle' },
-  { name: 'Радио «Дорожное», 104,6 FM', id: 'road', bpm: 132, steps: 16, scale: MAJ, progs: [[0, 4, 5, 3], [0, 3, 0, 4], [5, 3, 0, 4]], kick: [0, 6, 8], snare: [4, 12], hat: [0, 4, 8, 12, 14], bass: [0, 4, 8, 10, 12], lead: 'sawtooth', pad: 'square' }
+  { name: 'Радио «Колесо», 101,2 FM', id: 'koleso', bpm: 118, steps: 16, scale: MIN, progs: [[0, 5, 2, 6], [0, 3, 5, 4], [5, 6, 0, 0]], kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14], bass: [0, 3, 6, 8, 11, 14], lead: 'square', pad: 'sawtooth', kind: 'шутки и музыка', says: /^(joke|hello|jam|weather|sto|rain|snow|dark|tip|duo)/, rate: 1, more: .5 },
+  { name: 'Радио «Ретро-рейс», 88,4 FM', id: 'retro', bpm: 146, steps: 12, scale: MIN, progs: [[0, 0, 3, 4], [0, 3, 6, 2], [3, 0, 4, 0]], kick: [0], snare: [], hat: [4, 8], bass: [0], chop: [4, 8], lead: 'accordion', pad: 'none', kind: 'старые мелодии', says: /^$/, rate: .3, more: 0 },
+  { name: 'Радио «Ночная трасса», 95,8 FM', id: 'night', bpm: 92, steps: 16, scale: MIN, progs: [[0, 5, 3, 4], [0, 6, 5, 6], [5, 2, 6, 0]], kick: [0, 7, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [0, 2, 4, 6, 8, 10, 12, 14], lead: 'sine', pad: 'triangle', kind: 'спокойная музыка', says: /^dark/, rate: .3, more: 0 },
+  { name: 'Радио «Дорожное», 104,6 FM', id: 'road', bpm: 132, steps: 16, scale: MAJ, progs: [[0, 4, 5, 3], [0, 3, 0, 4], [5, 3, 0, 4]], kick: [0, 6, 8], snare: [4, 12], hat: [0, 4, 8, 12, 14], bass: [0, 4, 8, 10, 12], lead: 'sawtooth', pad: 'square', kind: 'разговоры и музыка', says: /^(chat|duo|tip|hello|jam|weather|sto|rain|snow)/, rate: 1, more: .6, form: ['i', 'A', 'B', 'A', 'e'] },
+  { name: 'Радио «Без слов», 91,6 FM', id: 'music', mix: true, kind: 'только музыка', rate: 0, more: 0 } // песни в духе всех остальных волн по очереди
 ];
 /* Что говорят в эфире. say — реплики по порядку: D — ведущий, S — ведущая; по этому же тексту идут субтитры. Одна реплика — файл k.mp3, несколько — k_1.mp3, k_2.mp3…
    w — только на этой волне, y — годы, wx — погода, dark — только ночью */
-const TALK = [
+const LINES = [
   { k: 'id_koleso', w: 'koleso', say: [['D', 'Вы слушаете радио «Колесо». Музыка крутится, как колёса.']] },
   { k: 'id_retro', w: 'retro', say: [['D', 'Радио «Ретро-рейс». Музыка, под которую ездили наши дедушки.']] },
   { k: 'id_night', w: 'night', say: [['D', 'Радио «Ночная трасса». Для тех, кто за рулём, когда все спят.']] },
@@ -57,24 +61,23 @@ const TALK = [
   { k: 'duo2', say: [['D', 'Нам пишет водитель: у него в кабине скрипит кресло.'], ['S', 'И чем мы можем помочь?'], ['D', 'Просит поставить песню погромче.']] },
   { k: 'duo3', say: [['S', 'Сколько нужно контролёров, чтобы поменять лампочку?'], ['D', 'Один. Но сначала он проверит у неё билет.']] },
   { k: 'duo4', say: [['D', 'Вчера весь маршрут ехал стоя, хотя места были.'], ['S', 'Спортом занялся?'], ['D', 'Нет. Сиденья покрасили.']] },
-  { k: 'duo5', say: [['S', 'Ты почему опоздал на эфир?'], ['D', 'Автобус сломался.'], ['S', 'Ты же ездишь на велосипеде!'], ['D', 'Вот я и остановился посмотреть.']] }
+  { k: 'duo5', say: [['S', 'Ты почему опоздал на эфир?'], ['D', 'Автобус сломался.'], ['S', 'Ты же ездишь на велосипеде!'], ['D', 'Вот я и остановился посмотреть.']] },
+  { k: 'chat1', say: [['S', 'Ты заметил, у каждой остановки свой характер?'], ['D', 'Конечно. У рынка шумная, у школы торопливая.'], ['S', 'А у парка?'], ['D', 'А у парка спокойная. Там люди автобус ждут и не сердятся.'], ['S', 'Может, потому что скамейка удобная?'], ['D', 'И голуби вежливые.']] },
+  { k: 'chat2', say: [['D', 'Сегодня ехал в первом утреннем автобусе.'], ['S', 'И кто в нём ездит так рано?'], ['D', 'Пекарь, медсестра и два рыбака. Все друг друга знают.'], ['S', 'Получается, это почти клуб.'], ['D', 'Да, и водитель в нём председатель.']] },
+  { k: 'chat3', say: [['S', 'Где ты любишь сидеть в автобусе?'], ['D', 'У окна, с той стороны, где солнце. А ты?'], ['S', 'А я впереди. Оттуда дорогу видно, как в кино.'], ['D', 'И билет дешевле, чем в кино.'], ['S', 'Зато фильм каждый день новый.']] },
+  { k: 'chat4', say: [['D', 'Как ты думаешь, что главное для водителя автобуса?'], ['S', 'Терпение. И мягкий тормоз.'], ['D', 'А ещё смотреть в зеркало, прежде чем закрыть двери.'], ['S', 'Правильно. Вдруг там кто-то бежит с тортом.']] },
+  { k: 'chat5', say: [['S', 'В городе снова сажают деревья вдоль дороги.'], ['D', 'Хорошее дело. Летом на остановке будет тень.'], ['S', 'Только ждать придётся лет десять.'], ['D', 'Ничего, сначала посадим, потом подождём.'], ['S', 'А пока возьмём с собой кепку.']] },
+  { k: 'chat6', say: [['D', 'Вчера незнакомый человек придержал мне дверь автобуса.'], ['S', 'И ты успел?'], ['D', 'Успел. Даже запыхаться не успел.'], ['S', 'Вот с таких мелочей и начинается хороший день.'], ['D', 'Сегодня я уже сам придержал дверь. Двоим.']] },
+  { k: 'chat7', say: [['S', 'Слушатели спрашивают, как не скучать в пробке.'], ['D', 'Я считаю жёлтые машины.'], ['S', 'И сколько сегодня?'], ['D', 'Четыре. И один экскаватор, его я считаю за две.'], ['S', 'Тогда шесть. Отличный результат!']] },
+  { k: 'chat8', say: [['D', 'Ты когда-нибудь доезжала до конечной просто так?'], ['S', 'Один раз. Задумалась и проехала свою остановку.'], ['D', 'И что там, на конечной?'], ['S', 'Тишина, кошка и водитель с чаем. Мне тоже налили.'], ['D', 'Надо будет как-нибудь съездить.']] }
 ];
-let cur = -1, timer = 0, bus = null, song = null, t0 = 0, step = 0, voice = null, last = '', paused = false, talkT = 0, duck = 1;
-/* Помехи: время от времени волна пропадает на несколько секунд. На трассе и в грозу чаще; если сменить волну, новая сначала ловит чисто */
-let air = 0, bad = null, wait = 0, was = 0, hiss = null; const GAP = () => 45 + Math.random() * 75;
-function signal() {
-  const n = performance.now() / 1000, dt = Math.min(.3, n - was); was = n; const far = window.GAME && GAME.onHw && GAME.st && GAME.st.x !== undefined && GAME.onHw(), W = window.WX || {};
-  if (bad) { bad.t += dt; if (bad.t > bad.len) { bad = null; wait = GAP(); } } else if ((wait -= dt * (far ? 2.2 : 1) * ((W.rain || 0) > .8 ? 1.8 : 1)) <= 0) bad = { t: 0, len: 5 + Math.random() * 7, k: Math.random() < .4 ? 1 : .6 + Math.random() * .25 };
-  const to = bad ? bad.k * Math.min(1, bad.t / .9, (bad.len - bad.t) / .9) * (bad.k === 1 ? 1 : .8 + Math.random() * .2) : 0; air += (to - air) * .5; if (air < .01) air = 0; const ac = bus.ac;
-  if (air && !hiss && SND.noiseBuf) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = SND.noiseBuf; s.loop = true; f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = .5; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(SND.out); s.start(); hiss = { ac, s, g, f }; }
-  if (hiss) { hiss.g.gain.setTargetAtTime(air * .2 * duck * (.75 + Math.random() * .5), ac.currentTime, .05); hiss.f.frequency.setTargetAtTime(1600 + Math.random() * 1800, ac.currentTime, .15); if (!air) quiet(); }
-}
-function quiet() { if (!hiss) return; const h = hiss; hiss = null; h.g.gain.setTargetAtTime(0, h.ac.currentTime, .04); setTimeout(() => { h.s.stop(); h.g.disconnect(); }, 300); }
+let cur = -1, timer = 0, bus = null, song = null, t0 = 0, step = 0, voice = null, last = '', paused = false, talkT = 0, duck = 1, hail = 0, early = 0;
 function out() { if (bus && bus.ac === SND.ctx) return bus; const ac = SND.ctx; if (!ac) return null; const g = ac.createGain(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 130; lp.type = 'lowpass'; lp.frequency.value = 6500; g.gain.value = 0; g.connect(hp); hp.connect(lp); lp.connect(SND.out); bus = { ac, g }; return bus; }
 /* Песня: мотив на два такта, из него куплет и припев; структура по 8 тактов */
 function compose(w) {
+  if (w.mix) { const o = pick(WAVES.filter(q => !q.mix && (!song || q !== song.w))); return compose(o); }
   const key = 45 + Math.floor(Math.random() * 8), motif = () => { let d = pick([4, 7, 2]), l = []; const grid = w.steps === 12 ? [0, 4, 8] : [0, 3, 6, 8, 10, 12, 14]; for (let b = 0; b < 2; b++) for (const s of grid) if (Math.random() < (s === 0 ? .95 : .62)) { d += pick([-2, -1, -1, 0, 1, 1, 2]); d = Math.max(0, Math.min(10, d)); l.push({ b, s, d, len: pick([2, 3, 4]) }); } return l; };
-  return { key, A: motif(), B: motif(), pa: pick(w.progs), pb: pick(w.progs), bpm: w.bpm * (.95 + Math.random() * .1), form: ['i', 'A', 'A', 'B', 'A', 'B', 'B', 'e'], bars: 0 };
+  return { key, A: motif(), B: motif(), pa: pick(w.progs), pb: pick(w.progs), bpm: w.bpm * (.95 + Math.random() * .1), form: w.form || ['i', 'A', 'A', 'B', 'A', 'B', 'B', 'e'], w, bars: 0 };
 }
 const note = (w, deg, oct) => song.key + oct * 12 + w.scale[((deg % 7) + 7) % 7] + 12 * Math.floor(deg / 7);
 function tone(f, t, d, v, type, cut) {
@@ -90,32 +93,44 @@ function schedule(w, t, dur) {
   if (w.pad !== 'none' && s === 0) for (const k of [0, 2, 4]) tone(hz(note(w, ch + k, 1)), t, dur * w.steps * .96, .05, w.pad, sec === 'B' ? 1900 : 1100);
   if (full) for (const n of sec === 'B' ? song.B : song.A) if (n.b === bar % 2 && n.s === s) { let d = n.d; if (s === 0) { const r = ((d - ch) % 7 + 7) % 7; if (![0, 2, 4].includes(r)) d -= 1; } tone(hz(note(w, d, sec === 'B' ? 3 : 2)), t, dur * n.len * (w.steps === 12 ? 1.6 : 1), .13, w.lead, w.lead === 'sine' ? 3000 : 2600); }
 }
+const next = w => { song = compose(w); step = 0; t0 = bus.ac.currentTime + .6; }; // следующая песня без слов между ними
 const heard = []; // недавнее не повторяем
-function fits(q, w) { const y = window.CFG && window.CITY && CITY.era ? CFG.ERAS[CITY.era].year : 2024, W = window.WX || {}; return (!q.w || q.w === w.id) && (!q.y || y >= q.y[0] && y <= q.y[1]) && (!q.wx || (W[q.wx] || 0) > .3) && (!q.dark || CITY.dark); }
+function fits(q, w) { const y = window.CFG && window.CITY && CITY.era ? CFG.ERAS[CITY.era].year : 2024, W = window.WX || {}; return (q.w ? q.w === w.id : !!w.says && w.says.test(q.k)) && (!q.y || y >= q.y[0] && y <= q.y[1]) && (!q.wx || (W[q.wx] || 0) > .3) && (!q.dark || CITY.dark); }
 const inPlot = () => !!(window.GAME && GAME.task && /^(story|pupil)$/.test(GAME.task.type) && !GAME.task.over);
-function talk(w, more = Math.random() < .5 ? 1 : 0) {
+const load = f => { const a = new Audio(`sound/radio/fm/${f}.mp3`); a.preload = 'auto'; return a; };
+function talk(w, more = Math.random() < w.more ? 1 : 0) {
   if (inPlot()) { song = null; return; } // в сюжете ведущие не вставляют ни слова
-  const ok = TALK.filter(q => fits(q, w) && !heard.includes(q.k)), own = ok.filter(q => q.w || q.wx || q.dark), q = pick(own.length && Math.random() < .35 ? own : ok); heard.push(q.k); if (heard.length > 16) heard.shift(); last = q.k; let i = 0;
+  const all = LINES.filter(q => fits(q, w)); if (!all.length) { song = null; return; } const ok = all.filter(q => !heard.slice(-Math.min(16, all.length - 1) || heard.length).includes(q.k)), own = ok.filter(q => q.w || q.wx || q.dark), q = pick(own.length && Math.random() < .35 ? own : ok); heard.push(q.k); if (heard.length > 40) heard.shift(); last = q.k; let i = 0, ahead = null; /* следующую реплику грузим заранее, чтобы в разговоре не было пауз */
   const line = () => {
     if (i >= q.say.length) { voice = null; sub(); if (more && cur >= 0) talk(w, more - 1); else song = null; return; }
-    const [who, text] = q.say[i], n = q.say.length > 1 ? '_' + (i + 1) : ''; i++; const a = voice = new Audio(`sound/radio/${q.k + n}.mp3`), end = () => { if (voice === a) line(); }; a.onended = end; a.onerror = end; a.volume = SND.on ? .7 : 0; sub(who, text, w); a.play().catch(e => { if (e.name !== 'AbortError') end(); });
+    const [who, text] = q.say[i], n = q.say.length > 1 ? '_' + (i + 1) : ''; const a = voice = ahead || load(q.k + n); ahead = i + 1 < q.say.length ? load(`${q.k}_${i + 2}`) : null; i++; a.born = performance.now(); a.volume = SND.on ? .7 : 0; a.muted = !SND.on;
+    a.onplaying = () => { a.going = true; if (voice === a) sub(who, text, w); }; // субтитры только вместе со звуком
+    a.onended = () => { if (voice === a) line(); }; a.onerror = () => { if (voice === a) cut(); }; a.play().catch(e => { if (e.name !== 'AbortError' && voice === a) cut(); });
   }; line();
 }
-/* Говорит персонаж, телефон или идёт сцена: ведущий ждёт, а потом повторяет фразу сначала. Иначе слышно ведущего, а на экране чужие слова */
-function busy() { const up = id => { const e = document.getElementById(id); return !!e && !e.hidden; }, sc = document.getElementById('scene'); return up('chat') || up('call') || !!sc && sc.open || !!window.TALK && !!TALK.playing; }
-/* Между репликами разговора музыка не возвращается: ждём две секунды тишины */
-let still = 0; const lull = hold => { const n = performance.now(); if (hold) still = n; return n - still < 2000; };
+/* Ведущего обрываем: звук быстро гаснет, субтитры пропадают, дальше играет музыка. Фразу потом не повторяем */
+function cut() { song = null; talkT = 0; sub(); if (!voice) return; const a = voice; voice = null; a.onplaying = a.onended = a.onerror = null; let v = a.volume; const f = setInterval(() => { v -= .12; if (v > 0 && !a.paused) a.volume = v; else { clearInterval(f); a.pause(); } }, 30); }
+const up = id => { const e = document.getElementById(id); return !!e && !e.hidden; };
+/* Сюжет, реплика персонажа или телефон: молчит всё радио. Голос персонажа бывает длиннее его окошка, поэтому смотрим и на окошко, и на запись */
+function busy() { const sc = document.getElementById('scene'); return up('chat') || up('call') || !!sc && sc.open || !!window.TALK && !!window.TALK.playing; }
+/* Объявление остановки или разговор в салоне: музыка тише, ведущий молчит */
+const aside = () => SND.talking || up('paxsay');
+/* still — когда последний раз говорил персонаж, near — когда вообще кто-то говорил. Музыка возвращается через две секунды тишины, ведущий ещё позже */
+let still = -1e4, near = -1e4; const calm = () => performance.now() - near > 3500;
 /* Субтитры: та же рамка, что у персонажей. Пока говорит персонаж, радио уступает ему место (css) */
-function sub(who, text, w) { const b = document.getElementById('radiosay'); if (!b) return; b.hidden = !who; if (!who) return; b.firstElementChild.textContent = (who === 'S' ? 'Ведущая' : 'Ведущий') + ', ' + w.name.split(',')[0].replace('Радио', 'радио'); b.lastElementChild.textContent = text; }
+function sub(who, text, w) { const b = document.getElementById('radiosay'); if (!b) return; b.hidden = !who; if (!who) return; b.firstElementChild.textContent = '📻 ' + w.name.split(',')[0] + (who === 'S' ? ' · ведущая' : ' · ведущий'); b.lastElementChild.textContent = text; }
 function tick() {
-  if (cur < 0 || paused || !out()) return; const ac = bus.ac, w = WAVES[cur], hold = busy(), plot = inPlot(), want = lull(hold) ? 0 : SND.talking ? .16 : 1; if (plot && voice) { voice.onended = voice.onerror = null; voice.pause(); voice = null; sub(); song = null; } /* в сюжете ведущие молчат, играет только музыка */ duck += (want - duck) * .4; signal(); const clear = 1 - .94 * air; bus.g.gain.setTargetAtTime(.8 * duck * clear, ac.currentTime, .08); noisy(w); if (voice) { voice.volume = SND.on ? .7 * duck * clear : 0; if (hold && !voice.held) { voice.held = true; voice.pause(); voice.currentTime = 0; } else if (!hold && voice.held) { voice.held = false; voice.play().catch(() => {}); } return; }
+  if (cur < 0) return; const n = performance.now(), hold = busy(), soft = aside(), plot = inPlot(); if (hold) still = n; if (hold || soft) near = n;
+  if (plot) hail = 0; if (voice && (hold || soft || plot || !voice.going && !paused && n - voice.born > 4000)) cut(); // следим и на паузе: сюжетная сцена ставит игру на паузу
+  if (paused || !out()) return; const ac = bus.ac, w = WAVES[cur], want = n - still < 2000 ? 0 : soft ? .16 : 1; duck += (want - duck) * .4; bus.g.gain.setTargetAtTime(.8 * duck, ac.currentTime, .08);
+  if (voice) { voice.volume = SND.on ? .7 * duck : 0; voice.muted = !SND.on; return; }
+  /* Приветствие волны. При выезде радио включается раньше, чем становится известно задание (пока крутятся годы): ждём задание и ещё две секунды, вдруг это сюжет */
+  if (hail) { if (early) { if (window.GAME && GAME.task) { early = 0; hail = n + 2000; } else if (n > early) hail = early = 0; } if (hail && n < hail) return; if (hail) { hail = 0; if (calm()) { talk(w); if (voice) return; } } }
   if (!song) { song = compose(w); step = 0; t0 = ac.currentTime + .15; } const dur = 60 / song.bpm / 4; if (t0 < ac.currentTime - .5) t0 = ac.currentTime + .05; // вкладка спала
-  while (t0 < ac.currentTime + .35) { if (step >= song.form.length * 8 * w.steps) { talkT = talkT || t0; if (ac.currentTime > talkT && !hold) { talkT = 0; if (plot) song = null; else talk(w); } return; } schedule(w, t0, dur); step++; t0 += dur; }
+  while (t0 < ac.currentTime + .35) { if (step >= song.form.length * 8 * song.w.steps) { talkT = talkT || t0; if (ac.currentTime > talkT) { talkT = 0; if (plot || !calm() || Math.random() >= w.rate) next(w); else talk(w); } return; } schedule(song.w, t0, dur); step++; t0 += dur; }
 }
-/* Во время помех в рамке субтитров так и написано */
-function noisy(w) { const b = document.getElementById('radiosay'); if (!b || b.hidden) return; const e = b.firstElementChild, t = e.textContent.replace(' · помехи', '') + (air > .3 ? ' · помехи' : ''); if (e.textContent !== t) e.textContent = t; }
-function hush() { quiet(); air = 0; if (voice) { voice.onended = voice.onerror = null; voice.pause(); voice = null; } sub(); if (bus) { const g = bus.g; g.gain.cancelScheduledValues(bus.ac.currentTime); g.gain.setTargetAtTime(0, bus.ac.currentTime, .03); setTimeout(() => g.disconnect(), 250); bus = null; } song = null; talkT = 0; }
-function start(i) { stop(); cur = i; if (i < 0) return; duck = 1; bad = null; wait = GAP(); was = performance.now() / 1000; timer = setInterval(tick, 90); if (Math.random() < .5 && out()) talk(WAVES[i]); }
+function hush() { cut(); if (bus) { const g = bus.g; g.gain.cancelScheduledValues(bus.ac.currentTime); g.gain.setTargetAtTime(0, bus.ac.currentTime, .03); setTimeout(() => g.disconnect(), 250); bus = null; } song = null; talkT = 0; }
+function start(i) { stop(); cur = i; if (i < 0) return; duck = 1; timer = setInterval(tick, 90); const n = performance.now(); hail = Math.random() < WAVES[i].rate * .5 ? n + 900 : 0; early = window.GAME && GAME.task ? 0 : n + 9000; }
 function stop() { clearInterval(timer); timer = 0; hush(); cur = -1; }
-window.RADIO = { WAVES, start, stop, next() { const n = cur + 1 >= WAVES.length ? -1 : cur + 1; start(n); return n; }, pause(v) { if (paused === !!v) return; paused = !!v; if (voice) v ? voice.pause() : voice.held || inPlot() || voice.play().catch(() => {}); if (bus && v) { quiet(); bus.g.gain.setTargetAtTime(0, bus.ac.currentTime, .05); } }, get on() { return cur >= 0; }, get weak() { return cur >= 0 && air > .3; }, get air() { return air; }, jam(s) { wait = 0; bad = s ? { t: 0, len: s, k: 1 } : null; }, get name() { return cur < 0 ? '' : WAVES[cur].name; }, get state() { return { cur, step, talking: !!voice, song, last, list: TALK, talk: () => cur >= 0 && talk(WAVES[cur]) }; } };
+window.RADIO = { WAVES, start, stop, next() { const n = cur + 1 >= WAVES.length ? -1 : cur + 1; start(n); return n; }, pause(v) { if (paused === !!v) return; paused = !!v; if (voice) { if (v) voice.pause(); else if (busy() || aside() || inPlot()) cut(); else { voice.born = performance.now(); voice.play().catch(() => {}); } } if (bus && v) { bus.g.gain.setTargetAtTime(0, bus.ac.currentTime, .05); } }, get on() { return cur >= 0; }, weak: false, air: 0, jam() {}, /* помех больше нет, имена оставлены для старых обращений */ get name() { return cur < 0 ? '' : WAVES[cur].name; }, get kind() { return cur < 0 ? '' : WAVES[cur].kind; }, get state() { return { cur, step, talking: !!voice, song, last, list: LINES, calm: calm(), talk: () => cur >= 0 && talk(WAVES[cur]) }; } };
 })();

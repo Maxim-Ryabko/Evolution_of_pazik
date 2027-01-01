@@ -37,7 +37,7 @@ window.SND = {
   clank() { tone(1900 + Math.random() * 700, .09, .07, 'triangle'); noise(.05, 3800, .22); }, get ctx() { return ac; }, get out() { return master; }, get noiseBuf() { return eng.noise; },
   bell(v) { tone(1180, .34, .12 * v, 'triangle'); tone(1770, .22, .05 * v, 'sine'); }, beep() { tone(980, .22, .045, 'square'); },
   crash() { noise(.4, 500, .9); tone(70, .3, .5, 'triangle', 35); }, bad() { tone(220, .3, .14, 'square', 150); }, era() { [262, 330, 392, 523].forEach((f, i) => setTimeout(() => tone(f, .7, .1, 'triangle'), i * 130)); }, chime() { tone(784, .35, .1, 'sine'); setTimeout(() => tone(659, .5, .1, 'sine'), 180); },
-  setVoice(v) { voice = v; }, say(k, now) { if (now) hush(); if (queue.length < 2) queue.push(k); play(); }, hush, get talking() { return !!cur; }, pauseVoice(p) { if (cur) p ? cur.pause() : cur.play().catch(() => {}); },
+  setVoice(v) { voice = v; }, say(k, now) { if (window.GAME && GAME.task && /^(story|pupil)$/.test(GAME.task.type)) return; /* сюжет главнее объявлений */ if (now) hush(); if (queue.length < 2) queue.push(k); play(); }, hush, get talking() { return !!cur; }, pauseVoice(p) { if (cur) p ? cur.pause() : cur.play().catch(() => {}); },
   toggle() { on = !on; if (master) master.gain.value = on ? .5 : 0; if (cur) cur.volume = on ? .95 : 0; return on; }, get on() { return on; }
 };
 })();

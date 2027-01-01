@@ -47,7 +47,7 @@ function build(o) {
     for (let x = x0 + 1; x < x1; x += 2.4) { WS.box(2.3, .9, .05, x + 1, 1, R - 11.4, '#f08a1c'); WS.box(.07, 1.3, .07, x - .2, .8, R - 11.4, '#d9d9d2'); } for (const x of [x0 + 22, x1 - 22]) { for (const e of [-4, 4]) WS.box(.2, 4.4, .2, x + e, 2.2, R - 12, '#59636a'); sign(WN, WS, 4, x, 4, R - 12.1, 0, -1, 9.6); } });
   scene.add(N.mesh(mat)); lamps = lm.mesh(new T.MeshBasicMaterial({ vertexColors: true })); works.add(WS.mesh(o.mats.solid, true, true), WN.mesh(mat), lamps); works.visible = false; scene.add(works);
 }
-window.RAILWAY = { build, halt(v) { halt.visible = v; }, list: ST, xOf: X, stops: dx => { DX = dx; return ST.map(X); },
+window.RAILWAY = { build, halt(v) { halt.visible = v; }, list: ST, xOf: X, stops: dx => { DX = dx; BRANCH.place(dx); return ST.map(X); },
   keep: (x, z) => BRANCH.keep(x, z) || ST.some(s => { const px = s.px + (s.z ? DX : 0), q = Math.sign(X(s) - px) || 1; return Math.abs(x - px) < 4 || (Math.abs(x - px - q * 13) < 13 && z > R - 28) || Math.abs(x - X(s)) < 62 && Math.abs(z - R) < 17; }) && z > 170 && z < 300 || SITES.some(([a, b, z2]) => { const d = z2 ? DX : 0; return x > a + d - 4 && x < b + d + 4 && z > 196 && z < 280; }),
   works(v, trains) { on = !!v; works.visible = on; for (const q of trains) q.off = false; if (on) TRAFFIC.park(ST.map(X)); }, get on() { return on; },
   update(dt) { if (!on) return; t += dt; lamps.visible = t % 1 < .55; arms.forEach((a, i) => { a.rotation.y = Math.sin(t * .5 + i * 2) * .5; a.rotation.x = Math.sin(t * .8 + i) * .09; }); men.forEach((g, i) => { g.rotation.x = Math.max(0, Math.sin(t * 3.4 + i * 1.7)) * .5; }); } };

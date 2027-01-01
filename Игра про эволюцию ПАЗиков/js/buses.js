@@ -145,12 +145,18 @@ function sideTexture(g, S, L, side, spec) {
     if (L.pattern === 'snow') paintSnow(c, W, Y, g, L, k, ky, side > 0 ? 5 : 9);
     paintStripes(c, W, g, L, Y);
     const ribbon = g.win.style === 'ribbon';
-    if (ribbon) { c.fillStyle = '#14181b'; const p = f(S.zF), q = f(S.zR + S.edgeR(2)), a = Math.min(p, q), b = Math.max(p, q); rr(c, a, Y(g.winTop + .07), b - a, Y(g.belt - .05) - Y(g.winTop + .07), .08 * ky); c.fill(); }
+    if (ribbon) { c.fillStyle = '#14181b'; const p = f(S.zF), q = f(g.blank !== undefined && !S.upper ? g.blank - .05 : S.zR + S.edgeR(2)), a = Math.min(p, q), b = Math.max(p, q); rr(c, a, Y(g.winTop + .07), b - a, Y(g.belt - .05) - Y(g.winTop + .07), .08 * ky); c.fill(); }
     // швы панелей и молдинги
     c.strokeStyle = 'rgba(0,0,0,.16)'; c.lineWidth = 2;
-    for (let z = S.zR + 1.1; z < S.zF - .5; z += 1.35) { c.beginPath(); c.moveTo(f(z), Y(g.belt - .08)); c.lineTo(f(z), Y(0)); c.stroke(); }
+    if (!S.upper) for (let z = S.zR + 1.1; z < S.zF - .5; z += 1.35) { c.beginPath(); c.moveTo(f(z), Y(g.belt - .08)); c.lineTo(f(z), Y(0)); c.stroke(); }
     c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(0, Y(g.belt - .08), W, 3); c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(0, Y(g.belt - .08) + 3, W, 3);
-    c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(0, Y(g.top - .07), W, 4);
+    if (g.deck && !S.upper) { // решётки моторного отсека
+      for (const [a, b, lo, hi] of [[S.zR + .35, S.zR + 1.15, .95, 1.8], [S.zR + 1.75, S.zR + 2.75, 1.3, 1.8]]) { c.fillStyle = '#3a4044'; c.fillRect(Math.min(f(a), f(b)), Y(hi), (b - a) * k, (hi - lo) * ky); c.fillStyle = '#e3e6e8'; for (let y = lo + .03; y < hi; y += .085) c.fillRect(Math.min(f(a), f(b)), Y(y + .05), (b - a) * k, .05 * ky); }
+      c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 2; rr(c, Math.min(f(S.zR + 1.22), f(S.zR + 1.68)), Y(1.85), .46 * k, 1.45 * ky, 6); c.stroke(); }
+    if (S.upper) { // полоса с названием между этажами
+      const a = S.zR + .25, b = S.zF - 4.2, x = Math.min(f(a), f(b)), w = (b - a) * k; c.fillStyle = L.accent || L.pillars; c.beginPath(); c.moveTo(x + (side > 0 ? -.5 * k : 0), Y(2.25)); c.lineTo(x, Y(2.46)); c.lineTo(x + w, Y(2.46)); c.lineTo(x + w + (side > 0 ? 0 : .5 * k), Y(2.25)); c.fill();
+      c.save(); c.translate(f((a + b) / 2 + 1), Y(2.35)); c.scale(k / ky, 1); c.fillStyle = L.lower; c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, 'MEGALINER', 0, 0, 2.2 * ky, .2 * ky, `italic bold $px ${FONT}`); c.restore(); return; }
+    if (!g.deck) { c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(0, Y(g.top - .07), W, 4); }
     c.strokeStyle = 'rgba(0,0,0,.28)'; rr(c, f(S.zR + 1.5) - 40, Y(g.skirt + .5), 80, .32 * ky, 6); c.stroke();
     if (side > 0 && !S.front.open) { const z = S.zF - S.front.edge(1) - .62; c.lineWidth = 3; rr(c, f(z) - .36 * k, Y(g.belt - .02), .72 * k, (g.belt - g.floor + .1) * ky, 8); c.stroke(); c.fillStyle = '#222'; c.fillRect(f(z) - .3 * k, Y(g.belt - .2), .14 * k, .04 * ky); }
     // тёмная резинка вокруг старых окон
@@ -299,6 +305,15 @@ const FACES = {
   aerocoach: { mask(c, X, Y, g, kx, ky) { const s = g.skirt, G0 = g.front.glass[0], a = g.front.glass[1] + .1; c.beginPath(); c.moveTo(X(-1.22), Y(a)); c.lineTo(X(1.22), Y(a)); c.lineTo(X(1.22), Y(G0 - .05)); c.lineTo(X(.7), Y(s + .62)); c.lineTo(X(-.7), Y(s + .62)); c.lineTo(X(-1.22), Y(G0 - .05)); c.fill(); }, draw(a, g) { const s = g.skirt;
     a.s('trim', a.lower, -1.22, 1.22, s - .03, s + .3, .06); a.s('trim', BLACK, -.7, .7, s + .06, s + .2, .075); a.sym('trim', '#1a1f23', [[.72, s + .44], [1.2, s + .5], [1.22, s + .92], [.95, s + .84]], .02);
     a.round(.92, s + .6, .08, false, .035); a.round(1.09, s + .64, .08, false, .035); a.sym('drl', '#ffffff', [[.95, s + .8], [1.21, s + .88], [1.21, s + .92], [.95, s + .84]], .045); a.disc('turn', AMBER, 1.06, s + .16, .055, .055, .08, .04); a.text('АЭРОЭКСПРЕСС', -.5, .5, s + .7, s + .82, '#ffffff', BLACK, .02); } },
+  golaz6228: { mask(c, X, Y, g, kx, ky) { c.fillRect(0, 0, 2.5 * kx, Y(g.front.glass[1]) + 4); }, draw(a, g) { const s = g.skirt;
+    a.s('trim', a.bumper, -1.24, 1.24, s - .03, s + .3, .07); a.s('trim', BLACK, -.6, .6, s + .1, s + .23, .085); a.disc('turn', AMBER, .92, s + .15, .06, .06, .09, .04);
+    a.sym('trim', '#c3c9cc', [[.84, s + .42], [1.2, s + .42], [1.2, s + .66], [.94, s + .66]], .02); a.round(.98, s + .53, .07, false, .035); a.round(1.13, s + .53, .06, false, .035); a.s('trim', '#b9bfc2', -.8, .8, s + .78, s + .8, .03);
+    a.disc('chrome', CHROME, 0, s + .56, .08, .08, .03, .03); a.text('ГОЛАЗ', -.66, -.28, s + .66, s + .76, '#1c1f21', a.lower, .02); } },
+  megaliner: { mask(c, X, Y, g, kx, ky) { c.fillRect(0, Y(g.front.glass[1] + .05), 2.5 * kx, (g.front.glass[1] - g.front.glass[0] + .1) * ky); }, draw(a, g) { const s = g.skirt;
+    a.s('trim', a.bumper, -1.2, 1.2, s - .04, s + .24, .03); a.s('trim', BLACK, -.56, .56, s + .01, s + .05, .045); a.p('trim', BLACK, .62, .8, s + .09, s + .16, .04); a.p('lamp', '#ffffff', .64, .78, s + .1, s + .15, .055);
+    a.sym('trim', '#14171a', [[.54, s + .27], [1.2, s + .27], [1.2, s + .43], [.6, s + .43]], .012); a.p('lamp', '#ffffff', .62, .77, s + .295, s + .405, .035); a.p('lamp', '#ffffff', .79, .94, s + .295, s + .405, .035); a.p('turn', AMBER, .97, 1.19, s + .295, s + .405, .035);
+    a.text('NEOPLAN', -.4, .4, s + .5, s + .6, '#20409a', a.lower, .012); } },
+  deck2: { mask(c, X, Y, g, kx, ky) { c.fillRect(0, 0, 2.5 * kx, Y(g.front.glass[0] - .05)); c.fillStyle = '#eef0f2'; c.fillRect(0, 0, 2.5 * kx, Y(g.top + .06)); }, draw() {} },
   golazvoyage: { mask(c, X, Y, g, kx, ky) { const s = g.skirt, G0 = g.front.glass[0]; c.fillRect(X(1.2) < X(-1.2) ? X(1.2) : X(-1.2), Y(g.front.glass[1] + .1), 2.4 * kx, (g.front.glass[1] + .1 - G0 + .1) * ky); c.beginPath(); c.moveTo(X(-1.05), Y(G0)); c.lineTo(X(1.05), Y(G0)); c.lineTo(X(.72), Y(s + .34)); c.lineTo(X(-.72), Y(s + .34)); c.fill(); }, draw(a, g) { const s = g.skirt;
     a.s('trim', a.lower, -1.22, 1.22, s - .03, s + .28, .06); a.s('trim', BLACK, -.62, .62, s + .08, s + .2, .075);
     a.sym('trim', '#9fa8ad', [[.78, s + .38], [1.21, s + .38], [1.21, s + .62], [.88, s + .62]], .02); a.round(.94, s + .5, .07, false, .035); a.round(1.1, s + .5, .07, false, .035); a.disc('turn', AMBER, 1.08, s + .14, .055, .055, .08, .04);
@@ -351,7 +366,7 @@ function buildSection(spec, g, L, M, S, group, api) {
 
   // раскладка окон
   const winSpan = side => {
-    const y0 = g.belt, y1 = g.winTop, a = S.zR + (R.open ? .15 : Math.max(R.edge(y0), R.edge(y1)) + .1), b = S.zF - (F.open ? .15 : Math.max(F.edge(y0), F.edge(y1)) + .08);
+    const y0 = g.belt, y1 = g.winTop, a = g.blank !== undefined && !S.upper ? g.blank : S.zR + (R.open ? .15 : Math.max(R.edge(y0), R.edge(y1)) + .1), b = S.zF - (F.open ? .15 : Math.max(F.edge(y0), F.edge(y1)) + .08);
     let iv = [[a, b]];
     if (side < 0) for (const d of S.doors) { const out = []; for (const [p, q] of iv) { const x = d.z - d.w / 2 - .1, y = d.z + d.w / 2 + .1; if (y <= p || x >= q) out.push([p, q]); else { if (x > p) out.push([p, x]); if (y < q) out.push([y, q]); } } iv = out; }
     if (g.cargo) { const m = S.doors[0].z - .4; iv = iv.map(([p, q]) => [Math.max(p, m), q]).filter(([p, q]) => q > p); }
@@ -373,7 +388,7 @@ function buildSection(spec, g, L, M, S, group, api) {
 
   for (const side of [1, -1]) {
     const mat = M.paint.clone(); mat.map = sideTexture(g, S, L, side, spec); wallMats[side] = mat; M.walls.push(mat);
-    const notch = S.axles.map(a => ({ z: a, arch: g.wheel + .11 })).concat(side < 0 ? S.doors.map(d => ({ z: d.z, d })) : []).sort((a, b) => a.z - b.z);
+    const arch = g.arch || g.wheel + .11, notch = S.axles.map(a => ({ z: a, arch })).concat(side < 0 ? S.doors.map(d => ({ z: d.z, d })) : []).sort((a, b) => a.z - b.z);
     const sh = new T.Shape(); sh.moveTo(S.zR + R.edge(s), s);
     for (const n of notch) if (n.arch) { const r = n.arch, cy = Math.max(g.wheel, s); sh.lineTo(n.z - r, s); for (let k = 0; k <= 10; k++) { const a = Math.PI * (1 - k / 10); if (k % 10 || cy > s + .001) sh.lineTo(n.z + r * Math.cos(a), cy + r * Math.sin(a)); } sh.lineTo(n.z + r, s); }
       else { const a = n.z - n.d.w / 2, b = n.z + n.d.w / 2; sh.lineTo(a, s); sh.lineTo(a, doorTop); sh.lineTo(b, doorTop); sh.lineTo(b, s); }
@@ -389,8 +404,8 @@ function buildSection(spec, g, L, M, S, group, api) {
       if (spec.coach && !w.cab && w.z1 < S.zF - 2.6) for (const z of [w.z0 + .1, w.z1 - .1]) B('inner').box(.03, w.y1 - w.y0 + .06, .17, side * (hw - .1), (w.y0 + w.y1) / 2, z, ({ ussr: '#c9a36a', n90: '#a8483c' })[spec.era] || '#5f86ad'); // шторки
       if (!w.cab) B('trim').box(.02, old ? .025 : .02, w.z1 - w.z0, side * (hw - .025), old ? w.y1 - (w.y1 - w.y0) * .3 : w.y1 - .24, (w.z0 + w.z1) / 2, old ? '#5b6064' : '#23282b');
     }
-    for (const a of S.axles) B('trim').add(new T.TorusGeometry(g.wheel + .11, .025, 4, 12, Math.PI).rotateY(Math.PI / 2).translate(side * hw, Math.max(g.wheel, s), a), old ? '#2b2d2e' : '#1b1d1e');
-    for (let z = S.zR + 1; z < S.zF - 1; z += 2.4) if (!(side < 0 && S.doors.some(d => Math.abs(d.z - z) < d.w / 2 + .1)) && !S.axles.some(a => Math.abs(a - z) < g.wheel + .2)) B('trim').box(.02, .05, .1, side * (hw + .006), s + .16, z, '#e08a1e');
+    for (const a of S.axles) B('trim').add(new T.TorusGeometry(arch, g.arch ? .04 : .025, 4, 16, Math.PI).rotateY(Math.PI / 2).translate(side * hw, Math.max(g.wheel, s), a), g.arch ? L.lower : old ? '#2b2d2e' : '#1b1d1e');
+    if (!S.upper) for (let z = S.zR + 1; z < S.zF - 1; z += 2.4) if (!(side < 0 && S.doors.some(d => Math.abs(d.z - z) < d.w / 2 + .1)) && !S.axles.some(a => Math.abs(a - z) < g.wheel + .2)) B('trim').box(.02, .05, .1, side * (hw + .006), s + .16, z, '#e08a1e');
   }
 
   // крыша
@@ -407,10 +422,18 @@ function buildSection(spec, g, L, M, S, group, api) {
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals(); const m = M.paint.clone(); m.color.set(L.roof); M.walls.push(m); add(geo, m);
     const a = S.zR + (R.open ? .02 : R.edge(g.top) + R.o.dome + .1), b = S.zF - (F.open ? .02 : F.edge(g.top) + F.o.dome + .1); if (sky) B('trim').box(hw * 1.36, .03, b - a, 0, F.roofY(hw * .7) - .03, (a + b) / 2, '#dcd8cc'); else B('trim').box(g.w - .13, .03, b - a, 0, g.top + .01, (a + b) / 2, '#dcd8cc'); }
 
+  if (S.upper) { // окна второго этажа загибаются в крышу, за первым окном наклонная белая стойка
+    const za = S.zR + .42, zb = S.zF - F.edge(g.top) - .12, n = 5, nz = Math.round((zb - za) / 1.66), P = [], I = [], xs = Array.from({ length: n + 1 }, (_, i) => hw * (1 - .17 * (i / n) ** 1.5));
+    for (const q of [1, -1]) { const st = P.length / 3; for (const x of xs) for (const z of [za, zb]) P.push(q * (x + .006), F.roofY(Math.min(x, hw - .0005)) + .008, z); for (let i = 0; i < n; i++) { const k = st + i * 2; I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+      for (let j = 1; j < nz; j++) for (let i = 0; i < n; i++) { const z = lerp(za, zb, j / nz), x0 = xs[i], x1 = xs[i + 1], y0 = F.roofY(Math.min(x0, hw - .0005)), y1 = F.roofY(x1); B('trim').box(Math.hypot(x1 - x0, y1 - y0) + .004, .012, .05, q * (x0 + x1) / 2, (y0 + y1) / 2 + .012, z, '#0e1011', 0, 0, q * Math.atan2(y0 - y1, x0 - x1)); }
+      B('trim').box(.022, 1.22, .15, q * (hw + .004), 3.05, S.zF - 3.1, L.lower, .2); }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(P, 3)); geo.setIndex(I); geo.computeVertexNormals(); add(geo, new T.MeshPhongMaterial({ color: '#1a2126', specular: 0xbfd6e0, shininess: 90, side: T.DoubleSide }), false);
+    api.cab.wip2 = []; CAB.wipers(api.cab.wip2, 'wide', '#1d2022', F, F.o.glass, hw, group, B('trim')); }
+
   // маски
   for (const [cap, front] of [[F, true], [R, false]]) if (!cap.open) {
     const cm = capMeshes(cap, s), mat = M.paint.clone(); mat.map = endTexture(g, cap, L, spec, front); M.walls.push(mat); add(cm.paint, mat); if (front) add(cm.paint.clone(), M.liningF, false);
-    add(cm.glass, front ? M.wind : M.glass, false, 2);
+    add(cm.glass, front ? S.upper ? Object.assign(M.wind.clone(), { color: new T.Color('#131b21'), opacity: .74 }) : M.wind : M.glass, false, 2);
     B('trim').add(tubeLoop(cap), '#1a1c1e');
     if (cap.o.split) B('trim').add(strip(cap, -.022, .022, cap.o.glass[0], cap.o.glass[1], .015, 1), front && g.face === 'paz3205' ? '#d8d8d4' : '#26292b');
   }
@@ -426,7 +449,7 @@ function buildSection(spec, g, L, M, S, group, api) {
   }
 
   // у входа номер и конечная, сзади только номер; у служебных машин (пожарная, полиция, почта) табличек нет
-  if ((!spec.mission || spec.mission === 'tour' || spec.coach || spec.tab === 'story' || g.teach || ['aero', 'rzd'].includes(spec.mission)) && !g.cargo) {
+  if ((!spec.mission || spec.mission === 'tour' || spec.coach || spec.tab === 'story' || g.teach || ['aero', 'rzd'].includes(spec.mission)) && !g.cargo && !S.upper) {
     if (F.open) { const ax = S.axles[0], gap = q => Math.max(q.z0 + .59 - ax, ax - q.z1 + .59, 0), q = S.wins[1].filter(q => q.z1 - q.z0 > .5).sort((p, q) => gap(p) - gap(q))[0]; if (q) side(q, ax); } // «гармошка»: второе табло над колёсами задней секции
     else { const fd = Math.max(...S.doors.map(d => d.z)), w = S.wins[1].filter(q => !q.cab && q.z1 < fd && q.z1 - q.z0 > .5).sort((p, q) => q.z1 - p.z1)[g.door === 'plug' ? 1 : 0], fw = g.face === 'paz672' && S.wins[1].filter(q => q.z0 > fd && q.z1 - q.z0 > .5)[0]; // у ПАЗ-672 табличка впереди двери, над передним колесом; сдвижная дверь закрывает первое окно
       if (fw || w) side(fw || w); }
@@ -437,10 +460,10 @@ function buildSection(spec, g, L, M, S, group, api) {
   // пол, днище, колёсные ниши
   const z0 = S.zR + (R.open ? 0 : R.edge(1) * .6), z1 = S.zF - (F.open ? 0 : F.edge(1) * .6);
   const wells = S.doors.map((d, i) => { const k = Array.isArray(g.door) ? g.door[i] : g.door; return g.floor - s < .15 ? null : { a: d.z - d.w / 2, b: d.z + d.w / 2, W: k === 'planet' ? Math.max(.58, d.w / 2 + .05) : .56 }; });
-  { const fc = g.cargo ? '#8b7a5e' : '#6f7376', cuts = wells.filter(Boolean).sort((p, q) => p.a - q.a), W = .09 + Math.max(0, ...cuts.map(w => w.W)), b = B('inner'), lx = -hw + .07; const fl = (x0, x1, p, q) => { if (q - p > .01 && x1 > x0) b.box(x1 - x0, .06, q - p, (x0 + x1) / 2, g.floor - .03, (p + q) / 2, fc); };
+  { const fc = g.cargo ? '#8b7a5e' : '#6f7376', cuts = wells.filter(Boolean).sort((p, q) => p.a - q.a), W = .09 + Math.max(0, ...cuts.map(w => w.W)), b = B('inner'), lx = -hw + .07; const fl = (x0, x1, p, q) => { if (g.arch) for (const a of S.axles) { const u = a - g.arch - .03, v = a + g.arch + .03, m = hw - .68; if (u < q && v > p && (x1 > m || x0 < -m)) { fl(x0, x1, p, u); fl(Math.max(x0, -m), Math.min(x1, m), Math.max(p, u), Math.min(q, v)); fl(x0, x1, v, q); return; } } if (q - p > .01 && x1 > x0) b.box(x1 - x0, .06, q - p, (x0 + x1) / 2, g.floor - .03, (p + q) / 2, fc); }; /* под широкой аркой пол вырезан */
     fl(cuts.length ? -hw + W : lx, hw - .07, z0, z1); if (cuts.length) { let p = z0; for (const w of cuts) { fl(lx, -hw + W, p, w.a); fl(-hw + .06 + w.W, -hw + W, w.a, w.b); p = w.b; } fl(lx, -hw + W, p, z1); }
-    const cx = cuts.length ? -hw + W + .02 : -hw + .475; B('trim').box(hw - .475 - cx, Math.max(.1, g.floor - .34), len - .7, (hw - .475 + cx) / 2, (g.floor + .22) / 2, (S.zR + S.zF) / 2, '#1c1d1e'); }
-  for (const a of S.axles) for (const q of [1, -1]) { const h = g.wheel * 2 + .16, turn = S.steer && a === S.axles[S.axles.length - 1], W = turn ? .6 : .46, zl = g.wheel * 2 + .24; B('inner').box(.05, h - .2, zl, q * (hw - W), h / 2 + .1, a, '#3b3f41'); if (h > g.floor) { B('inner').box(W - .06, .05, zl, q * (hw - W / 2 - .04), h, a, '#5b6063'); for (const e of [-1, 1]) B('inner').box(W - .06, h - .2, .03, q * (hw - W / 2 - .04), h / 2 + .1, a + e * (zl / 2 - .015), '#3b3f41'); } if (q > 0) B('trim').cyl(.07, .07, g.w - .8, 0, g.wheel, a, '#1c1d1e', 6, 0, 0, Math.PI / 2); }
+    const cx = cuts.length ? -hw + W + .02 : -hw + .475; if (!S.upper) B('trim').box(hw - .475 - cx, Math.max(.1, g.floor - .34), len - .7, (hw - .475 + cx) / 2, (g.floor + .22) / 2, (S.zR + S.zF) / 2, '#1c1d1e'); }
+  for (const a of S.axles) for (const q of [1, -1]) { const h = g.arch ? g.wheel + g.arch + .03 : g.wheel * 2 + .16, turn = S.steer && a > 0, W = turn ? g.arch ? .68 : .6 : .46, zl = g.arch ? g.arch * 2 + .06 : g.wheel * 2 + .24, hb = g.arch ? g.skirt + .01 : .2, wc = g.arch ? '#1d2022' : '#3b3f41'; B('inner').box(.05, h - hb, zl, q * (hw - W), (h + hb) / 2, a, wc); if (h > g.floor) { B('inner').box(W - .06, .05, zl, q * (hw - W / 2 - .04), h, a, g.arch ? wc : '#5b6063'); for (const e of [-1, 1]) B('inner').box(W - .06, h - hb, .03, q * (hw - W / 2 - (g.arch ? .07 : .04)), (h + hb) / 2, a + e * (zl / 2 - .015), wc); } if (q > 0) B('trim').cyl(.07, .07, g.w - .8, 0, g.wheel, a, '#1c1d1e', 6, 0, 0, Math.PI / 2); }
 
   // двери: fold — гармошка наружу, planet — створки уходят внутрь к стойкам, slide — выходят наружу и едут вдоль борта, plug — то же одной створкой
   S.doors.forEach((d, di) => {
@@ -546,7 +569,7 @@ function buildSection(spec, g, L, M, S, group, api) {
       text: (str, x0, x1, ya, yb, col, bg, off) => group.add(new T.Mesh(strip(cap, x0, x1, ya, yb, off, 8), new T.MeshLambertMaterial({ map: tex(512, Math.round(512 * (yb - ya) / (x1 - x0)), (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, str, W / 2, H / 2 + 3, W * .92, H * .9, `bold $px ${FONT}`); }) }))) };
     return a; };
   const plate = ({ ussr: '45-84 ПАЗ', n90: 'о 320 ПА 77' })[spec.era] || 'А 672 ЗП 77';
-  if (!F.open) {
+  if (!F.open && !S.upper) {
     g.zF = S.zF; const a = face(F), b = B('inner'), t = B('trim'), G = F.o.glass; FACES[g.face].draw(a, g);
     { // номер садится на саму морду: меряем, где под ним поверхность, и ставим ровную табличку вплотную
       const old = strip(F, -.26, .26, s + .02, s + .13, .16, 8); old.computeBoundingBox(); const zo = old.boundingBox.max.z, tm = Object.keys(parts).filter(n => !parts[n].empty).map(n => new T.Mesh(parts[n].geo(), new T.MeshBasicMaterial({ side: 2 }))), rc = new T.Raycaster(), hit = (x, yy) => { rc.set(V(x, yy, S.zF + 3), V(0, 0, -1)); const h = rc.intersectObjects(tm, false)[0]; return h ? h.point.z : null; };
@@ -565,7 +588,7 @@ function buildSection(spec, g, L, M, S, group, api) {
     // место водителя
     CAB.build({ spec, g, F, M, B, group, api, S, strip, body: sitGeo(false, true), legs: legGeo, head: handGeo(true), dash: G[0] - .05, dz: S.zF - F.edge(1.4) }); if (g.teach) TEACH.build({ g, F, R, M, B, group, api, S, strip, V, body: sitVest, legs: legGeo, head: sitHead, X0: .62, K: { seat: '#33404f' } });
   }
-  if (!R.open) {
+  if (!R.open && !S.upper) {
     const a = face(R); a.s('trim', L.bumper, -hw, hw, s - .02, s + .17, .08);
     if (g.tail === 'round') { a.disc('chrome', CHROME, .85, s + .42, .095, .095, .03); a.disc('brake', '#ffffff', .85, s + .42, .075, .075, .05); a.disc('turn', AMBER, .85, s + .64, .065, .065, .04); }
     if (g.tail === 'old') { a.p('trim', '#222222', .7, 1.12, s + .3, s + .5, .015); a.p('brake', '#ffffff', .72, .9, s + .32, s + .48, .035); a.p('turn', AMBER, .92, 1.1, s + .32, s + .48, .035); }
@@ -576,7 +599,7 @@ function buildSection(spec, g, L, M, S, group, api) {
       const y0 = s + .4, y1 = g.belt - .04, w = .47; B('trim').add(strip(R, -w - .03, w + .03, y0 - .03, y1 + .03, .012, 6), '#c9b98c'); B('trim').add(strip(R, -w, w, y0, y1, .02, 6), '#0d0e0f');
       const hz = R.at(0, y1).z - .035, leaf = new T.Group(), hb = new Batch(); hb.add(strip(R, -w, w, y0, y1, .04, 6).translate(0, -y1, -hz), L.lower); hb.box(.26, .03, .04, 0, y0 - y1 + .09, -.05 + (R.at(0, y0).z - R.at(0, y1).z), '#c9ced1'); leaf.add(hb.mesh(M.trim, true)); leaf.position.set(0, y1, hz); group.add(leaf);
       api.setHatch = t => { leaf.rotation.x = t * 1.75; }; api.hatchAt = V(0, y0, S.zR); }
-    a.s('brake', '#ffffff', -.18, .18, g.top - .02, g.top + .03, .03, 3); a.text(plate, -.26, .26, s + .22, s + .33, '#151515', '#f3c318', .02);
+    if (!g.deck) a.s('brake', '#ffffff', -.18, .18, g.top - .02, g.top + .03, .03, 3); a.text(plate, -.26, .26, s + .22, s + .33, '#151515', '#f3c318', .02);
     api.exhaust = V(hw * .5, .35, S.zR - .1); api.exhaustGroup = group;
   }
 
@@ -587,7 +610,7 @@ function buildSection(spec, g, L, M, S, group, api) {
     b.at(new T.CylinderGeometry(r, r, wd, 18), '#1d1e1f', 0, 0, 0, 0, 0, q2); b.at(new T.CylinderGeometry(r * .6, r * .6, wd + .02, 12), old ? '#c9c6ba' : '#a9b0b4', 0, 0, 0, 0, 0, q2); b.at(new T.CylinderGeometry(r * .24, r * .24, wd + .07, 8), '#5f6467', 0, 0, 0, 0, 0, q2);
     for (let k = 0; k < 6; k++) { const e = k / 6 * Math.PI * 2; b.box(wd + .035, .05, .05, 0, Math.cos(e) * r * .44, Math.sin(e) * r * .44, '#3c4042'); }
     if (g.tread) for (let k = 0; k < 14; k++) { const e = k / 14 * Math.PI * 2; b.box(wd + .02, .05, .09, 0, Math.cos(e) * r, Math.sin(e) * r, '#1d1e1f', e); }
-    const m = b.mesh(M.trim, true); w.add(m); w.position.set(q * (hw - wd / 2 - .03), r, a); (S.wheelRoot || group).add(w); api.wheels.push({ g: w, spin: m, r, steer: S.steer && i === S.axles.length - 1 });
+    const m = b.mesh(M.trim, true); w.add(m); w.position.set(q * (hw - wd / 2 - .03), r, a); (S.wheelRoot || group).add(w); api.wheels.push({ g: w, spin: m, r, steer: !!S.steer && a !== 0, k: S.steer && i < S.axles.length - 1 ? a / g.wb : undefined });
   } });
 }
 
@@ -614,8 +637,12 @@ function build(id, liveryId) {
   const api = { id, spec, livery: L, root, body, M, leaves: [], holdLeaves: [], holdZ: [], doorPts: [], riders: [], garlands: [], wheels: [],
     label(grp, str, w, h, p, ry, col, bg) { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({ map: tex(1024, Math.round(1024 * h / w), (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, str, W / 2, H / 2 + 4, W * .94, H * .92, `bold $px ${FONT}`); }) })); m.position.copy(p); m.rotation.y = ry; grp.add(m); } };
   const top = { y: g.top, crown: g.crown }, zF = g.wb + g.fo, zR = zF - g.len;
-  buildSection(spec, g, L, M, { zF, zR, front: makeCap(g.front, g.w, top, zF, 1), rear: g.trailer ? openCap(g.w, top, zR, -1) : makeCap(g.rear, g.w, top, zR, -1), doors: g.doors, axles: [0, g.wb], roof: g.roof, steer: true, wheelRoot: root }, body, api);
-  Object.assign(api, { len: g.len, zF, zR, wb: g.wb, w: g.w, g, height: g.top + g.crown, fullLen: g.len });
+  buildSection(spec, g, L, M, { zF, zR, front: makeCap(g.front, g.w, top, zF, 1), rear: g.trailer ? openCap(g.w, top, zR, -1) : makeCap(g.rear, g.w, top, zR, -1), doors: g.doors, axles: [0, ...(g.more || []), g.wb], roof: g.deck ? [] : g.roof, steer: true, wheelRoot: root }, body, api);
+  if (g.deck) { // второй этаж: такая же секция без колёс и дверей, стоит на первой
+    const u = Object.assign({}, g, g.deck), t2 = { y: u.top, crown: u.crown }; delete u.holds;
+    buildSection(spec, u, Object.assign({}, L, { stripes: [] }), M, { upper: true, zF, zR, front: makeCap(u.front, g.w, t2, zF, 1), rear: makeCap(u.rear, g.w, t2, zR, -1), doors: [], axles: [], roof: g.roof }, body, api);
+  }
+  Object.assign(api, { len: g.len, zF, zR, wb: g.wb, w: g.w, g, height: g.deck ? g.deck.top + g.deck.crown : g.top + g.crown, fullLen: g.len });
   if (L.aero) { // «Аэроэкспресс»: белая звезда и надпись поверх окон, как на настоящих машинах
     const co = !!spec.coach, h = co ? 1.95 : 1.42, y = co ? 1.72 : (g.belt + g.winTop) / 2 - .02, Z = side => side < 0 && !co ? [g.doors[1].z + .72, g.doors[0].z - .68] : co ? [.6, 5.7] : [.9, 5.9];
     const put = (w, h, x, y, z, map) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({ map, transparent: true, depthWrite: false })); m.position.set(x * (g.w / 2 + .012), y, z); m.rotation.y = x * Math.PI / 2; m.renderOrder = 3; body.add(m); };

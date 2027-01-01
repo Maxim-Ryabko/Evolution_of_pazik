@@ -70,7 +70,7 @@ function step(dt, t, z, task) {
     if (task.k < T0) return out ? 'Провожающие выносят гроб' : 'Гроб заносят через задний люк'; if (!out && bearers.length && task.k > T0 && !task.left) { task.left = true; for (const p of bearers) { const q = CITY.point(t, CITY.curb(t) + 6); Object.assign(p, { st: 'go', tx: q.x + Math.random() * 2, tz: q.z + Math.random() * 2, sp: 1.6, end: true }); } bearers = []; } if (hatch > 0) return 'Закрываем люк'; task.left = false;
     if (last) { const h = coffin; coffin = null; if (h) { G.scene.remove(h); h.geometry.dispose(); h.material.dispose(); } for (const p of bearers) p.dead = true; bearers = []; finish(task); } else next(task); return '';
   }
-  if (s.do === 'rest') { if (!s.said) { s.said = true; SND.say(s.at === 'fuel3' ? 'st_rest1' : 'st_rest2', true); } const h = G.restStep(dt, s.q = s.q || {}); if (h !== true) return h; next(task); return ''; }
+  if (s.do === 'rest') { if (!s.said) { s.said = true; SND.say(/3$/.test(s.at) ? 'st_rest1' : 'st_rest2', true); } const h = G.restStep(dt, s.q = s.q || {}); if (h !== true) return h; next(task); return ''; }
   if (s.do === 'charge') { task.busy = true; s.k = (s.k || 0) + (st.panto > .98 ? dt : 0); st.plug = s.k < 7; if (s.k < 7) return st.panto > .98 ? `Идёт зарядка… ${Math.ceil(7 - s.k)}` : 'Пантограф опускается'; if (st.panto > .05) return 'Пантограф поднимается'; next(task); return ''; }
   if (s.do === 'cash' || s.do === 'bank') return cash(dt, t, s, task, last);
   if (s.do === 'look') { if (!task.look) { task.look = s.time; task.busy = true; if (s.say) SND.say(s.say); } task.look -= dt; if (s.flash && Math.random() < dt * 3) UI.flash(); if (task.look > 0) return s.text + '… ' + Math.ceil(task.look); next(task); return ''; }

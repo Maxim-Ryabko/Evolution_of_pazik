@@ -90,6 +90,9 @@ const LIVERIES = {
   mos_a5:         { name: 'Московский транспорт', lower: '#2b86da', pillars: '#2b86da', roof: '#3a97e8', bumper: '#2b86da', stripes: [], wave: true },
   rzd_bus:        { name: 'РЖД', lower: '#dfe2e3', pillars: '#dfe2e3', roof: '#c9ced1', bumper: '#4a5055', stripes: [], pattern: 'rzd', accent: '#d8201c', accent2: '#565d62', badgeBg: '#d8201c', roofText: 'Автобус вместо поезда', locked: true },
   mos_h2:         { name: 'Синий водоробус', lower: '#4263cc', pillars: '#4263cc', roof: '#4a6cd8', bumper: '#4263cc', stripes: [] },
+  mega_blue: { name: 'Белый с синим низом', lower: '#eef0f2', pillars: '#eef0f2', roof: '#eef0f2', bumper: '#213f9c', accent: '#213f9c', stripes: [{ at: .17, h: .3, color: '#213f9c' }, { at: .47, h: .05, color: '#213f9c' }] },
+  mega_red: { name: 'Белый с красным низом', lower: '#eef0f2', pillars: '#eef0f2', roof: '#eef0f2', bumper: '#b3201f', accent: '#b3201f', stripes: [{ at: .17, h: .3, color: '#b3201f' }, { at: .47, h: .05, color: '#b3201f' }] },
+  mega_green: { name: 'Белый с зелёным низом', lower: '#eef0f2', pillars: '#eef0f2', roof: '#eef0f2', bumper: '#1d6b45', accent: '#1d6b45', stripes: [{ at: .17, h: .3, color: '#1d6b45' }, { at: .47, h: .05, color: '#1d6b45' }] },
   cruise_white:   { name: 'Белый с чёрной линией', lower: '#eef0f0', pillars: '#eef0f0', roof: '#eef0f0', bumper: '#eef0f0', stripes: [{ at: .7, h: .045, color: '#1c1f21' }] },
   cruise_silver:  { name: 'Серебристый', lower: '#a3a8ab', pillars: '#a3a8ab', roof: '#b0b5b8', bumper: '#a3a8ab', stripes: [{ at: .7, h: .045, color: '#1c1f21' }] },
   mostrans:       { name: 'Московский транспорт', lower: '#2f9fe6', pillars: '#2f9fe6', roof: '#2f9fe6', bumper: '#2487c6', stripes: [], pattern: 'swoosh', wave: true, accent: '#1b7fc4', accent2: '#d9f0fc', text: 'московский транспорт', textColor: '#ffffff' },
@@ -405,8 +408,15 @@ const STOPS = {
   lug:     { name: 'Луговая', a: [3, 4], b: [4, 4], t: .5 },
   aero:    { name: 'Аэропорт Заречный', end: 'Аэропорт', a: [5, 3], b: [6, 3], t: .5 },
   // стоянки на трассе между городами: заправка, кафе, пассажиры выходят размяться
-  rest1:   { name: 'Стоянка «Берёзки»', a: [4, 0], b: [5, 0], t: .5, rest: true },
-  rest2:   { name: 'Стоянка «Ромашка»', a: [5, 0], b: [4, 0], t: .5, rest: true }
+  rest1:   { name: 'Стоянка «Берёзки»', a: [4, 0], b: [5, 0], t: .33173, rest: true, back: 30, park: 'park3' },
+  rest2:   { name: 'Стоянка «Ромашка»', a: [5, 0], b: [4, 0], t: .66826, rest: true, back: 30, park: 'park4' },
+  /* Трасса и деревня Журавлёвка, маршрут 102. Доли считаются от Северного, в обратную сторону от Заречного */
+  sosn:  { name: 'Сосновка', a: [4, 0], b: [5, 0], t: 1480 / 2997 }, sosn2: { name: 'Сосновка', of: 'sosn', a: [5, 0], b: [4, 0], t: 1 - 1330 / 2997 },
+  povo:  { name: 'Поворот на Журавлёвку', a: [4, 0], b: [5, 0], t: 1800 / 2997 }, povo2: { name: 'Поворот на Журавлёвку', of: 'povo', a: [5, 0], b: [4, 0], t: 1 - 1800 / 2997 },
+  lugov: { name: 'Опушка', a: [4, 0], b: [5, 0], t: 2900 / 2997 }, lugov2: { name: 'Опушка', of: 'lugov', a: [5, 0], b: [4, 0], t: 1 - 2900 / 2997 },
+  okol:  { name: 'Околица', a: [30, 2], b: [30, 3], t: 60 / 434 }, okol2: { name: 'Околица', of: 'okol', a: [30, 3], b: [30, 2], t: 1 - 60 / 434 },
+  magaz: { name: 'Магазин', a: [30, 2], b: [30, 3], t: 215 / 434 }, magaz2: { name: 'Магазин', of: 'magaz', a: [30, 3], b: [30, 2], t: 1 - 215 / 434 },
+  zhur:  { name: 'Журавлёвка', a: [30, 2], b: [30, 3], t: 385 / 434 }
 };
 /* Площадки в стороне от улицы: дворы, завод, автовокзал, АЗС. Въезд и выезд с ребра a→b, t — середина. off у точки — полоса внутри, метры от оси улицы */
 const PADS = {
@@ -414,18 +424,18 @@ const PADS = {
   zA: { kind: 'yard', a: [5, 1], b: [5, 2], t: .5 }, zB: { kind: 'yard', a: [7, 2], b: [7, 1], t: .5 },
   plant: { kind: 'plant', a: [0, 1], b: [0, 2], t: .5 }, term: { kind: 'term', a: [1, 3], b: [0, 3], t: .5 },
   az1: { kind: 'fuel', a: [2, 3], b: [1, 3], t: .5 }, az2: { kind: 'fuel', a: [0, 0], b: [0, 1], t: .5 }, az3: { kind: 'fuel', a: [5, 0], b: [5, 1], t: .5 },
-  az4: { kind: 'fuel', a: [4, 0], b: [5, 0], t: .54 }, az5: { kind: 'fuel', a: [5, 0], b: [4, 0], t: .54 }
+  az4: { kind: 'fuel', a: [4, 0], b: [5, 0], t: .35829 }, az5: { kind: 'fuel', a: [5, 0], b: [4, 0], t: .69482 }
 };
 /* Остановки напротив: та же улица, другая сторона. У рынка напротив завод, у него своя остановка на площади */
-for (const id of Object.keys(STOPS)) { const s = STOPS[id]; if (!s.rest && !s.pad && id !== 'market' && id !== 'depot2') STOPS[id + '2'] = { name: s.name, a: s.b, b: s.a, t: id === 'lenina' ? .2 : .5, of: id }; }
+for (const id of Object.keys(STOPS)) { const s = STOPS[id]; if (!s.rest && !s.pad && !s.of && !STOPS[id + '2'] && id !== 'zhur' && id !== 'market' && id !== 'depot2') STOPS[id + '2'] = { name: s.name, a: s.b, b: s.a, t: id === 'lenina' ? .2 : .5, of: id }; }
 const ROUTES = {
   1: { num: '1', name: 'Кольцевой', note: '8 остановок, только правые повороты', stops: ['market', 'gagarin', 'school', 'post', 'mira', 'cherem', 'station', 'depot'], ends: ['mira', 'depot'], plat: 1 },
-  3: { num: '3', name: 'Завод — Вокзал', note: '9 остановок, против часовой стрелки', stops: ['depot2', 'station2', 'cherem2', 'mira2', 'hosp2', 'post2', 'school2', 'gagarin2', 'zavod'], ends: ['zavod', 'station2'] },
   7: { num: '7', name: 'Центр', note: '6 остановок, малое кольцо', stops: ['lenina', 'school', 'post', 'theatre', 'mall', 'park'], ends: ['theatre', 'lenina'] },
   12: { num: '12', name: 'Вокзал — Садовая', note: '4 остановки, два железнодорожных переезда', stops: ['station', 'depot', 'sad', 'lug'], ends: ['sad', 'station'], plat: 3 },
-  20: { num: '20', name: 'Аэроэкспресс', note: 'Северный вокзал — Аэропорт, трасса и переезд', stops: ['station', 'depot', 'aero', 'zbus'], ends: ['aero', 'station'], k: 2, prize: 2200, plat: 4 },
+  20: { num: '20', name: 'Аэроэкспресс', note: 'Северный вокзал — Аэропорт, трасса и переезд', stops: ['station', 'depot', 'mira2', 'aero', 'zbus'], ends: ['aero', 'station'], k: 2, prize: 2200, plat: 4 },
   24: { num: '24', name: 'Рынок — Больница', note: '7 остановок, есть левые повороты', stops: ['market', 'victory', 'cinema', 'hosp', 'mira', 'univer', 'depot'], ends: ['hosp', 'market'], plat: 2 },
-  101: { num: '101', name: 'Северный — Заречный', note: 'трасса 120 км/ч, стоянка в пути', stops: ['station', 'depot', 'hosp', 'rest1', 'zar', 'zbus', 'zplat', 'rest2', 'mira', 'cherem'], ends: ['zbus', 'station'], k: 2, prize: 2400, plat: 4 }
+  101: { num: '101', name: 'Северный — Заречный', note: 'трасса 120 км/ч, стоянка в пути', stops: ['station', 'depot', 'mira2', 'rest1', 'zar', 'zbus', 'zplat', 'rest2', 'mira', 'cherem'], ends: ['zbus', 'station'], k: 2, prize: 2400, plat: 4 },
+  102: { num: '102', name: 'Северный — Журавлёвка — Заречный', note: 'трасса со всеми остановками, деревня и грунтовая дорога', bus: 'golaz6228', stops: ['station', 'depot', 'mira2', 'rest1', 'sosn', 'povo', 'okol', 'magaz', 'zhur', 'magaz2', 'okol2', 'lugov', 'zar', 'zbus', 'zplat', 'lugov2', 'povo2', 'sosn2', 'rest2', 'mira', 'cherem'], ends: ['zbus', 'station'], k: 2, prize: 3200, plat: 3 }
 };
 const PLACES = {
   depot:    { name: 'Депо', a: [0, 3], b: [0, 2], t: .34 },
@@ -457,8 +467,10 @@ const PLACES = {
   rw1: { name: 'Станция Заводская', a: [0, 3], b: [1, 3], t: .5 }, rw2: { name: 'Северный вокзал, поезда', a: [2, 3], b: [3, 3], t: .5 }, rw3: { name: 'Станция Дачная', a: [5, 2], b: [6, 2], t: .5 }, rw4: { name: 'Заречный вокзал, поезда', a: [6, 2], b: [7, 2], t: .5 }, rwm: { name: 'Проспект Мира', a: [4, 0], b: [4, 1], t: .5 },
   photo: { name: 'Парк культуры', a: [2, 2], b: [1, 2], t: .5 },
   cafe: { name: 'Кафе в торговом центре', a: [3, 1], b: [3, 2], t: .5 },
-  fuel3: { name: 'Стоянка «Берёзки»', a: [4, 0], b: [5, 0], t: .5 },
-  fuel4: { name: 'Стоянка «Ромашка»', a: [5, 0], b: [4, 0], t: .5 },
+  fuel3: { name: 'Стоянка «Берёзки»', a: [4, 0], b: [5, 0], t: .33173, back: 30 },
+  /* Междугородние встают не на остановке у трассы, а на площадке заправки: пассажиры успевают сходить в магазин */
+  park3: { name: 'Стоянка «Берёзки»', pad: 'az4', off: 30, park: true }, park4: { name: 'Стоянка «Ромашка»', pad: 'az5', off: 30, park: true },
+  fuel4: { name: 'Стоянка «Ромашка»', a: [5, 0], b: [4, 0], t: .66826, back: 30 },
   zterm: { name: 'Автовокзал Заречный', a: [7, 2], b: [6, 2], t: .5 },
   tstart: { name: 'Автостанция', a: [3, 3], b: [2, 3], t: .5 },
   t1: { name: 'Театральная площадь', a: [3, 0], b: [3, 1], t: .5, tale: 'Перед вами драматический театр. По легенде, на премьеру зрителей привозили рейсовые ПАЗики.' },
@@ -548,6 +560,23 @@ const MISSIONS = {
       rear: { prof: [[.36, .06], [.75, 0], [3.14, .16]], R: .24, bow: .06, dome: .16, glass: [2.04, 2.84], gw: .98 },
       win: { w: 1.62, gap: .06, r: .05, style: 'ribbon', drop: .56 }, door: 'plug', doors: [{ z: 7.36, w: .84 }, { z: 1.7, w: .8 }], holds: [hold(3.2), hold(4.7)],
       face: 'golazcruise', tail: 'vert', mirrors: 'ear', roof: [{ t: 'ac', z: 1.2, len: 3.4, w: 1.8, h: .24 }, { t: 'hatch', z: 5.2 }], seat: '2+2', board: [2.98, 3.12] } });
+  put('golaz6228', { name: 'ГолАЗ-6228 междугородний', era: 'y2000', price: 76000, years: '2006–2013', cap: 63, vmax: 100, acc: 1.85, fuel: { tank: 400, use: 30 },
+    note: '15 метров и три оси на узлах «Скании». Самая задняя ось подруливает, поэтому длинный автобус легче вписывается в повороты.', liveries: ['white_green', 'inter_blue', 'cruise_silver'],
+    g: { w: 2.5, len: 15, wb: 7.24, more: [-1.5], fo: 2.7, skirt: .34, floor: .96, belt: 1.56, winTop: 2.58, top: 2.92, crown: .22, wheel: .5,
+      front: { prof: [[.34, .06], [.7, 0], [1.3, .02], [2.92, .2]], R: .2, bow: .07, dome: .12, glass: [1.3, 2.56], gw: 1.16 },
+      rear: { prof: [[.34, .05], [.75, 0], [2.92, .07]], R: .18, bow: .04, dome: .12, glass: [1.74, 2.5], gw: .98 },
+      win: { w: 1.5, gap: .07, r: .05, style: 'ribbon', drop: .36 }, door: 'plug', doors: [{ z: 8.78, w: .9 }, { z: 2.5, w: .9 }], holds: [hold(3.9), hold(5.4)],
+      face: 'golaz6228', tail: 'vert', mirrors: 'ear', roof: [{ t: 'ac', z: 1.8, len: 3, w: 1.8, h: .22 }, { t: 'hatch', z: 6.2 }, { t: 'hatch', z: -2.4 }], seat: '2+2', board: [2.62, 2.84] } });
+  put('megaliner', { name: 'Neoplan Megaliner', era: 'n90', price: 96000, years: '1983–2000', cap: 90, vmax: 100, acc: 1.7, fuel: { tank: 600, use: 42 },
+    note: 'Двухэтажный гигант: 15 метров в длину, 4 в высоту, 90 мест. Из четырёх осей поворачиваются три: две передние и последняя.', liveries: ['mega_blue', 'mega_red', 'mega_green'],
+    g: { w: 2.5, len: 15, wb: 7.3, more: [-1.4, 5.85], arch: .64, blank: 2.5, fo: 2.65, skirt: .34, floor: .62, belt: 1.18, winTop: 1.84, top: 2.06, crown: .01, wheel: .48,
+      front: { prof: [[.34, .12], [.62, 0], [1.02, .04], [1.94, .2], [2.06, .2]], R: .32, bow: .12, dome: .01, glass: [1.02, 1.9], gw: 1.12 },
+      rear: { prof: [[.34, .05], [.75, 0], [2.06, .05]], R: .22, bow: .05, dome: .01, glass: [1.36, 1.8], gw: .7 },
+      win: { w: 1.45, gap: .07, r: .05, style: 'ribbon', drop: .2 }, door: 'plug', doors: [{ z: 8.78, w: .86 }, { z: 2.0, w: .84 }],
+      deck: { skirt: 2.06, floor: 2.14, belt: 2.58, winTop: 3.58, top: 3.64, crown: .36, face: 'deck2', win: { w: 1.6, gap: .06, r: .05, style: 'ribbon' },
+        front: { prof: [[2.06, .2], [2.3, .25], [3.64, 1.02]], R: .32, bow: .12, dome: .5, glass: [2.34, 3.6], gw: 1.12 },
+        rear: { prof: [[2.06, .05], [2.6, .08], [3.64, .3]], R: .22, bow: .05, dome: .3, glass: [2.66, 3.4], gw: .98 } },
+      face: 'megaliner', tail: 'vert', mirrors: 'ear', roof: [{ t: 'hatch', z: 1 }, { t: 'hatch', z: 5 }], seat: '2+2', board: [1.93, 2.06] } });
   put('golazvoyage', { name: 'ГолАЗ-5251 «Вояж»', era: 'y2010', price: 82000, years: '2011–2014', cap: 60, vmax: 100, acc: 2, fuel: { tank: 380, use: 26 },
     note: '53 кресла, панорамное стекло и чёрный клин на лице. «Автобус года» 2013, позже его выпускал ЛиАЗ.', liveries: ['white_pure', 'inter_blue', 'cruise_silver'],
     g: { w: 2.5, len: 12.5, wb: 6.4, fo: 2.7, skirt: .38, floor: 1.12, belt: 1.7, winTop: 2.74, top: 2.98, crown: .22, wheel: .5,
@@ -604,6 +633,8 @@ const MISSIONS = {
   add('kamaz5299', 'Хоккейная команда', 'Команда с формой едет на вокзал, поезд ждать не будет.', T(320, 1400, 1500), [on('park', 13, 'Команда грузится'), look('mall', 'Торговый центр', 'Берут запасные клюшки', { time: 5 }), off('station', 'К поезду')], 'Команда успела на поезд', { by: 2, box: true, wear: ['#1c4a8c', '#1c4a8c', '#ffffff'], rush: 'Гони, шеф! Поезд ждать не будет!' });
   add('kamaz5299n', 'Пересменка на заводе', 'Привезите вечернюю смену с автовокзала на завод и сразу заберите дневную.', T(380, 1500, 1500), [on('term3', 12, 'Вечерняя смена'), off('factory', 'К цехам'), on('factory', 12, 'Дневная смена'), off('station2', 'К вокзалу')], 'Смены поменялись', { by: 3, hat: true });
   add('golazcruise', 'Экскурсия в два города', 'Туристы хотят увидеть всё: площадь Победы, театр и Заречный. Чемоданы в багажник (R), на трассе стоянка, и никаких рывков.', C(70, 'Впечатления', 2100, 2200, W), [on('term4', 12, 'Туристы с чемоданами', { sign: 'Экскурсия' }), look('victory', 'Площадь Победы', 'Туристы фотографируют', { flash: true }), look('theatre', 'Театр', 'Экскурсовод рассказывает', { flash: true }), rest('fuel3'), off('zbus', 'Заречный')], 'Экскурсия удалась', { bags: true });
+  add('golaz6228', 'Большая смена в Заречный', 'Две бригады завода едут работать за реку. Заберите первую у цехов, вторую на автовокзале и отвезите в Заречный. Автобус длинный, на поворотах берите шире.', T(480, 2200, 2200), [on('factory', 14, 'Первая бригада'), on('term4', 12, 'Вторая бригада', { sign: 'Заречный' }), off('zbus', 'Смена в Заречном')], 'Все на рабочих местах', { by: 2, hat: true });
+  add('megaliner', 'Фан-клуб едет на концерт', 'Фанаты заняли оба этажа и едут в Заречный на концерт любимой группы. На трассе стоянка. Автобус высокий, в поворотах не разгоняйтесь.', C(70, 'Настроение', 2400, 2500, W), [on('term4', 16, 'Фанаты садятся', { sign: 'На концерт' }), on('rw2', 12, 'Ещё фанаты'), rest('fuel3'), off('zterm', 'К концертному залу')], 'Концерт начинается', { by: 3 });
   add('golazvoyage', 'Успеть к поезду', 'Группа опаздывает на поезд, который уходит из Заречного. Заберите людей с багажом на автовокзале и на Северном вокзале и везите к Заречному вокзалу.', T(470, 2300, 2300), [on('term4', 10, 'Пассажиры с багажом', { sign: 'К поезду' }), on('rw2', 8, 'Ещё пассажиры'), off('rw4', 'К поезду')], 'Все успели на поезд', { bags: true, rush: 'Гоните! Поезд без нас уйдёт!' });
   add('aerocoach', 'Успеть на рейс', 'Пассажиры сошли с поезда на Северном вокзале, регистрация скоро закроется. Довезите их с чемоданами в аэропорт Заречный, заберите прилетевших и отвезите к поезду. На переезде ждите, пока поднимется шлагбаум.', T(400, 2500, 2500), [on('rw2', 12, 'Пассажиры с чемоданами', { sign: 'Аэропорт' }), off('aero', 'Вылет'), on('aero', 10, 'Прилетевшие', { sign: 'Вокзал' }), off('rw4', 'К поезду')], 'Никто не опоздал на рейс', { by: 2, bags: true, rush: 'Скорее! Регистрация закрывается!' });
   add('kamaz6290', 'Водород на испытаниях', 'Инженеры проверяют водоробус перед выходом на линию. Заберите их у завода, пройдите трассу и привезите в Заречный. Плавно: приборы всё записывают.', C(70, 'Точность замеров', 2300, 2400, W), [on('factory', 9, 'Инженеры с приборами'), look('fuel3', 'Замер на трассе', 'Инженеры снимают показания', { time: 8 }), off('zbus', 'Отчёт в Заречном')], 'Испытания пройдены');
@@ -672,7 +703,10 @@ for (const [id, base] of Object.entries({ s7a: 'paz3204', s7b: 'liaz5292', s7c: 
 for (const b of Object.values(BUSES)) if (!b.car && !b.mission && !b.liveryLocked && !b.g.cargo && b.liveries[0] !== 'aero') b.liveries = b.liveries.concat(b.engine === 'electric' ? ['ny_lights'] : [], ['ny_frost', 'ny_forest']);
 for (const k of ['x_paz32053', 'x_liaz5292']) MISSIONS[k].night = true; // «Развозка ночной смены» и «Ночь музеев» идут ночью
 /* Номер версии, который видно в меню. Сборка сайта сверяет его со своим */
-const VERSION = '2.5.20';
+const VERSION = '3.0.0';
+/* трасса стала длиннее на километр: на каждый проезд по ней добавлено 40–50 секунд */
+for (const [k, was, now] of [['police', 345, 390], ['rzd', 600, 700], ['x_paz672', 430, 480], ['x_paz3205', 430, 475], ['x_paz3206', 520, 570], ['x_liaz6212', 620, 720], ['x_nefaz5299', 400, 445], ['x_golaz6228', 480, 520], ['x_golazvoyage', 470, 510], ['x_aerocoach', 400, 440]]) if (MISSIONS[k].time === was) MISSIONS[k].time = now; else console.error('время миссии', k, MISSIONS[k].time);
+for (const m of Object.values(MISSIONS)) for (const s of m.steps || []) if (s.do === 'rest') s.at = { fuel3: 'park3', fuel4: 'park4' }[s.at] || s.at;
 window.CFG = { VERSION, low: s => s.replace(/^Двор: /, 'двор, '), ERAS, eraOf, NIGHT_PAY: 1.5, LIVERIES, BUSES, TABS, STOPS, ROUTES, PADS, PLATS, PLACES, MISSIONS, STO_PRICE: 14,
   START_MONEY: 2500, FULL_RANGE: 12400, FUEL_PRICE: 9, REPAIR_PRICE: 22, SPEED_LIMIT: 60, HW_LIMIT: 120,
   LIVERY_PRICE: 100, REPAINT_PRICE: 200 };

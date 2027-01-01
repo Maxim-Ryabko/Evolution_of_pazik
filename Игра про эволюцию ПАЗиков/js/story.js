@@ -327,12 +327,20 @@ function dress2(task) { const L = shows(task); props = props.filter(q => { const
 /* Новый Город без света */
 const lamps = on => { if (on === !dark) return; dark = !on; NEWCITY.setEra(CFG.ERAS[CITY.era].year, on ? CITY.E.night : 0); };
 /* ---------- Колонна ---------- Автобусы идут точно по следу игрока и появляются по одному, когда след дорастёт */
-function setTail(list) { for (const c of tail) { G.scene.remove(c.root); c.dispose(); } tail = (list || []).map(q => { const b = BUS.build(q.id, CFG.LIVERIES[q.liv || CFG.BUSES[q.id].liveries[0]]); b.setRiders(0); b.root.visible = false; b.setLights(true); G.scene.add(b.root); return b; }); trail = []; }
+function setTail(list) { untow(); for (const c of tail) { G.scene.remove(c.root); c.dispose(); } tail = (list || []).map(q => { const b = BUS.build(q.id, CFG.LIVERIES[q.liv || CFG.BUSES[q.id].liveries[0]]); b.setRiders(0); b.root.visible = false; b.setLights(true); G.scene.add(b.root); return b; }); trail = []; }
+/* Буксировочный трос с красным флажком: от «Нивы» до бампера автобуса, слегка провисает */
+let rope = null; const ROPE = 12;
+function tow(car, c) {
+  if (!rope) { rope = new T.Group(); const m = new T.MeshLambertMaterial({ color: '#e8862a' }), g = new T.CylinderGeometry(.035, .035, 1, 6); g.rotateX(Math.PI / 2); for (let i = 0; i < ROPE; i++) rope.add(new T.Mesh(g, m)); rope.flag = new T.Mesh(new T.PlaneGeometry(.34, .3), new T.MeshLambertMaterial({ color: '#d3242b', side: T.DoubleSide })); rope.add(rope.flag); G.scene.add(rope); }
+  const a = car.root.localToWorld(new T.Vector3(0, .42, car.zR)), b = c.root.localToWorld(new T.Vector3(0, .55, c.zF)), at = u => new T.Vector3().lerpVectors(a, b, u).setY(a.y + (b.y - a.y) * u - .16 * 4 * u * (1 - u)); let p = a;
+  for (let i = 0; i < ROPE; i++) { const q = at((i + 1) / ROPE), m = rope.children[i]; m.position.addVectors(p, q).multiplyScalar(.5); m.scale.z = p.distanceTo(q); m.lookAt(q); p = q; } rope.flag.position.copy(at(.5)); rope.flag.position.y -= .15; rope.flag.rotation.y = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2; rope.visible = true;
+}
+function untow() { if (!rope) return; G.scene.remove(rope); rope.children[0].geometry.dispose(); rope.flag.geometry.dispose(); rope = null; }
 function follow() {
   if (!tail.length) return; const st = G.st, b = G.bus(), sn = Math.sin(st.h), cs = Math.cos(st.h), p = { x: st.x + sn * b.zR, y: st.y || 0, z: st.z + cs * b.zR }, D = (a, c) => Math.hypot(a.x - c.x, a.z - c.z);
   if (trail.length && D(trail[trail.length - 1], p) > 12) trail = []; while (trail.length > 1 && D(p, trail[trail.length - 2]) < D(trail[trail.length - 1], trail[trail.length - 2]) + .01) trail.pop(); if (!trail.length || D(trail[trail.length - 1], p) > .5) trail.push(p); if (trail.length > 260) trail.shift();
   const at = d => { let a = p; for (let i = trail.length - 1; i >= 0; i--) { const l = D(trail[i], a); if (l >= d && l > 0) { const u = d / l, q = trail[i]; return { x: a.x + (q.x - a.x) * u, y: a.y + (q.y - a.y) * u, z: a.z + (q.z - a.z) * u }; } d -= l; a = trail[i]; } return null; };
-  let d = b.car ? 13 : 4; for (const c of tail) { const f = at(d + c.zF - c.wb), r = at(d + c.zF); if (f && r) { c.root.visible = true; c.root.position.set(r.x, r.y, r.z); c.root.rotation.y = Math.atan2(f.x - r.x, f.z - r.z); } d += c.zF - c.zR + 5; }
+  let d = b.car ? 10 : 4; for (const c of tail) { const f = at(d + c.zF - c.wb), r = at(d + c.zF); if (f && r) { c.root.visible = true; c.root.position.set(r.x, r.y, r.z); c.root.rotation.y = Math.atan2(f.x - r.x, f.z - r.z); } d += c.zF - c.zR + 5; } if (b.car && tail[0].root.visible) tow(b, tail[0]);
 }
 const RUST = { name: 'Старый 07', lower: '#94683a', pillars: '#a89c84', roof: '#9a8d76', bumper: '#6d5f52', stripes: [{ at: .3, h: .2, color: '#7a4a2a' }], text: '07', textColor: '#6b3a2c', textH: .34 };
 function putWreck(w, fresh) {
@@ -400,7 +408,7 @@ function flow(dt, t, z, task) {
   if (s.do === 'on') { if (s.wait.length && ready) { G.board(.5); s.going = (s.going || 0) + 1; G.getOn(s.wait.pop(), () => { s.going--; st.pax++; b.setRiders(st.pax); }); } if (s.wait.length || s.going) return s.load || 'Пассажиры садятся…'; }
   if (s.do === 'open') { s.open = (s.open || 0) + dt; if (s.open < 1.6) return 'Двери открыты, никого нет…'; }
   if (s.do === 'off') {
-    if (s.say && !s.said) { s.said = true; SND.say('fin'); } const keep = s.keep || 0;
+    const keep = s.keep || 0;
     if (st.pax > keep) { if (ready) { G.board(.4); st.pax--; b.setRiders(st.pax); const k = st.pax - keep, q = dress({}, s, k), w = dress(G.letOff(q.sc || 1), s, k); (s.gone = s.gone || []).push(w); } return 'Выходят…'; }
   }
   if (st.doorOpen) return 'Закройте двери: F'; if (st.door > .1) return ''; end(); return '';
@@ -416,5 +424,5 @@ function hud(task) {
   const i = clamp(task.i, 0, task.steps.length - 1), s = task.steps[i], cap = G.bus().spec.cap, H = { num: task.c.num || '07', kind: `${s.kind}, ${i + 1} из ${task.steps.length}`, name: blind() ? s.clue : place(s).name, bar: 'Пассажиры', v: G.st.pax / cap, n: G.st.pax + '/' + cap, noDoor: s.do === 'talk' };
   if (s.limit && s.max) Object.assign(H, { bar: 'Время', v: s.left / s.max, n: Math.ceil(s.left) + ' с' }); else if (task.c.parts) { const k = Math.min(task.i, task.c.parts); Object.assign(H, { bar: 'Детали', v: k / task.c.parts, n: k + '/' + task.c.parts }); } return task.ex ? EXAM.hud(task, H) : H;
 }
-window.STORY = { skip, bind(g) { G = g; }, say, cut, get quiet() { return !chatQ.length && chatT <= 0 && $('chat').hidden && !$('scene').open; }, before, prior, start, step, hud, drop, read, view, deco, blind, unlocked, num, page, follow: () => tail.filter(c => c.root.visible).flatMap(c => [0, c.wb].map(k => ({ x: c.root.position.x + Math.sin(c.root.rotation.y) * k, z: c.root.position.z + Math.cos(c.root.rotation.y) * k }))), get sagas() { return SAGAS; }, get order() { return ORDER; }, get props() { return props; }, get vars() { return V0; }, get open() { return $('scene').open; }, get wreck() { return wreck; }, target: task => place(task.steps[clamp(task.i, 0, task.steps.length - 1)]), takeNext() { const q = goNext; goNext = ''; return q; } };
+window.STORY = { skip, bind(g) { G = g; }, say, cut, get quiet() { return !chatQ.length && chatT <= 0 && $('chat').hidden && !$('scene').open; }, before, prior, start, step, hud, drop, read, view, deco, blind, unlocked, num, page, follow: () => tail.filter(c => c.root.visible).flatMap((c, i) => [0, c.wb].concat(!i && rope ? [c.zF + 3, c.zF + 7] : []).map(k => ({ x: c.root.position.x + Math.sin(c.root.rotation.y) * k, z: c.root.position.z + Math.cos(c.root.rotation.y) * k }))), get sagas() { return SAGAS; }, get order() { return ORDER; }, get props() { return props; }, get vars() { return V0; }, get open() { return $('scene').open; }, get wreck() { return wreck; }, target: task => place(task.steps[clamp(task.i, 0, task.steps.length - 1)]), takeNext() { const q = goNext; goNext = ''; return q; } };
 })();

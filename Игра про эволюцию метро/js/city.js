@@ -5,8 +5,12 @@
 const h = location.hash.match(/^#city=(.+)/); if (!h) return; let Q; try { Q = JSON.parse(decodeURIComponent(h[1])); } catch (e) { return; }
 const { TRAINS, LINES, MISSIONS } = CFG, Y = +Q.y || 2024, OLD = Y < 2000, NORTH = ['vokzal', 'pobeda', 'park', 'orbita'];
 /* Только поезда, которые уже ходили. Тип «А» к восьмидесятым сняли с линии, он остаётся ретропоездом */
-for (const k in MISSIONS) delete MISSIONS[k]; for (const id in TRAINS) if (TRAINS[id].year > Y) delete TRAINS[id]; if (Y > 1975) TRAINS.a.years = 'Ретропоезд, 1935 год';
+for (const k in MISSIONS) delete MISSIONS[k]; const YT = Y >= 2020 ? Math.max(Y, 2026) : Y; /* последняя эпоха тянется до наших дней */ for (const id in TRAINS) if (TRAINS[id].year > YT) delete TRAINS[id]; if (Y > 1975) TRAINS.a.years = 'Ретропоезд, 1935 год';
 const work = Object.keys(TRAINS).filter(k => k !== 'a').sort((a, b) => TRAINS[b].year - TRAINS[a].year), now = work.slice(0, 3), some = l => l[Math.floor(Math.random() * l.length)];
+/* Кто приедет: чаще всего разные «Москвы», каждый третий — «Номерной», чаще покрашенный, иногда «Русич», «Ока» или «Яуза». Раскраски тоже разные, прошлый поезд подряд не приходит */
+const painted = id => { const L = TRAINS[id].liveries, all = L.map((l, i) => i).filter(i => YT >= 2020 || !/20[12]\d|лет$/.test(L[i].name) && !['knit', 'card', 'new', 'retro', 'aqua', 'violet'].concat(YT < 2007 ? 'arrow' : []).includes(L[i].kind)); if (id === 'n' && YT >= 2020) return Math.random() < .25 ? 0 : some(all.filter(i => i && L[i].kind !== 'old')); return Math.random() < .55 ? 0 : some(all); };
+const mate = (not = []) => { const g = [work.filter(k => k[0] === 'm'), work.filter(k => k === 'n'), work.filter(k => /^[yro]$/.test(k))].map(l => l.filter(k => !not.includes(k))), r = Math.random(), l = [g[r < .5 ? 0 : r < .8 ? 1 : 2], g[0], g[2], g[1], work, ['a']].find(l => l.length), id = some(l); return [id, painted(id)]; };
+let was = ''; try { was = sessionStorage.getItem('metro-city-was') || ''; } catch (e) { /* без памяти */ } const mine = mate([was]); try { sessionStorage.setItem('metro-city-was', mine[0]); } catch (e) { /* без памяти */ }
 /* Ветки в обе стороны. В Светлогорске и на юге станции открылись не раньше 2000 года, до него есть только начало Речной */
 const copy = s => Object.assign({}, s, { year: NORTH.includes(s.id) || s.year >= 2000 && s.year <= Y ? s.year : 2000, known: s.known === undefined ? s.year <= Y : s.known }), src = LINES.splice(0).map(l => Object.assign({}, l, { STATIONS: l.STATIONS.map(copy) })), base = OLD ? [Object.assign({}, src[0], { STATIONS: src[0].STATIONS.slice(0, 4), GAPS: src[0].GAPS.slice(0, 3), bridge: undefined })] : src;
 const line = (l, S, G, B, idx, o) => Object.assign({}, l, { STATIONS: S.map(copy), GAPS: G.map(g => Object.assign({}, g, { a: undefined })), bridge: B, dest: l.dest, src: l, say: (t, i) => voice(l, t, idx[i], S[i]) }, o);
@@ -27,6 +31,6 @@ const ends = l => l.src.k === 'd' ? l.rev ? 'по часовой стрелке'
 const post = o => { try { parent.postMessage(Object.assign({ metro: 1 }, o), '*'); } catch (e) { /* окно уже закрыто */ } };
 /* Рейс из сюжета: поезд, станция и число перегонов заданы главой, цели считаются как в миссиях */
 const J = Q.job && TRAINS[Q.job.train] ? Object.assign({ pay: 0, goal: '' }, Q.job) : null;
-window.CITY = { Q, Y, job: J, pass: !!Q.ride || !!(J && J.rider), LINES, base, OLD, ends, enter, post, sum: 0, first: now[0] || 'a', mate: () => some(now.length ? now : ['a']), train: J ? J.train : TRAINS[Q.train] ? Q.train : some(now.length ? now : ['a']) };
+window.CITY = { Q, Y, job: J, pass: !!Q.ride || !!(J && J.rider), LINES, base, OLD, ends, enter, post, sum: 0, first: now[0] || 'a', mate, liv: TRAINS[Q.train] ? 0 : mine[1], train: J ? J.train : TRAINS[Q.train] ? Q.train : mine[0] };
 document.documentElement.classList.add('city'); if (CITY.pass) document.documentElement.classList.add('pass'); if (J) document.documentElement.classList.add('job'); addEventListener('DOMContentLoaded', () => { document.querySelector('#depot h1').textContent = 'Депо метро'; });
 })();
