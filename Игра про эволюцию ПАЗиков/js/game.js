@@ -30,7 +30,7 @@ st.doorSel = []; st.doorK = []; st.panto = 0;
 
 /* ---------- Запуск ---------- */
 function init() {
-  renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer = new T.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' }); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.debug.checkShaderErrors = !!window.DEBUG;
   scene = new T.Scene(); cam = new T.PerspectiveCamera(55, 1, .3, 1400); CITY.init(scene); COUNTRY.init(scene); seeThrough(); CITY.soiled = CITY.soil(scene); WX.init(scene); WX.set(save.weather || 'auto', true);
   const ag = new T.Shape(); ag.moveTo(-.9, -.5); ag.lineTo(0, .5); ag.lineTo(.9, -.5); ag.lineTo(.9, .05); ag.lineTo(0, 1.05); ag.lineTo(-.9, .05);
   arrows = new T.InstancedMesh(new T.ShapeGeometry(ag).rotateX(Math.PI / 2).scale(1, 1, 1), new T.MeshBasicMaterial({ color: '#ffd23a', transparent: true, opacity: .85, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }), 24); arrows.frustumCulled = false; scene.add(arrows);
@@ -45,7 +45,9 @@ function init() {
   const loop = now => { requestAnimationFrame(loop); const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; pace(raw); frame(dt); }; requestAnimationFrame(loop);
 }
 /* Слабый телефон: если кадров меньше 28 в секунду, картинка по шагам теряет чёткость, а в самом конце тени. 30 кадров — это режим экономии энергии, его не трогаем */
-let sharp = 1.75, slow = 0, slowN = 0; function pace(dt) { if (mode !== 'drive' || api.paused || METRO.on || dt > .5) { slow = slowN = 0; return; } slow += dt; if (++slowN < 60 || slow < 2) return; const f = slow / slowN; slow = slowN = 0; if (f < .036) return; COUNTRY.lite(); const top = Math.min(devicePixelRatio, sharp); if (top > 1) { sharp = Math.max(1, top - .35); renderer.setPixelRatio(sharp); resize(); } else if (f > .045 && CITY.env.sun.castShadow) CITY.env.sun.castShadow = false; }
+let sharp = 1.75, slow = 0, slowN = 0; function pace(dt) { if (mode !== 'drive' || api.paused || METRO.on || dt > .5) { slow = slowN = 0; return; } slow += dt; if (++slowN < 60 || slow < 2) return; const f = slow / slowN; slow = slowN = 0; if (f < .036) return; COUNTRY.lite(); const top = Math.min(devicePixelRatio, sharp); if (top > 1) { sharp = Math.max(1, top - .35); renderer.setPixelRatio(sharp); resize(); } else if (f > .045) shade(); }
+/* Тени гасим, не выключая их у солнца: иначе видеокарта заново собирает все раскраски, и игра замирает на секунду */
+function shade() { const S = CITY.env.sun.shadow, C = S.camera; if (!S.autoUpdate) return; C.left = C.bottom = -.01; C.right = C.top = .01; C.updateProjectionMatrix(); S.autoUpdate = false; S.needsUpdate = true; }
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); UI.resize && UI.resize(w, h); }
 function frame(dt) {
   if (METRO.on) return; // едем в метро: город ждёт
@@ -104,11 +106,13 @@ function spawn(place) { const p = CITY.point(place, CITY.laneOf(place)), back = 
 { const was = { pazcrew: 5000, pazpost: 5000, pazritual: 6000, pazmed: 7000, pazwork: 7000, pazschool: 8000, pazfire: 12000, pazmchs: 14000, pazpolice: 16000, pazwed: 18000, paztour: 20000, pazconvoy: 22000, ikarusinter: 34000, aerobus: 60000, rzdbus: 85000 }; let back = 0; for (const id in was) if (save.owned[id] && save.owned[CFG.BUSES[id].base]) { delete save.owned[id]; back += was[id]; } if (back) { save.money += back; store(); setTimeout(() => UI.toast('Вернули за автобусы для миссий: ' + rub(back), 'good'), 1500); } }
 /* Машина своя: куплена она или обычный автобус той же модели, свободный режим, учебная или её миссию уже проходили раньше */
 function owns(id) { if (CFG.BUSES[id].car) return true; const m = CFG.BUSES[id].mission; if (m && CFG.MISSIONS[m].story) return STORY.unlocked(m); return !!(save.free || save.owned[id] || save.owned[CFG.BUSES[id].base] || m && (m === 'learn' || CFG.MISSIONS[m].teach || (save.marks || {})[m])); }
+/* Раскраски готовим под заставкой: иначе первый въезд в лес или в город останавливает игру на секунду */
+function warm() { renderer.compile(scene, cam); setTimeout(() => { for (const p of renderer.info.programs) p.getUniforms(); }, 500); }
 function startLine(id, mission, how) {
   if (!mission && !how && (save.stroll || CFG.BUSES[id].car)) how = 'ride'; if (mission) how = '';
   if (!owns(id)) { if (/^story/.test(mission)) return; UI.toast(`Сначала купите ${CFG.BUSES[CFG.BUSES[id].base || id].name}`, 'bad'); return; }
   TAXI.clear(); SND.init(); const spec = CFG.BUSES[id], from = CITY.era, was = CITY.dark, first = !bus; dark = mission ? !!CFG.MISSIONS[mission].night : !!save.night; if (!mission) save.cur = id; const era = lineEra = eraFor(id); setBus(id); CITY.bayEra(era); WX.set(mission === 'learn' || mission && CFG.MISSIONS[mission].teach || mission && CFG.MISSIONS[mission].story ? 'clear' : save.weather || 'auto', true); SEASON.start(mission); st.wip = st.fan = false; run = null; spawn(CFG.PLACES.depot); leftDepot = false; clearPeople();
-  const go = () => { CITY.setEra(era, dark); COUNTRY.setEra(CFG.ERAS[era].year, dark ? 1 : 0); RAILWAY.works(!!(mission && CFG.MISSIONS[mission].works), CITY.trains); CITY.clearAround(st.x, st.z); UI.theme(era, dark); if (mission) startMission(mission); else if (how) startFree(how); else startRoute(); };
+  const go = () => { CITY.setEra(era, dark); COUNTRY.setEra(CFG.ERAS[era].year, dark ? 1 : 0); RAILWAY.works(!!(mission && CFG.MISSIONS[mission].works), CITY.trains); CITY.clearAround(st.x, st.z); UI.theme(era, dark); if (mission) startMission(mission); else if (how) startFree(how); else startRoute(); warm(); };
   mode = 'drive'; paused = false; RADIO.start(save.radio === undefined ? 0 : save.radio); document.body.dataset.mode = 'drive'; UI.closeGarage(); store();
   void spec; if (first || from !== era || was !== dark) UI.eraSplash(first ? null : from, era, go, how && 'Выходим на прогулку', mission && CFG.MISSIONS[mission].year); else go();
 }

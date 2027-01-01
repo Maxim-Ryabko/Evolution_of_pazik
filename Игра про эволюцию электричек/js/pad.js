@@ -41,7 +41,7 @@ const MAPS = {
   walk: { 1: 'KeyZ', 2: 'KeyT', 3: 'Enter', 4: 'KeyQ', 5: 'KeyE', 9: 'Escape', 11: 'KeyC', 12: 'KeyL', 13: 'KeyX', 14: 'KeyK', 15: 'KeyF' },
   ride: { 0: 'KeyF', 1: 'KeyH', 2: 'KeyX', 3: 'KeyN', 4: 'KeyA', 5: 'KeyD', 9: 'Escape', 11: 'KeyC', 12: 'KeyL', 13: 'KeyK' },
   el: { 0: 'KeyF', 1: 'KeyH', 2: 'KeyX', 3: 'Digit2', 4: 'KeyA', 5: 'KeyD', 9: 'Escape', 11: 'KeyC', 12: 'KeyL', 13: 'KeyK', 14: 'Digit1', 15: 'Digit4' },
-  metro: { 0: 'KeyF', 1: 'KeyH', 2: 'KeyX', 3: () => seenKey([['bOut', 'Enter'], ['bTr', 'KeyT'], ['bBack', 'KeyB']]) || 'Digit2', 4: 'KeyA', 5: 'KeyD', 9: 'Escape', 11: 'KeyC', 12: 'KeyO', 13: 'Digit7', 14: 'Digit1', 15: 'Digit4' }
+  metro: { 0: 'KeyF', 1: 'KeyH', 2: 'KeyX', 3: () => seenKey([['bDown', 'KeyR'], ['bOut', 'Enter'], ['bDeck', 'KeyR'], ['bSeat', 'KeyE'], ['bTr', 'KeyT'], ['bBack', 'KeyB']]) || 'Digit2', 4: 'KeyA', 5: 'KeyD', 9: 'Escape', 11: 'KeyC', 12: 'KeyO', 13: 'Digit7', 14: 'Digit1', 15: 'Digit4' }
 };
 const TRAINS = ['ride', 'el', 'metro'];
 

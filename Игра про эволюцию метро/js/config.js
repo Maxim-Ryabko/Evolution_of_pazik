@@ -35,6 +35,25 @@ const TRAINS = {
       { name: '«Музей кино» 2026', kind: 'cinema', low: '#d63a26', top: '#d63a26', line: '#ffffff', nose: '#d63a26', roof: '#b9bfc2', door: '#19191b', end: '#8f2a1e' },
       { name: '«Балет Моисеева» 2026', kind: 'dance', low: '#7d1f35', top: '#7d1f35', line: '#4f9fd6', nose: '#7d1f35', roof: '#6a2444', door: '#7a1d33', end: '#5a1426' },
       { name: 'Новогодняя открытка 2027', kind: 'card', low: '#eef3fa', top: '#8fb0dc', line: '#f5cf94', nose: '#2f55a8', roof: '#2f55a8', door: '#a9c0e2', doorLow: '#e4ecf7', end: '#2f55a8' }] },
+  /* Питерские: city — город, по нему поезда подписаны в депо и пускаются на Балтийскую линию */
+  p5: { id: 'p5', city: 'Петербург', year: 2013, style: 'p5', snd: 'm', name: '81-556 «НеВа»', years: '2011–2019', price: 18000, mult: 1.45, cars: 5, vmax: 80, acc: 1.3, brk: 1.3, cap: 320, theme: 'o', ww: 1.6, win: [1.97, 2.8], dw: 1.2, dtop: 2.94, glass: [1.6, 2.8], fr: .11, cd: [1.2, 1.66],
+    text: 'Питерский поезд, сделанный вместе с чешской «Шкодой». Большое гнутое стекло, под ним плавная дуга, сбоку по три фары столбиком. Двери уходят внутрь стены: выдвижные не помещались на станциях, где платформа закрыта.',
+    liveries: [{ name: 'Зелёная', low: '#1f7a63', top: '#e9e7da', line: '#f2f1e8', frame: '#1f7a63', chin: '#e9e7da', bump: '#1f7a63', roof: '#9fc4b4', door: '#1f7a63', end: '#1a6351' },
+      { name: 'Синяя', low: '#2a62cc', top: '#2a62cc', line: '#eef0f2', frame: '#eceef0', chin: '#2a62cc', bump: '#eceef0', roof: '#e4e7ea', door: '#2759bd', end: '#244f9f' },
+      { name: '«Белые ночи»', kind: 'night', low: '#5a6fb0', top: '#f0c9b8', line: '#f7e6d8', frame: '#54659f', chin: '#f0c9b8', bump: '#3d4c82', roof: '#8f9ccb', door: '#4c5d98', end: '#3d4c82' }] },
+  p2: { id: 'p2', city: 'Петербург', year: 2015, style: 'p2', snd: 'm', name: '81-722 «Юбилейный»', years: '2014–2021', price: 20000, mult: 1.48, cars: 5, vmax: 80, acc: 1.3, brk: 1.3, cap: 330, theme: 'o', ww: 1.6, win: [1.97, 2.8], dw: 1.25, dtop: 2.94, glass: [1.6, 2.8], fr: .11, cd: [1.3, 1.74],
+    text: 'Питерский поезд, родственник «Яузы»: кузов похож, а лицо своё. Чёрная маска во всю ширину, по краям двойные фары. Первые поезда были сине-чёрными, потом их красили под цвет линии.',
+    liveries: [{ name: 'Красная', low: '#c8281f', top: '#e6dcc6', line: '#c8281f', roof: '#8e9396', door: '#b8251d', end: '#8f1f19' },
+      { name: 'Сине-чёрная, самая первая', low: '#1f4fa8', top: '#1d2126', line: '#e9edf0', roof: '#5b6166', door: '#1c4796', end: '#16336b' },
+      { name: 'Зелёно-бежевая', low: '#1f7350', top: '#e8dfc8', line: '#1f7350', roof: '#8e9396', door: '#1c6748', end: '#185540' },
+      { name: 'Новогодняя открытка 2027', kind: 'card', low: '#2f55a8', top: '#8fb0dc', line: '#f5cf94', roof: '#2f55a8', door: '#a9c0e2', doorLow: '#e4ecf7', end: '#2f55a8' }] },
+  p7: { id: 'p7', city: 'Петербург', year: 2022, style: 'p7', snd: 'm', name: '81-725 «Балтиец»', years: 'с 2022', price: 31000, mult: 1.72, cars: 5, vmax: 80, auto: true, acc: 1.4, brk: 1.3, cap: 310, theme: 'm', ww: 1.5, win: [1.95, 2.78], dw: 1.4, dtop: 2.92, glass: [1.36, 2.8], fr: .1, cd: [1.34, 1.78],
+    text: 'Самый новый питерский поезд. Чёрное лицо в светящейся рамке, широкие двери выдвигаются наружу и едут вдоль борта. Есть автоведение. К праздникам его оклеивают рисунками города.',
+    liveries: [{ name: 'Красная', low: '#c6242c', top: '#eceeef', line: '#c6242c', roof: '#b9bfc3', door: '#3a3f44', end: '#d5d9db' },
+      { name: 'Синяя', low: '#2356b8', top: '#eceeef', line: '#2356b8', roof: '#b9bfc3', door: '#3a3f44', end: '#d5d9db' },
+      { name: 'Фиолетовая', low: '#7a3590', top: '#eceeef', line: '#7a3590', roof: '#b9bfc3', door: '#3a3f44', end: '#d5d9db' },
+      { name: '«Гравюры Петербурга»', kind: 'engr', low: '#c6242c', top: '#eceae2', line: '#2b3550', roof: '#b9bfc3', door: '#dcd9cf', end: '#d5d9db' },
+      { name: '«70 лет метро»', kind: 'jub', low: '#8c1a24', top: '#a3202b', line: '#e9c46a', roof: '#b9bfc3', door: '#8c1a24', end: '#7a1620' }] },
   m17: Object.assign({}, M, { id: 'm17', style: 'm17', ver: 2017, name: '«Москва»', model: '81-765', years: '2017', price: 21000, mult: 1.5, acc: 1.3, brk: 1.2, cap: 290, dw: 1.4, glass: [1.36, 2.84], fr: .13, cd: [1.52, 1.94],
     text: 'Первая «Москва»: сквозной проход, широкие двери, светящиеся дуги по краям маски. Есть автоведение: поезд сам разгоняется и тормозит, а двери остаются за вами.',
     liveries: [{ name: 'Фирменная', low: '#eef0f1', top: '#eef0f1', line: '#1f57ae', red: '#a62a22', roof: '#c3c8cb', edge: '#c8352c', door: '#2a62b0', end: '#d5d9db' },
@@ -122,6 +141,8 @@ const SHIFTS = {
   night: { name: 'Последний поезд', brief: 'ночь, впереди встанет состав', text: 'Поздний вечер. Где-то впереди состав встанет, следите за сигналами.', crowd: 7, dwell: 22, head: 100, pay: 2100, hold: .1, held: [2, 55], dark: true }
 };
 for (const id in TRAINS) TRAINS[id].year = TRAINS[id].year || 2000 + +id.slice(1);
+/* Кто ходит по ветке. На Балтийскую и Приморскую «Москвы» и другие московские новинки не пускаем: там питерские поезда, «Номерной» и тип «А» */
+const runs = (line, id) => !line.only || line.only.includes(id);
 /* Эпохи: заголовок заставки. Цвета окон для каждой лежат в css/style.css */
 const ERAS = { a: 'Первая линия', n: 'Голубые вагоны', o: 'Новый век', m: 'Сквозные вагоны' };
 /* ---------- МИССИИ ---------- у каждого поезда своя. stops — где стоим, shift — время суток, sh — поправки к смене.
@@ -139,7 +160,7 @@ const MISSIONS = {
   runners: { name: 'Подождите!', train: 'm26', stops: [2, 3, 4, 5], shift: 'night', sh: { held: null, crowd: 6 }, runners: 3, max: 60, pay: 3700, text: 'Это последний поезд, и на каждой станции к нему бегут трое опоздавших. Не закрывайте двери раньше времени, а потерянные секунды нагоняйте в пути.', goal: 'Дождаться всех и опоздать не больше чем на минуту' }
 };
 /* Кольцевая: проходит через станции остальных веток, круг начинается и кончается на «Новом Городе». [ветка, станция, высота] */
-LINES.push({ name: 'Кольцевая линия', to: 'Кольцевую', dest: 'Кольцевая', color: '#8a5a3c', k: 'd', bridge: [1, 6],
+LINES.push({ name: 'Кольцевая линия', to: 'Кольцевую', dest: 'Кольцевая', color: '#8a5a3c', k: 'd', from: 2014, bridge: [1, 6],
   STATIONS: [[0, 5, -5], [0, 4, 9], [0, 3, -8], [1, 2, -14], [1, 3, -20], [2, 3, -5], [2, 2, 9], [2, 1, -12], [2, 0, -14], [0, 5, -5]].map(([l, i, y]) => Object.assign({}, LINES[l].STATIONS[i], { y })),
   GAPS: [
     { len: 1060, curves: [[150, 300, 360, 1, 60]], open: 540 },
@@ -152,9 +173,43 @@ LINES.push({ name: 'Кольцевая линия', to: 'Кольцевую', de
     { len: 780, curves: [[240, 260, 400, -1, 65]] },
     { len: 860, curves: [[260, 320, 360, 1, 60]] }
   ] });
+/* Балтийская: от «Нового Города» к аэропорту. kind lift — «горизонтальный лифт»: платформа закрыта стеной, двери в ней открываются вместе с дверями поезда.
+   gate — цвета стены, дверей и рисунка над ними; glass — стена из стекла. Платформы то слева, то справа */
+LINES.push({ name: 'Балтийская линия', to: 'Балтийскую', color: '#8a3fb0', k: 'e', from: 2024, only: ['a', 'n', 'p5', 'p2', 'p7'], STATIONS: [
+    Object.assign({}, LINES[0].STATIONS[5], { y: -18 }), Object.assign({}, LINES[2].STATIONS[1], { y: -12 }),
+    { id: 'balt', name: 'Балтийская', year: 2024, kind: 'lift', side: 'R', y: -30, art: 'wave', gate: { wall: '#e3e8ec', door: '#3c4650', art: '#2c5f9c' }, text: 'Двери на платформе и морские волны' },
+    { id: 'les', name: 'Лесная', year: 2024, kind: 'lift', side: 'L', y: -24, art: 'pine', gate: { wall: '#dfe6d6', door: '#4a4f45', art: '#2f6b45' }, re: { '#dfe5ea': '#dde6d4', '#33506e': '#3f6a4c', '#c5ced6': '#b9c8b2' }, text: 'Двери на платформе и зелёный камень' },
+    { id: 'zhur', name: 'Журавлиная', year: 2024, kind: 'lift', side: 'R', y: -18, art: 'bird', gate: { wall: '#efe5d0', door: '#5a4a3a', art: '#b0622c' }, re: { '#dfe5ea': '#eee4cf', '#33506e': '#a8743c', '#c5ced6': '#d8c7a4' }, text: 'Двери на платформе и летящие журавли' },
+    { id: 'zarech', name: 'Заречная', year: 2024, kind: 'lift', side: 'L', y: -22, art: 'wave', gate: { wall: '#e9dfe2', door: '#4a3c44', art: '#a03a4c' }, re: { '#dfe5ea': '#ece2e4', '#33506e': '#8c3a4a', '#c5ced6': '#d4bfc4' }, text: 'Двери на платформе и красный гранит' },
+    { id: 'aero', name: 'Аэропорт', year: 2024, kind: 'lift', side: 'R', y: -12, art: 'plane', gate: { wall: '#dfe7ec', door: '#9fb3bd', art: '#8a3fb0', glass: true }, re: { '#33506e': '#6d3a8c', '#c5ced6': '#cfc4d8' }, text: 'Стеклянные двери и самолёты' }
+  ], GAPS: [
+    { len: 860, curves: [[240, 300, 360, -1, 60]] },
+    { len: 980, curves: [[170, 260, 380, 1, 60], [560, 220, 420, -1, 65]] },
+    { len: 1040, curves: [[300, 320, 450, -1, 70]] },
+    { len: 1080, curves: [[220, 240, 420, 1, 65], [620, 240, 450, -1, 70]] },
+    { len: 940, curves: [[280, 300, 380, 1, 60]] },
+    { len: 820, curves: [[200, 320, 340, 1, 55]] }
+  ] });
+/* Приморская: от «Парусной» к аэропорту, три станции на улице. kind yard — открытая платформа с навесами, land — что вокруг: river, field, air */
+LINES.push({ name: 'Приморская линия', to: 'Приморскую', color: '#d6336c', k: 'f', from: 2024, only: LINES[4].only, bridge: [1, 4], STATIONS: [
+    Object.assign({}, LINES[1].STATIONS[5]),
+    { id: 'ostrov', name: 'Острова', year: 2024, kind: 'yard', land: 'river', side: 'R', y: 9, text: 'Открытая платформа на мосту, вокруг острова' },
+    Object.assign({}, LINES[2].STATIONS[5]),
+    { id: 'nochi', name: 'Белые ночи', year: 2024, kind: 'lift', side: 'L', y: -24, art: 'bridge', gate: { wall: '#f3ddd2', door: '#4a5480', art: '#5a68a8' }, re: { '#dfe5ea': '#f1dcd3', '#33506e': '#5a68a8', '#c5ced6': '#e8b9a6' }, text: 'Двери на платформе и разводные мосты' },
+    { id: 'veter', name: 'Ветряная', year: 2024, kind: 'yard', land: 'field', side: 'R', y: 2, re: { '#d6336c': '#3f8a5c', '#f4f6f7': '#e9dcc0', '#5d6b75': '#8a6a48' }, text: 'Открытая платформа в поле среди ветряков' },
+    { id: 'vzlet', name: 'Взлётная', year: 2024, kind: 'cosmic', deck: true, side: 'R', y: -16, re: { '#8f9bad': '#dde7ee', '#1c2a5e': '#a9d4f0', '#182352': '#8cc4ea', '#141d47': '#6fb1e2', '#111940': '#569fd8', '#e2b04a': '#f4f8fb', '#2a3a78': '#2f6fd0', '#26345f': '#2f6fd0' }, text: 'Небо на своде, наверху смотровая площадка' },
+    Object.assign({}, LINES[4].STATIONS[6])
+  ], GAPS: [
+    { len: 1060, curves: [[150, 300, 360, 1, 60]], open: 540 },
+    { len: 900, curves: [[300, 260, 340, -1, 55]], openEnd: 130 },
+    { len: 920, curves: [[260, 320, 400, 1, 65]] },
+    { len: 1060, curves: [[150, 300, 420, -1, 65]], open: 540 },
+    { len: 1300, curves: [[330, 300, 450, 1, 70]], openEnd: 130 },
+    { len: 900, curves: [[290, 300, 360, -1, 60]] }
+  ] });
 /* Куда можно пересесть со станции name: ветка и номер станции на ней. С конечной ехать дальше некуда, поэтому её не предлагаем */
 const change = (line, name) => { for (const l of LINES) if (l !== line) { const i = l.STATIONS.findIndex(s => s.name === name); if (i >= 0) return { line: l, n: LINES.indexOf(l), i, go: i < l.STATIONS.length - 1 }; } return null; };
 /* Номер версии, который видно в меню. Сборка сайта сверяет его со своим */
-const VERSION = '3.0.0';
-window.CFG = { VERSION, change, MISSIONS, ERAS, TRAINS, LINES, PLAT, HEAD, TAIL, SHIFTS };
+const VERSION = '3.0.1';
+window.CFG = { VERSION, change, MISSIONS, ERAS, TRAINS, LINES, PLAT, HEAD, TAIL, SHIFTS, runs };
 })();

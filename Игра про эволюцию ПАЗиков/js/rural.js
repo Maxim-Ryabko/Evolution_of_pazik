@@ -78,7 +78,7 @@ function build(o) {
   for (const [n, w] of [['из города', 1], ['из Заречного', -1]]) { const q = RP(n); if (q) for (const p of q.pts) { const e = near(p.x, p.z), l = e.l; if (l < 22) continue; put('exit', hw(e.s, w, (9 + l - 5.5) / 2 + .6), 3.2, 1.5, Math.max(g0, hy(e.s) * .5)); break; } }
   /* в деревне: справа по ходу, перед поворотом на грунт. Для тех, кто выезжает, — конец деревни */
   const back = (s, off) => { const p = A.at(s, -off); p.h += Math.PI; return p; };
-  put('in', A.at(A.L - 50, 7), 2.6, 1.9); put('out', back(A.L - 50, 7), 2.6, 1.9);
+  const gate = o.enter ? A.find(o.enter.x, o.enter.z).s : A.L - 50; /* со второй улицей въезд — до перекрёстка */ put('in', A.at(gate, 7), 2.6, 1.9); put('out', back(gate, 7), 2.6, 1.9);
   /* на выезде: перед съездом в город — куда какой город, за мостом в торце дороги — налево в Заречный */
   { const q = RP('в город'); if (q) put('fork', back(A.find(q.pts[0].x, q.pts[0].z).s + 42, 7.3), 3.2, 1.7); }
   if (RP('в Заречный')) { const p = A.at(0), x = p.x - Math.sin(p.h) * 7, z = p.z - Math.cos(p.h) * 7; put('left', { x, z, h: p.h + Math.PI }, 2.8, 1.5); }
@@ -86,8 +86,11 @@ function build(o) {
   {
     const off = (f, m) => Object.assign(m, { polygonOffset: true, polygonOffsetFactor: f, polygonOffsetUnits: f * 2 }), dm = off(-2, new T.MeshLambertMaterial({ map: dirtTex() })), d2 = off(-3, new T.MeshLambertMaterial({ map: dm.map }));
     own(strip(K, K.L - (ring.r0 + ring.r1) / 2, y + .012), dm); own(annulus(ring, y + .016), d2);
+    /* вторая улица с переулком и карманы у остановок */
+    const K2 = o.dirt2 && o.dirt2.length > 1 && track(o.dirt2); if (K2) own(strip(K2, K2.L - (ring.r0 + ring.r1) / 2 + 9, y + .012), dm);
+    for (const t of o.stops || []) if (t.bay) { const p = [], u = [], ix = [], N = [[-23, 0], [-13, 1], [-4, 1], [4, 1], [13, 1], [23, 0]]; N.forEach(([m, k], i) => { for (const v of [0, 1]) { const q = K.at(t.s + m, t.side * (3.4 + (t.bay + .1) * k * v)); p.push(q.x, y + .014, q.z); u.push(k * v * .486, m / 14); } if (i) { const e = (i - 1) * 2; if (t.side > 0) ix.push(e, e + 1, e + 2, e + 1, e + 3, e + 2); else ix.push(e, e + 2, e + 1, e + 1, e + 2, e + 3); } }); own(geo(p, u, ix), d2); }
     /* лужи в колеях и тёмная грязь вокруг них */
-    const r = rng(2026), mud = new Batch(), wet = new Batch(), W = [-2.82, -1.16, 1.16, 2.82]; for (let s = 22; s < K.L - ring.r1 - 8; s += 17 + r() * 20) { const p = K.at(s, W[Math.floor(r() * 4)]), w = .26 + r() * .2, l = .9 + r() * 1.5; pool(mud, p.x, p.z, p.h, w * 1.45, l * 1.25, y + .02, DIRT[2], r); pool(wet, p.x, p.z, p.h, w, l, y + .026, '#7f93a0', r); }
+    const r = rng(2026), mud = new Batch(), wet = new Batch(), W = [-2.82, -1.16, 1.16, 2.82]; if (K2) { const r2 = rng(2027); for (let s = 18; s < K2.L - 26; s += 19 + r2() * 22) { const p = K2.at(s, W[Math.floor(r2() * 4)]), w = .26 + r2() * .2, l = .9 + r2() * 1.5; pool(mud, p.x, p.z, p.h, w * 1.45, l * 1.25, y + .02, DIRT[2], r2); pool(wet, p.x, p.z, p.h, w, l, y + .026, '#7f93a0', r2); } } for (let s = 22; s < K.L - ring.r1 - 8; s += 17 + r() * 20) { const p = K.at(s, W[Math.floor(r() * 4)]), w = .26 + r() * .2, l = .9 + r() * 1.5; pool(mud, p.x, p.z, p.h, w * 1.45, l * 1.25, y + .02, DIRT[2], r); pool(wet, p.x, p.z, p.h, w, l, y + .026, '#7f93a0', r); }
     for (const a of [.7, 2.4, 4.4]) { const q = ring.r0 + 2.2 + r() * 5, x = ring.x + Math.cos(a) * q, z = ring.z + Math.sin(a) * q; pool(mud, x, z, -a, .75, 1.9, y + .024, DIRT[2], r); pool(wet, x, z, -a, .5, 1.45, y + .03, '#7f93a0', r); }
     own(mud.geo(), off(-4, new T.MeshLambertMaterial({ vertexColors: true }))); own(wet.geo(), off(-5, new T.MeshPhongMaterial({ vertexColors: true, specular: 0xbfd0da, shininess: 90 })));
     /* островок: травяной холмик, белёные камни по краю, берёза и клумба */

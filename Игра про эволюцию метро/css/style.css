@@ -165,7 +165,7 @@ button:disabled{opacity:.55;cursor:default}button.off{text-decoration:line-throu
 #bTr{grid-column:1/-1}@media (max-width:760px) and (min-height:521px),(max-width:520px) and (orientation:portrait){body:not(.mis) #hint{margin-top:16px}}@media (max-height:520px) and (orientation:landscape){.info{bottom:117px}}
 
 /* Метро открыто из автобусной игры: лишнее спрятано; .pass — едем пассажиром */
-.city .solo,.city #dMoney,.city .full,.city.pass .lever,.city.pass .info,.city.pass .dash,.city.pass #money,.city.pass .acts [data-act]:not(#bOut):not(#bTr){display:none!important}.city.pass #hint{display:none}#bOut{background:var(--acc);color:var(--on)}
+.city .solo,.city #dMoney,.city .full,.city.pass .lever,.city.pass .info,.city.pass .dash,.city.pass #money,.city.pass .acts [data-act]:not(#bOut):not(#bTr):not(#bDeck):not(#bSeat){display:none!important}.city.pass #hint{display:none}#bOut{background:var(--acc);color:var(--on)}
 html:not(.city) #tTown{display:none}
 
 #toasts .talk{background:#f3ecd8;color:#23272a;max-width:min(560px,86vw);line-height:1.3}#toasts .talk b{color:#a8322a;margin-right:4px}.city.job #bTr{display:none!important}
@@ -199,3 +199,12 @@ body{--sl:max(8px,calc(env(safe-area-inset-left) - 12px));--sr:max(8px,calc(env(
 /* «Читы» на компьютере открываются клавишами Shift + C или L3 + R3 на геймпаде, кнопка нужна только на телефоне */
 @media (hover:hover) and (pointer:fine){.tools :is(#tCheat,[data-act=cheats]){display:none}}
 .tools label[hidden]{display:none}
+
+#list h3{margin:6px 0 0;font:700 15px/1.2 var(--head);color:#fff;text-shadow:0 1px 3px #000a}#list h3:first-child{margin-top:0}@media (max-width:760px) and (min-height:521px){#list h3{align-self:center;flex:none;margin:0 2px}}
+
+/* Кружок для ходьбы по вагону: только на телефоне и только пассажиру */
+#walk{display:none}@media (pointer:coarse){.city.pass #walk,.deck #walk{display:grid;place-items:center;position:absolute;left:calc(var(--sl) + 6px);bottom:calc(var(--sb) + 10px);width:116px;height:116px;border-radius:50%;background:rgba(20,26,32,.42);border:2px solid rgba(255,255,255,.45);touch-action:none;pointer-events:auto}#walk i{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.75);pointer-events:none}}
+
+/* смотровая площадка: на экране только кнопка вниз и кружок для ходьбы */
+#bDeck,#bDown{background:var(--acc);color:var(--on);font-weight:700}#bDeck{grid-column:1/-1}#bDeck[hidden],#bDown{display:none}.deck #bDown{display:block;position:absolute;right:calc(var(--sr,0px) + 14px);bottom:calc(var(--sb) + 14px);min-height:48px;padding:0 18px;border:0;border-radius:10px;pointer-events:auto;z-index:3}.deck #hud>*:not(#bDown):not(#walk):not(#toasts){display:none!important}
+#bSeat{grid-column:1/-1}#bSeat[hidden]{display:none}

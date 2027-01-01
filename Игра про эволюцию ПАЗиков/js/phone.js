@@ -1,4 +1,4 @@
-/* Телефон дяди Вани: рабочий стол с обоями, «Еда», «Такси», «Дом», «Звонок». С 2011 года, раньше был кнопочный.
+/* Телефон дяди Вани: рабочий стол с обоями, «Еда», «Такси», «Транспорт», «Дом», «Звонок». С 2011 года, раньше был кнопочный.
    Обои рисует pet.js (пёс, когда он появился в сюжете), дом берётся из home.js */
 (() => {
 'use strict';
@@ -22,10 +22,12 @@ function open(page = 'home') {
 }
 const row = (n, t, s, f, o = {}) => { const b = el('button', 'prow' + (o.main ? ' main' : '')); b.append(el('b', '', t)); if (s) b.append(el('small', '', s)); if (o.off) b.disabled = true; b.onclick = () => { if (!o.stay) dlg.close(); f(); }; n.append(b); return b; };
 const ICON = { maps: ['Карты', '#e8eee0', '<path d="M6 34L42 20M18 6l10 38" stroke="#9db6c9" stroke-width="6" fill="none"/><path d="M24 38c-7-9-11-13-11-19a11 11 0 0122 0c0 6-4 10-11 19z" fill="#d8321f"/><circle cx="24" cy="19" r="4" fill="#fff"/>'], food: ['Еда', '#ffd23a', '<path d="M9 17h30l-3 22H12z"/><path d="M17 17c0-10 14-10 14 0" fill="none" stroke="#1c1c1c" stroke-width="3"/>'], taxi: ['Такси', '#f4f4f2', '<path d="M8 28l5-11h22l5 11v10H8z" fill="#f7b500"/><path d="M15 20h18l3 8H12z" fill="#22353d"/><circle cx="15" cy="38" r="4"/><circle cx="33" cy="38" r="4"/><path d="M19 11h10v5H19z"/>'], home: ['Дом', '#4f8f63', '<path d="M8 25L24 10l16 15v15H8z" fill="#fff"/><path d="M20 28h8v12h-8z" fill="#4f8f63"/>'], call: ['Звонок', '#2d9d57', '<path d="M14 9l6 8-4 5c2 5 5 8 10 10l5-4 8 6c0 5-4 7-8 6C18 37 11 30 8 17c0-4 2-7 6-8z" fill="#fff"/>'] };
+ICON.transport = TRANSPORT.icon;
 const PAGES = {
+  transport: n => TRANSPORT.page(n),
   home(n) {
     const w = el('div', 'pwid'), o = +S().odo || 0, left = 2000 - (+S().odoTaxi || 0) % 2000, onTaxi = !!TAXI.shift; w.append(el('small', '', 'Пробег за рулём'), el('b', '', (o / 1000).toFixed(1).replace('.', ',') + ' км'), el('small', '', onTaxi ? `Такси: ещё ${km(left)}, и придёт 10 ₽` : 'В такси за каждые 2 км платят 10 ₽')); const g = el('div', 'papps');
-    for (const k of ['food', 'taxi', 'maps', 'home', 'call']) { if (k === 'home' && !house() || k === 'call' && !WALK.on) continue; const [t, col, svg] = ICON[k], b = el('button', 'papp'), i = el('i'); i.style.background = col; i.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${svg}</svg>`; b.append(i, el('span', '', t)); if (k === 'food' && food) b.append(el('em', '', '1')); b.onclick = () => { if (k === 'call') { dlg.close(); WALK.dial(); } else if (k === 'maps' && canNav()) TAXI.mapDlg(p => setGoal(p), true); else open(k === 'home' ? 'house' : k); }; g.append(b); } n.append(w, g);
+    for (const k of ['food', 'taxi', 'transport', 'maps', 'home', 'call']) { if (k === 'home' && !house() || k === 'call' && !WALK.on) continue; const [t, col, svg] = ICON[k], b = el('button', 'papp'), i = el('i'); i.style.background = col; i.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${svg}</svg>`; b.append(i, el('span', '', t)); if (k === 'food' && food) b.append(el('em', '', '1')); b.onclick = () => { if (k === 'call') { dlg.close(); WALK.dial(); } else if (k === 'maps' && canNav()) TAXI.mapDlg(p => setGoal(p), true); else open(k === 'home' ? 'house' : k); }; g.append(b); } n.append(w, g);
   },
   food(n) {
     n.append(el('h2', '', 'Еда')); if (!free()) { n.append(el('p', '', 'Заказы работают в «Прогулке». На смене Ваня ест бутерброд.')); return; }

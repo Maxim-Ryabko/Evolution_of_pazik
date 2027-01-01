@@ -1,5 +1,5 @@
 /* Метро в городе: павильоны станций у дорог, депо в Северном и окно, в котором едет само метро (соседняя игра «Эволюция метро»).
-   До 2000 года открыты депо и четыре станции Речной линии, потом все. S — где стоит павильон: улица a→b, метры вдоль неё, сторона (1 — справа). */
+   До 2000 года открыты депо и четыре станции Речной линии, потом все; Кольцевая с 2014 года. S — где стоит павильон: улица a→b, метры вдоль неё, сторона (1 — справа). */
 (function () {
 'use strict';
 const T = THREE, { Batch, tex, fitText, clamp } = KIT, $ = id => document.getElementById(id), HOME = '../Игра про эволюцию метро/index.html';
@@ -10,7 +10,9 @@ const S = {
   sever: ['Северный вокзал', [2, 3], [3, 3], 26, 1], kniga: ['Библиотека', [10, 3], [11, 3], 32, -1], bereg: ['Набережная', [8, 3], [8, 4], 90, 1], zvezda: ['Обсерватория', [16, 0], [17, 0], 130, 1], lab: ['Лаборатория', [8, 4], [8, 5], 54, 1], polar: ['Полярная', [12, 4], [12, 5], 54, -1]
 };
 /* Ветки в том же порядке, что в игре про метро: у каждой номер 2n туда и 2n + 1 обратно */
-const LINES = [['Речная', '#1f9d7a', ['vokzal', 'pobeda', 'park', 'orbita', 'most', 'gorod']], ['Садовая', '#e0782a', ['sad', 'mozaika', 'zavod', 'yantar', 'stadion', 'parus']], ['Северная', '#2f6fd0', ['sever', 'kniga', 'bereg', 'zvezda', 'lab', 'polar']], ['Кольцевая', '#8a5a3c', ['gorod', 'most', 'orbita', 'zavod', 'yantar', 'zvezda', 'bereg', 'kniga', 'sever'], true]];
+const LINES = [['Речная', '#1f9d7a', ['vokzal', 'pobeda', 'park', 'orbita', 'most', 'gorod']], ['Садовая', '#e0782a', ['sad', 'mozaika', 'zavod', 'yantar', 'stadion', 'parus']], ['Северная', '#2f6fd0', ['sever', 'kniga', 'bereg', 'zvezda', 'lab', 'polar']], ['Кольцевая', '#8a5a3c', ['gorod', 'most', 'orbita', 'zavod', 'yantar', 'zvezda', 'bereg', 'kniga', 'sever'], true, 2014]];
+/* Кольцевую построили к 2014 году, раньше на неё не сесть и на схемах её нет */
+const built = l => (l[4] || 0) <= CFG.ERAS[CITY.era].year;
 const OLD = ['vokzal', 'pobeda', 'park', 'orbita'], GLASS = ['most', 'gorod', 'stadion', 'parus', 'bereg', 'zvezda', 'lab', 'polar', 'yantar'], isOpen = id => id === 'depot' || CITY.open || OLD.includes(id);
 const DEPOT = { x: -289, z: -186, w: 44, d: 28, h: 9.4 }, at = {}; // at — точка у двери: x, z и куда смотрит выходящий
 let neu, frame = null, G = null, wait = 0, cd = 0;
@@ -63,7 +65,7 @@ const el = (t, c, x) => { const n = document.createElement(t); if (c) n.classNam
 function enter() {
   const id = near(); if (!id) return false; SND.init(); if (id === 'depot') { ride({}); return true; }
   const d = $('metro'); d.textContent = ''; d.append(el('h2', '', `Метро «${S[id][0]}»`), el('p', '', 'Куда поедем? Выйти в город можно на любой станции.')); const L = el('div', 'mways');
-  LINES.forEach((l, n) => { let ids = l[2]; if (!CITY.open) { if (n) return; ids = OLD; } const i = ids.indexOf(id), m = ids.length; if (i < 0) return;
+  LINES.forEach((l, n) => { let ids = l[2]; if (!built(l)) return; if (!CITY.open) { if (n) return; ids = OLD; } const i = ids.indexOf(id), m = ids.length; if (i < 0) return;
     for (const r of [0, 1]) { const next = l[3] ? ids[(i + (r ? m - 1 : 1)) % m] : ids[i + (r ? -1 : 1)]; if (!next) continue; const b = el('button'), dot = el('i'); dot.style.background = l[1]; b.append(dot, el('b', '', l[3] ? `${l[0]} линия, по кругу` : `${l[0]} линия до «${S[ids[r ? 0 : m - 1]][0]}»`), el('small', '', `Следующая: «${S[next][0]}»`)); b.onclick = () => { d.close(); ride({ ride: 1, line: n * 2 + r, from: id }); }; L.append(b); } });
   const row = el('div', 'mrow'), x = el('button', '', 'Остаться в городе'); x.onclick = () => d.close(); row.append(x); if (Math.hypot(GAME.st.x - WALK.pos.x, GAME.st.z - WALK.pos.z) > 60) { const b = el('button', '', GAME.bus.car ? 'Вернуться к машине' : 'Вернуться к автобусу'); b.onclick = () => { d.close(); toBus(); }; row.append(b); } d.append(L, row); d.showModal(); return true;
 }
@@ -83,5 +85,5 @@ addEventListener('message', e => {
   if (jobEnd) { const f = jobEnd; jobEnd = null; quit(); f(e.data.job || { skip: true }); return; }
   const id = S[e.data.out] && isOpen(e.data.out) ? e.data.out : 'depot', sum = clamp(Math.round(+e.data.sum || 0), 0, 1e5); quit(); place(id); const car = GAME.carTo(true); if (sum) { GAME.save.money += sum; GAME.store(); SND.coin(); UI.toast(`Заработано в метро: +${sum.toLocaleString('ru-RU')} ₽${car ? '. ' + car : ''}`, 'good'); } else if (id !== 'depot') UI.toast(`Вы вышли на станции «${S[id][0]}»${car ? '. ' + car : ''}`);
 });
-window.METRO = { S, LINES, OLD, DEPOT, at, build, setEra, keep, near, hint, enter, place, ride, job, isOpen, get on() { return !!frame; }, get win() { return frame; } };
+window.METRO = { S, get LINES() { return LINES.filter(built); }, OLD, DEPOT, at, build, setEra, keep, near, hint, enter, place, ride, job, isOpen, get on() { return !!frame; }, get win() { return frame; } };
 })();
