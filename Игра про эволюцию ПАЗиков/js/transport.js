@@ -40,7 +40,7 @@ function simp(P, e) { /* убрать лишние точки */ if (P.length < 
 let net = null, netOf = '';
 function bus() {
   const year = CFG.ERAS[CITY.era].year, key = CITY.era + Object.keys(CFG.ROUTES); if (net && netOf === key) return net.L; netOf = key; let spare = 0; const T = id => CFG.STOPS[id], name = id => T(id).name || T(T(id).of).name;
-  const L = Object.values(CFG.ROUTES).filter(r => (r.since || 0) <= year).map(r => {
+  const L = Object.values(CFG.ROUTES).filter(r => !r.metro && (r.since || 0) <= year).map(r => {
     const S = new Map(), P = []; r.stops.forEach((id, i) => { const e = T(id), c = CITY.point(e, 0); if (!S.has(name(id))) S.set(name(id), tr(c.x, c.z)); const p = CITY.point(e, e.a[0] >= 30 ? 2 : 6), w = CITY.plan(p.x, p.z, p.h, T(r.stops[(i + 1) % r.stops.length])); if (w) for (const v of w) P.push(tr(v.x, v.z)); });
     return { n: r.num, t: r.name, q: r.num, c: COL[r.num] || MORE[spare++ % MORE.length], ring: true, s: [...S.keys()], xy: [...S].map(([n, p]) => [n, ...p]), p: simp(P, 3) };
   }).sort((a, b) => a.n - b.n);

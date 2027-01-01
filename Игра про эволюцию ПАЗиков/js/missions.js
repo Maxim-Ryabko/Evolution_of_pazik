@@ -60,7 +60,7 @@ function finish(task) {
   const m = task.m, k = m.bar === 'time' ? clamp(1.6 - task.t / m.time, .15, 1) : task.comfort / 100; G.earn(m.pay, m.done, m.quiet); const b = Math.round(m.bonus * k * (task.hazOk ? 1.1 : 1)); if (b) G.earn(b, m.bar === 'time' ? `За ${Math.round(task.t)} с, премия` : `${m.comfortName} ${Math.round(task.comfort)}%, премия`, m.quiet); drop(task); G.store(); G.again(task.kind);
 }
 function step(dt, t, z, task) {
-  const s = task.steps[task.i], m = task.m, st = G.st, b = G.bus(); if (!s) return ''; if (task.i || task.busy) task.t += dt; if (m.bar === 'time' && task.t > m.time && !task.late) { task.late = true; UI.toast('Опоздали. Доезжайте, премия будет меньше', 'bad'); } G.board(-dt);
+  const s = task.steps[task.i], m = task.m, st = G.st, b = G.bus(); if (!s) return ''; if (task.i || task.busy) task.t += dt; if (m.bar === 'time' && task.t > m.time && !task.late) { task.late = true; UI.toast(window.DEADLINE && DEADLINE.on ? 'Полной премии уже не будет, но время ещё есть' : 'Опоздали. Доезжайте, премия будет меньше', 'bad'); } G.board(-dt);
   const lim = m.limit && (G.onHw() ? m.hwLimit : m.limit); if (lim && st.pax && Math.abs(st.v) * 3.6 > lim) { task.comfort = Math.max(0, task.comfort - dt * 3); UI.hint(`Не быстрее ${lim} км/ч`, .6); }
   const cof = s.do === 'coffinIn' || s.do === 'coffinOut'; if (!cof && hatch > 0) setHatch(false, dt);
   if (!z) return task.busy ? 'Вернитесь в жёлтую зону' : ''; if (!G.stopped()) return 'Остановитесь в жёлтой зоне'; const last = task.i === task.steps.length - 1;
@@ -84,7 +84,7 @@ function step(dt, t, z, task) {
     if (s.wait.length) { if (ready) { G.board(.5); s.going = 1; G.getOn(s.wait.pop(), () => { s.going = 0; st.pax = 1; b.setRiders(1); task.pat = 1.8; }); } return 'Следующий!'; } if (st.door > .9 && !docsIn()) return 'Врачи возвращаются в автобус'; }
   if (st.doorOpen) return 'Готово. Закройте двери: F'; if (st.door > .1) return ''; if (last) finish(task); else next(task); return '';
 }
-function hud(task) { const m = task.m, s = task.steps[task.i] || task.steps[task.steps.length - 1], left = Math.max(0, m.time - task.t); return { num: m.letter, kind: s.kind + (m.count ? ` ${Math.min(task.i + 1, task.steps.length)} из ${task.steps.length}` : ''), name: P(s.at).name, info: m.bar === 'time' && G.st.pax ? `, в салоне ${G.st.pax}` : '', bar: m.bar === 'time' ? 'Время' : m.comfortName, v: m.bar === 'time' ? left / m.time : task.comfort / 100, n: m.bar === 'time' ? (left ? Math.round(left) + ' с' : 'вышло') : Math.round(task.comfort) + '%', noDoor: s.do === 'cash' || s.do === 'bank' || s.do === 'look' || s.do === 'charge' || s.do.startsWith('coffin') }; }
+function hud(task) { const m = task.m, s = task.steps[task.i] || task.steps[task.steps.length - 1], T = window.DEADLINE && DEADLINE.total(task) || m.time, left = Math.max(0, T - task.t); return { num: m.letter, kind: s.kind + (m.count ? ` ${Math.min(task.i + 1, task.steps.length)} из ${task.steps.length}` : ''), name: P(s.at).name, info: m.bar === 'time' && G.st.pax ? `, в салоне ${G.st.pax}` : '', bar: m.bar === 'time' ? 'Время' : m.comfortName, v: m.bar === 'time' ? left / T : task.comfort / 100, n: m.bar === 'time' ? (left ? Math.round(left) + ' с' : 'вышло') : Math.round(task.comfort) + '%', noDoor: s.do === 'cash' || s.do === 'bank' || s.do === 'look' || s.do === 'charge' || s.do.startsWith('coffin') }; }
 /* ---------- Сопровождение ДПС ----------
    Передняя машина держится впереди по маршруту игрока, задняя идёт по его следу. */
 let cars = [], trail = [], blinkT = 0;
