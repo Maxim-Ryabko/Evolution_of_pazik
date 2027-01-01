@@ -27,7 +27,7 @@ const PAGES = {
   transport: n => TRANSPORT.page(n),
   home(n) {
     const w = el('div', 'pwid'), o = +S().odo || 0, left = 2000 - (+S().odoTaxi || 0) % 2000, onTaxi = !!TAXI.shift; w.append(el('small', '', 'Пробег за рулём'), el('b', '', (o / 1000).toFixed(1).replace('.', ',') + ' км'), el('small', '', onTaxi ? `Такси: ещё ${km(left)}, и придёт 10 ₽` : 'В такси за каждые 2 км платят 10 ₽')); const g = el('div', 'papps');
-    for (const k of ['food', 'taxi', 'transport', 'maps', 'home', 'call']) { if (k === 'home' && !house() || k === 'call' && !WALK.on) continue; const [t, col, svg] = ICON[k], b = el('button', 'papp'), i = el('i'); i.style.background = col; i.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${svg}</svg>`; b.append(i, el('span', '', t)); if (k === 'food' && food) b.append(el('em', '', '1')); b.onclick = () => { if (k === 'call') { dlg.close(); WALK.dial(); } else if (k === 'maps' && canNav()) TAXI.mapDlg(p => setGoal(p), true); else open(k === 'home' ? 'house' : k); }; g.append(b); } n.append(w, g);
+    for (const k of WALK.on ? ['food', 'taxi', 'transport', 'maps', 'home', 'call'] : ['maps', 'taxi', 'home', 'transport', 'food']) { if (k === 'home' && !house() || k === 'call' && !WALK.on) continue; const [t, col, svg] = ICON[k], b = el('button', 'papp'), i = el('i'); i.style.background = col; i.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${svg}</svg>`; b.append(i, el('span', '', t)); if (k === 'food' && food) b.append(el('em', '', '1')); b.onclick = () => { if (k === 'call') { dlg.close(); WALK.dial(); } else if (k === 'maps' && canNav()) TAXI.mapDlg(p => setGoal(p), true); else open(k === 'home' ? 'house' : k); }; g.append(b); } n.append(w, g);
   },
   food(n) {
     n.append(el('h2', '', 'Еда')); if (!free()) { n.append(el('p', '', 'Заказы работают в «Прогулке». На смене Ваня ест бутерброд.')); return; }
@@ -108,5 +108,6 @@ const GOT = () => { const p = me(), d = Math.min(dist(goal, p), !WALK.on && goal
 function clear() { endFood(); if (goal) TAXI.beam(null); goal = null; }
 const dots = () => { const L = []; const h = house(); if (h) L.push({ x: h.x, z: h.z, c: '#4fc27a' }); if (goal && goal !== h) L.push({ x: goal.x, z: goal.z, c: '#e8352a' }); if (food && food.st !== 'bye') L.push({ x: food.x, z: food.z, c: '#ffd23a' }); return L; };
 const hud = () => goal ? { num: isHome(goal) ? '⌂' : '⚑', kind: isHome(goal) ? 'Едем домой' : WALK.on ? 'Идём к точке' : 'Навигатор', name: goal.name, info: legs && !WALK.on ? `${km(legs)}, ${turnS}` : km(dist(goal, me())) } : null;
-window.PHONE = { smart, setGoal, open, tick, clear, dots, hud, step, get goal() { return goal; }, get food() { return food; }, order };
+const nav = () => canNav() ? TAXI.mapDlg(p => setGoal(p), true) : open('maps');
+window.PHONE = { nav, smart, setGoal, open, tick, clear, dots, hud, step, get goal() { return goal; }, get food() { return food; }, order };
 })();

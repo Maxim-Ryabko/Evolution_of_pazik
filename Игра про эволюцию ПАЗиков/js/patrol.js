@@ -126,8 +126,8 @@ function hud() {
 }
 function menu() {
   if (Math.abs(GAME.st.v) > .5) { UI.hint('Сначала остановитесь', 1.4); return true; } const rows = [['Продолжить', J ? 'Вернуться за руль' : 'Просто покататься', () => {}]], d = $('taxi');
-  if (!J) rows.unshift(['Заступить на дежурство', 'Нарушители, аварии и объезды', () => {}]); else { if (J.task && !J.M) rows.push(['Пропустить вызов', 'Дежурный передаст его другому экипажу', () => { drop(); J.wait = 5; }]); rows.push([J.M ? 'Закончить миссию' : 'Закончить дежурство', J.n ? `Вызовов: ${J.n}` : 'Вызовов пока не было', () => stop()]); }
-  if (J) { dialog(J.M ? J.M.name : 'Дежурство', [], rows); return true; } d.textContent = ''; d.className = 'menu tmenu'; d.append(el('h2', '', 'Патруль')); rows.forEach(([a, b], i) => { const q = el('button'); q.append(el('b', '', a), el('small', '', b)); q.onclick = () => { d.close(); if (!i) start(); }; d.append(q); }); d.showModal(); return true;
+  if (!J) { rows.unshift(['Заступить на дежурство', 'Нарушители, аварии и объезды', () => {}]); rows.splice(1, 0, ['Построить маршрут', 'Найти улицу и дом на карте', () => TAXI.where()]); } else { if (J.task && !J.M) rows.push(['Пропустить вызов', 'Дежурный передаст его другому экипажу', () => { drop(); J.wait = 5; }]); rows.push([J.M ? 'Закончить миссию' : 'Закончить дежурство', J.n ? `Вызовов: ${J.n}` : 'Вызовов пока не было', () => stop()]); }
+  if (J) { dialog(J.M ? J.M.name : 'Дежурство', [], rows); return true; } d.textContent = ''; d.className = 'menu tmenu'; d.append(el('h2', '', 'Патруль')); rows.forEach(([a, b], i) => { const q = el('button'); q.append(el('b', '', a), el('small', '', b)); q.onclick = () => { d.close(); if (!i) start(); else if (i === 1) TAXI.where(); }; d.append(q); }); d.showModal(); return true;
 }
 {
   const A = window.TAXI, o = { tick: A.tick, target: A.target, hud: A.hud, menu: A.menu, dots: A.dots, obst: A.obst, clear: A.clear, start: A.start };

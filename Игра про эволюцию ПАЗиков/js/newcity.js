@@ -21,6 +21,7 @@ const ROUND = '10,1', RR = { in: 15, out: 33, E: 36, S: 39 };
 const mid = (a, b) => (a + b) / 2, COURT = [], AREA = [];
 for (const [i, j] of [[0, 3], [1, 3], [2, 3], [3, 3], [0, 4], [2, 4], [3, 4], [0, 0]]) { const x0 = X[i] + 14, x1 = X[i + 1] - 14, z0 = Z[j] + 14, z1 = Z[j + 1] - 14, c = { i, j, x0, x1, z0, z1, mx: mid(x0, x1), mz: mid(z0, z1) }; if (j) { c.gate = c.mx; AREA.push([c.mx - 4.5, c.mx + 4.5, Z[j] + 7, z0 + 30], [x0 + 24, x1 - 24, z0 + 19, z0 + 31]); } COURT.push(c); }
 for (const [i, x0, x1, z0, z1, zs] of [[5, -110, -6, 488, 596, 472], [6, 28, 134, 488, 596, 474]]) { const c = { i, j: 3, x0, x1, z0, z1, mx: mid(x0, x1), mz: mid(z0, z1) }; c.gate = c.mx; AREA.push([c.mx - 4.5, c.mx + 4.5, zs + 6.6, z0 + 30], [x0 + 24, x1 - 24, z0 + 19, z0 + 31]); COURT.push(c); }
+AREA.push(...STADIUM.AREA);
 const inArea = (x, z, m = 0) => AREA.some(r => x > r[0] - m && x < r[1] + m && z > r[2] - m && z < r[3] + m);
 const zone = (x, z) => x > 598 && x < 1345 && z > -118 && z < 694 || x > -146 && x < 284 && z > 368 && z < 634;
 /* Место под вокзал: деревьев здесь не сажаем */
@@ -107,6 +108,7 @@ function build(o) {
   for (let k = 0; k < 120; k++) { const x = 662 + r() * 616, z = r() < .5 ? 172 + r() * 66 : 288 + r() * 70; if (X.some(q => Math.abs(x - q) < 17) || depotSq(x, z)) continue; tree(x, z, 1 + r() * .6, r() < .35 ? 1 : 0); }
   for (const [a, b] of E) { const L = edge(a, b).L, key = a + '|' + b, h = HUMP[key]; for (const [p, q] of [[a, b], [b, a]]) { for (let s = 27; s < L - 24; s += 13) { const f = at(p, q, s, 11.8); if (HE(p, q, s) > .5 || bay(p, q, s) > .1 || bay(p, q, s - 8) || bay(p, q, s + 8) || inArea(f.x, f.z, 3) || Math.round(s) % 30 < 0) continue; if (r() < .8) tree(f.x, f.z, .62 + r() * .15, 0, .3); } for (let s = 22; s < L - 16; s += 34) { const f = at(p, q, s, 9.2 + bay(p, q, s)); if (inArea(f.x, f.z, 1)) continue; lampAt(f, HE(p, q, s) + .1); } } void h; }
 
+  STADIUM.build({ scene, mats, addCol, tree, lampAt });
   VOKZAL.build({ base, solid, root, addCol, tree, lampAt, carGeo });
   // табличка на въездах
   { const t = tex(512, 128, c => { c.fillStyle = '#f4f5f2'; c.fillRect(0, 0, 512, 128); c.strokeStyle = '#17191b'; c.lineWidth = 6; c.strokeRect(8, 8, 496, 112); c.fillStyle = '#17191b'; c.textAlign = 'center'; c.textBaseline = 'middle'; KIT.fitText(c, 'СВЕТЛОГОРСК', 256, 68, 460, 88, 'bold $px "PT Sans Narrow",Arial'); }), t2 = tex(512, 96, c => { c.fillStyle = '#1f4f86'; c.fillRect(0, 0, 512, 96); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; KIT.fitText(c, 'ПРОСПЕКТ ЛЕНИНА', 256, 52, 470, 62, 'bold $px "PT Sans Narrow",Arial'); }), A = new Batch(), C = new Batch();
@@ -120,7 +122,7 @@ function build(o) {
   scene.add(root); return root;
 }
 const built = (since, year) => !since || (since === 'only' ? year < 2010 : year >= since);
-function setEra(year, night) { if (!root) return; root.visible = year >= 2000; for (const k in parts) parts[k].visible = built(k === 'only' ? k : +k, year); for (const m of facs) m.emissiveIntensity = night * .9; }
+function setEra(year, night) { if (!root) return; STADIUM.setEra(year, night); root.visible = year >= 2000; for (const k in parts) parts[k].visible = built(k === 'only' ? k : +k, year); for (const m of facs) m.emissiveIntensity = night * .9; }
 window.NEWCITY = { X, Z, NODES, E, HUMP, ROUND, RR, RY, high, inArea, AREA, zone, build, setEra, built, ribbon };
 })();
 /* Остановки и маршрут Нового Города. neu: только с 2000 года */

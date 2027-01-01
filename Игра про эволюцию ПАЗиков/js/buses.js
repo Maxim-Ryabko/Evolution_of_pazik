@@ -151,8 +151,8 @@ function sideTexture(g, S, L, side, spec) {
     if (!S.upper) for (let z = S.zR + 1.1; z < S.zF - .5; z += 1.35) { c.beginPath(); c.moveTo(f(z), Y(g.belt - .08)); c.lineTo(f(z), Y(0)); c.stroke(); }
     c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(0, Y(g.belt - .08), W, 3); c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(0, Y(g.belt - .08) + 3, W, 3);
     if (g.deck && !S.upper) { // решётки моторного отсека
-      for (const [a, b, lo, hi] of [[S.zR + .35, S.zR + 1.15, .95, 1.8], [S.zR + 1.75, S.zR + 2.75, 1.3, 1.8]]) { c.fillStyle = '#3a4044'; c.fillRect(Math.min(f(a), f(b)), Y(hi), (b - a) * k, (hi - lo) * ky); c.fillStyle = '#e3e6e8'; for (let y = lo + .03; y < hi; y += .085) c.fillRect(Math.min(f(a), f(b)), Y(y + .05), (b - a) * k, .05 * ky); }
-      c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 2; rr(c, Math.min(f(S.zR + 1.22), f(S.zR + 1.68)), Y(1.85), .46 * k, 1.45 * ky, 6); c.stroke(); }
+      for (const [a, b, lo, hi] of [[S.zR + .35, S.zR + 1.15, .95, 1.8], [S.zR + 1.75, S.zR + 2.75, 1.3, 1.8]].slice(0, side < 0 && g.holds ? 1 : 2)) { c.fillStyle = '#3a4044'; c.fillRect(Math.min(f(a), f(b)), Y(hi), (b - a) * k, (hi - lo) * ky); c.fillStyle = '#e3e6e8'; for (let y = lo + .03; y < hi; y += .085) c.fillRect(Math.min(f(a), f(b)), Y(y + .05), (b - a) * k, .05 * ky); }
+      if (side > 0 || !g.holds) { c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 2; rr(c, Math.min(f(S.zR + 1.22), f(S.zR + 1.68)), Y(1.85), .46 * k, 1.45 * ky, 6); c.stroke(); } }
     if (S.upper) { // полоса с названием между этажами
       const a = S.zR + .25, b = S.zF - 4.2, x = Math.min(f(a), f(b)), w = (b - a) * k; c.fillStyle = L.accent || L.pillars; c.beginPath(); c.moveTo(x + (side > 0 ? -.5 * k : 0), Y(2.25)); c.lineTo(x, Y(2.46)); c.lineTo(x + w, Y(2.46)); c.lineTo(x + w + (side > 0 ? 0 : .5 * k), Y(2.25)); c.fill();
       c.save(); c.translate(f((a + b) / 2 + 1), Y(2.35)); c.scale(k / ky, 1); c.fillStyle = L.lower; c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, 'MEGALINER', 0, 0, 2.2 * ky, .2 * ky, `italic bold $px ${FONT}`); c.restore(); return; }
@@ -373,7 +373,7 @@ function buildSection(spec, g, L, M, S, group, api) {
     if (g.teach && side > 0) return TEACH.windows(S, a, b, y0, y1, g.win.r, (p, q) => { const n = Math.max(1, Math.round((q - p + g.win.gap) / (g.win.w + g.win.gap))), w = (q - p - (n - 1) * g.win.gap) / n; return Array.from({ length: n }, (_, i) => ({ z0: p + i * (w + g.win.gap), z1: p + i * (w + g.win.gap) + w, y0, y1, r: g.win.r })); }, g.wheel); // учебный: отдельное окно наставника
     const res = [];
     for (const [p, q] of iv) { const l = q - p; if (l < .34) continue; const n = Math.max(1, Math.round((l + g.win.gap) / (g.win.w + g.win.gap))), w = (l - (n - 1) * g.win.gap) / n; for (let i = 0; i < n; i++) { const z0 = p + i * (w + g.win.gap); res.push({ z0, z1: z0 + w, y0, y1, r: g.win.r }); } }
-    if (!F.open && g.win.drop && res.length) { const last = res.reduce((m, w) => w.z1 > m.z1 ? w : m); last.y0 -= g.win.drop; last.cab = true; }
+    if (!F.open && g.win.drop && res.length) { const last = res.reduce((m, w) => w.z1 > m.z1 ? w : m); const lim = g.arch ? Math.max(0, ...S.axles.filter(a => a + g.arch > last.z0 - .05 && a - g.arch < last.z1 + .05).map(() => g.wheel + g.arch + .05)) : 0; last.y0 = Math.max(last.y0 - g.win.drop, Math.min(last.y0, lim)); last.cab = true; /* над широкой аркой окно не опускаем: вырезы пересекутся, и борт закроет колесо */ }
     return res;
   };
   S.wins = [winSpan(1), winSpan(-1)];
@@ -428,7 +428,7 @@ function buildSection(spec, g, L, M, S, group, api) {
       for (let j = 1; j < nz; j++) for (let i = 0; i < n; i++) { const z = lerp(za, zb, j / nz), x0 = xs[i], x1 = xs[i + 1], y0 = F.roofY(Math.min(x0, hw - .0005)), y1 = F.roofY(x1); B('trim').box(Math.hypot(x1 - x0, y1 - y0) + .004, .012, .05, q * (x0 + x1) / 2, (y0 + y1) / 2 + .012, z, '#0e1011', 0, 0, q * Math.atan2(y0 - y1, x0 - x1)); }
       B('trim').box(.022, 1.22, .15, q * (hw + .004), 3.05, S.zF - 3.1, L.lower, .2); }
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(P, 3)); geo.setIndex(I); geo.computeVertexNormals(); add(geo, new T.MeshPhongMaterial({ color: '#1a2126', specular: 0xbfd6e0, shininess: 90, side: T.DoubleSide }), false);
-    api.cab.wip2 = []; CAB.wipers(api.cab.wip2, 'wide', '#1d2022', F, F.o.glass, hw, group, B('trim')); }
+    api.cab.wip2 = []; CAB.wipers(api.cab.wip2, 'wide', '#1d2022', F, F.o.glass, hw, group, B('trim')); api.cab.WG2 = CAB.screen(F, F.o.glass, group); }
 
   // маски
   for (const [cap, front] of [[F, true], [R, false]]) if (!cap.open) {
@@ -440,7 +440,7 @@ function buildSection(spec, g, L, M, S, group, api) {
 
   // багажные люки: крышка с рисунком борта откидывается вверх отдельной кнопкой, за ней чемоданы
   if (g.holds && !F.open) for (const o of g.holds) {
-    const y0 = s + .1, y1 = g.floor - .1, h = y1 - y0, leaf = new T.Group(), body = sideUV(new T.BoxGeometry(.025, h, o.w).translate(-hw - .02, (y0 + y1) / 2, o.z), -1).translate(hw + .02, -y1, -o.z);
+    const y0 = s + .1, y1 = o.top || g.floor - .1, h = y1 - y0, leaf = new T.Group(), body = sideUV(new T.BoxGeometry(.025, h, o.w).translate(-hw - .02, (y0 + y1) / 2, o.z), -1).translate(hw + .02, -y1, -o.z);
     const inside = new T.Mesh(new T.PlaneGeometry(o.w - .04, h - .04), new T.MeshLambertMaterial({ color: '#17191b' })); api.holdZ.push(o.z);
     inside.rotation.y = -Math.PI / 2; inside.position.set(-hw - .006, (y0 + y1) / 2, o.z); group.add(inside);
     const lm = new T.Mesh(body, wallMats[-1]); lm.castShadow = true; leaf.add(lm); const hd = new T.Mesh(new T.BoxGeometry(.02, .035, .2), M.chrome); hd.position.set(-.02, -h + .08, 0); { const n = hd.geometry.attributes.position.count; hd.geometry.setAttribute('color', new T.Float32BufferAttribute(new Array(n * 3).fill(.75), 3)); } leaf.add(hd);
@@ -579,8 +579,8 @@ function buildSection(spec, g, L, M, S, group, api) {
         const d = best.gap + .016, pl = new T.Mesh(new T.PlaneGeometry(.52, .112), new T.MeshLambertMaterial({ map: tex(512, 110, (c, W, H) => { c.fillStyle = '#f3c318'; c.fillRect(0, 0, W, H); c.strokeStyle = '#151515'; c.lineWidth = 6; c.strokeRect(5, 5, W - 10, H - 10); c.fillStyle = '#151515'; c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, plate, W / 2, H / 2 + 3, W * .88, H * .8, `bold $px ${FONT}`); }) })), fr = new T.Mesh(new T.BoxGeometry(.545, .135, d), M.trim); fr.geometry.setAttribute('color', new T.Float32BufferAttribute(new Array(72).fill(.09), 3)); pl.position.set(0, best.y + .056, best.hi + .017); fr.position.set(0, best.y + .056, best.hi + .014 - d / 2); group.add(fr, pl); api.plateGap = [zo - (here ? here.hi : 0), best.gap]; }
       old.dispose(); for (const m of tm) { m.geometry.dispose(); m.material.dispose(); }
     }
-    const [b0, b1] = g.board, bw = clamp((b1 - b0) * 6.4, .8, 1.5);
-    api.board = new T.Mesh(strip(F, -bw / 2, bw / 2, b0 + .01, b1 - .01, .05, 8), M.board); group.add(api.board); { const w = .44, h = .165, x = -(F.o.gw || hw - .2) + .14, y = F.o.glass[0] + .07; api.order = new T.Mesh(strip(F, x, x + w, y, y + h, .045, 6), M.order); api.order.visible = false; group.add(api.order); } t.add(strip(F, -bw / 2 - .04, bw / 2 + .04, b0 - .02, b1 + .02, .035, 8), '#121415');
+    const [b0, b1] = g.board, bw = clamp((b1 - b0) * 6.4, .8, 1.5), low = g.boardX, bx = low || 0, bo = low ? -.085 : 0; // boardX: табличка стоит за лобовым стеклом внизу, со стороны дверей
+    api.board = new T.Mesh(strip(F, bx - bw / 2, bx + bw / 2, b0 + .01, b1 - .01, .05 + bo, 8), M.board); group.add(api.board); { const w = .44, h = .165, x = -(F.o.gw || hw - .2) + .14, y = F.o.glass[0] + .07; api.order = new T.Mesh(strip(F, x, x + w, y, y + h, .045, 6), M.order); api.order.visible = false; group.add(api.order); } { const q = strip(F, bx - bw / 2 - (low ? .012 : .04), bx + bw / 2 + (low ? .012 : .04), b0 - (low ? 0 : .02), b1 + (low ? 0 : .02), .035 + bo, 8); if (low) api.board.add(new T.Mesh(q, new T.MeshLambertMaterial({ color: '#121415' }))); else t.add(q, '#121415'); }
     api.mirrorPts = []; for (const q of [1, -1]) { const x = q * hw, z = S.zF - F.edge(1.6) + .08;
       if (g.mirrors === 'old') { t.box(.26, .02, .02, x + q * .12, g.belt + .32, z, '#24272a', 0, -q * .5); t.box(.17, .3, .05, x + q * .24, g.belt + .28, z + .1, '#1d2022'); api.mirrorPts.push([x + q * .24, g.belt + .28, z + .03, .18, .3, q]); }
       if (g.mirrors === 'truck') { for (const h of [g.winTop, g.belt + .15]) t.box(.3, .025, .025, x + q * .14, h, z, '#24272a', 0, -q * .5); t.box(.2, .56, .07, x + q * .29, g.belt + .48, z + .12, '#1d2022'); api.mirrorPts.push([x + q * .29, g.belt + .48, z + .04, .19, .5, q]); }
@@ -647,7 +647,7 @@ function build(id, liveryId) {
     const co = !!spec.coach, h = co ? 1.95 : 1.42, y = co ? 1.72 : (g.belt + g.winTop) / 2 - .02, Z = side => side < 0 && !co ? [g.doors[1].z + .72, g.doors[0].z - .68] : co ? [.6, 5.7] : [.9, 5.9];
     const put = (w, h, x, y, z, map) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({ map, transparent: true, depthWrite: false })); m.position.set(x * (g.w / 2 + .012), y, z); m.rotation.y = x * Math.PI / 2; m.renderOrder = 3; body.add(m); };
     for (const side of [1, -1]) { const [z0, z1] = Z(side), w = z1 - z0; if (co && side < 0 && g.doors[1]) { const d = g.doors[1], a = d.z + d.w / 2 + .1; put(h, h, side, y, z0 + h / 2, aeroTex(h, h, co, 0)); put(6 - a, .5, side, y - .42, (a + 6) / 2, tex(1024, Math.round(512 / (6 - a)), (c, W, H) => { c.fillStyle = '#ffffff'; c.textBaseline = 'middle'; c.textAlign = 'center'; fitText(c, 'аэроэкспресс', W / 2, H / 2, W * .97, H * .9, `bold $px ${FONT}`); })); } else put(w, h, side, y, (z0 + z1) / 2, aeroTex(w, h, co)); }
-    if (co) for (const side of [1, -1]) { const m = new T.Mesh(new T.PlaneGeometry(2.9, .62), new T.MeshLambertMaterial({ map: aeroTex(2.9, .62, false, true), transparent: true, depthWrite: false })); m.position.set(side * (g.w / 2 + .012), g.belt + .5, -1.7); m.rotation.y = side * Math.PI / 2; m.renderOrder = 3; body.add(m); }
+    if (co) for (const side of [1, -1]) { const m = new T.Mesh(new T.PlaneGeometry(2.1, .45), new T.MeshLambertMaterial({ map: aeroTex(2.1, .45, false, true), transparent: true, depthWrite: false })); m.position.set(side * (g.w / 2 + .012), g.belt - .36, zR + 1.45); m.rotation.y = side * Math.PI / 2; m.renderOrder = 3; body.add(m); }
   }
   if (g.trailer) { // шарнирный узел: вторая секция, поворотный круг и меха из рамок
     const t = g.trailer, tr = new T.Group(), zH = zR - t.gap / 2; tr.position.z = zH; root.add(tr);
@@ -660,9 +660,9 @@ function build(id, liveryId) {
   // «рентген» кузова: видно салон или груз
   api.setXray = v => { for (const m of M.walls) { m.transparent = v; m.opacity = v ? .22 : 1; m.depthWrite = !v; m.needsUpdate = true; } };
   if (api.holdZ.length) { // чемоданы в люках: видно ровно столько, сколько положили
-    const H = api.holdZ, N = H.length * 10, y0 = g.skirt + .13, w = (1.34 - .08) / 5, h = (g.floor - .1 - y0 - .03) / 2, t = tex(64, 64, c => { c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 64); c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 5; c.strokeRect(2, 2, 60, 60); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(13, 0, 6, 64); c.fillRect(45, 0, 6, 64); c.fillStyle = '#17191b'; c.fillRect(23, 8, 18, 6); });
+    const H = api.holdZ, top = g.holds[0].top, rows = top ? 3 : 2, N = H.length * 5 * rows, y0 = g.skirt + .13, w = (1.34 - .08) / 5, h = ((top || g.floor - .1) - y0 - .03) / rows, t = tex(64, 64, c => { c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 64); c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 5; c.strokeRect(2, 2, 60, 60); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(13, 0, 6, 64); c.fillRect(45, 0, 6, 64); c.fillStyle = '#17191b'; c.fillRect(23, 8, 18, 6); });
     const im = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.MeshLambertMaterial({ map: t }), N), m = new T.Matrix4(), C = ['#a5583a', '#3f6f9a', '#93303f', '#66794e', '#c79c56', '#555b62'], r = rng(5);
-    for (let i = 0; i < N; i++) { const k = i % H.length, q = Math.floor(i / H.length), sw = w * (.84 + r() * .12), sh = h * (.8 + r() * .16); m.makeRotationY(-Math.PI / 2).scale(new T.Vector3(sw, sh, 1)).setPosition(-g.w / 2 - .0072, y0 + (q >= 5 ? h : 0) + sh / 2, H[k] - .63 + w * (q % 5 + .5)); im.setMatrixAt(i, m); im.setColorAt(i, new T.Color(C[Math.floor(r() * C.length)])); }
+    for (let i = 0; i < N; i++) { const k = i % H.length, q = Math.floor(i / H.length), sw = w * (.84 + r() * .12), sh = h * (.8 + r() * .16); m.makeRotationY(-Math.PI / 2).scale(new T.Vector3(sw, sh, 1)).setPosition(-g.w / 2 - .0072, y0 + Math.floor(q / 5) * h + sh / 2, H[k] - .63 + w * (q % 5 + .5)); im.setMatrixAt(i, m); im.setColorAt(i, new T.Color(C[Math.floor(r() * C.length)])); }
     im.count = 0; im.frustumCulled = false; body.add(im); api.setBags = n => { im.count = Math.max(0, Math.min(N, n)); };
   } else api.setBags = () => {};
   api.hasHold = !!g.holds; api.setHold = t => { for (const f of api.holdLeaves) f(t); };
@@ -683,7 +683,7 @@ function build(id, liveryId) {
   api.setBoard = (num, text) => {
     const key = num + '|' + text; if (api._b === key) return; api._b = key; const own = paper && text === 'Заказной', put = (m, map) => { if (m.map) m.map.dispose(); m.map = map; m.needsUpdate = true; };
     put(M.board, own ? makeBoard('', '', true) : makeBoard(text, num, paper)); put(M.board2, makeBoard(text, num, paper, 640)); put(M.board3, makeNum(num, paper));
-    if (api.order) { if (own && !M.order.map) put(M.order, makeOrder()); api.order.visible = own; } // листок в углу лобового стекла
+    if (api.order) { if (own && !M.order.map) put(M.order, makeOrder()); api.order.visible = own; if (g.boardX) api.board.visible = !own; } // листок в углу лобового стекла
   };
   api.setBoard('', spec.badge || spec.board || (g.cargo ? 'Почта страны' : g.hearse ? 'Ритуал' : g.school ? 'ДЕТИ' : ['work', 'wedding', 'tour'].includes(spec.mission) ? 'Заказной' : 'В парк'));
   api.setCabin = (v, lamp) => { M.wind.opacity = v ? .06 : .42; M.glass.opacity = v ? .16 : .5; api.driver.visible = !v || !!api.seat2; if (api.mentor) api.mentor.visible = !(v && api.seat2); for (const m of [M.lining, M.liningF]) { m.emissive.set(lamp ? '#ffe9c4' : '#6b7378'); m.emissiveIntensity = v ? lamp ? .42 : .22 : 0; } };

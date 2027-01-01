@@ -100,7 +100,7 @@ function step(dt, t, z, tk, h) {
   return /Откройте|Закройте|Остановитесь|Вернитесь/.test(h || '') ? '' : h;
 }
 /* С места экзаменатора нельзя помочь: лишние кнопки молчат, F записывает ошибку */
-const DEAF = ['left', 'right', 'lights', 'hazard', 'salon', 'horn', 'beacon', 'siren', 'wipers', 'fan', 'cruise', 'hold', 'tow', 'fix', 'walk', 'phone', 'cablight', 'metro'];
+const DEAF = ['left', 'right', 'lights', 'hazard', 'salon', 'horn', 'beacon', 'siren', 'wipers', 'wipOn', 'wipUp', 'wipDown', 'fan', 'cruise', 'hold', 'tow', 'fix', 'walk', 'phone', 'cablight', 'metro'];
 function act(n) { if (!ex() || mine) return false; if (n === 'doors') { mark(); return true; } if (DEAF.includes(n)) { UI.hint('Экзаменатор не помогает', 1.2); return true; } return false; }
 const hud = (tk, H) => { const n = tk.ex.log.concat(tk.ex.err || [], tk.ex.dark || [], tk.ex.bump || []).filter(e => e.ok).length; return Object.assign(H, { num: 'У', bar: 'Записано ошибок', v: clamp(n / 6, 0, 1), n: String(n), noDoor: true }); };
 const bars = tk => { const k = tk.ex, n = k.log.length; return [['Внимательность', n ? Math.round(k.log.filter(e => e.ok).length / n * 100) : 100], ['Честность', STORY.vars.lie ? 40 : 100], ['Выдержка', k.calm]]; };
