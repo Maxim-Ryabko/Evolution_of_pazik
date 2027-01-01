@@ -208,3 +208,6 @@ body{--sl:max(8px,calc(env(safe-area-inset-left) - 12px));--sr:max(8px,calc(env(
 /* смотровая площадка: на экране только кнопка вниз и кружок для ходьбы */
 #bDeck,#bDown{background:var(--acc);color:var(--on);font-weight:700}#bDeck{grid-column:1/-1}#bDeck[hidden],#bDown{display:none}.deck #bDown{display:block;position:absolute;right:calc(var(--sr,0px) + 14px);bottom:calc(var(--sb) + 14px);min-height:48px;padding:0 18px;border:0;border-radius:10px;pointer-events:auto;z-index:3}.deck #hud>*:not(#bDown):not(#walk):not(#toasts){display:none!important}
 #bSeat{grid-column:1/-1}#bSeat[hidden]{display:none}
+
+/* московская ветка: много станций на полоске и выбор, откуда ехать */
+#stops.lots i:not(.cur) span{display:none}.lines .from{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}.lines .from button{border-left-width:3px!important;min-height:44px;text-align:center}

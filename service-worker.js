@@ -1,6 +1,6 @@
 /* Три игры без интернета. Файл собран скриптом «собрать-сайт.py», руками не править.
    Сначала всегда сеть, кэш только когда сети нет. */
-const PREFIX = 'pazik-', CACHE = PREFIX + 'site-a4e7fa3733', SOUNDS = PREFIX + 'sounds';
+const PREFIX = 'pazik-', CACHE = PREFIX + 'site-32ac045197', SOUNDS = PREFIX + 'sounds';
 const CORE = [
  "icons/icon-180.png",
  "icons/icon-192.png",
@@ -112,6 +112,7 @@ const CORE = [
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%BC%D0%B5%D1%82%D1%80%D0%BE/js/game.js",
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%BC%D0%B5%D1%82%D1%80%D0%BE/js/kit.js",
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%BC%D0%B5%D1%82%D1%80%D0%BE/js/marks.js",
+ "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%BC%D0%B5%D1%82%D1%80%D0%BE/js/moscow.js",
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%BC%D0%B5%D1%82%D1%80%D0%BE/js/pad.js",
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%BC%D0%B5%D1%82%D1%80%D0%BE/js/paint.js",
  "%D0%98%D0%B3%D1%80%D0%B0%20%D0%BF%D1%80%D0%BE%20%D1%8D%D0%B2%D0%BE%D0%BB%D1%8E%D1%86%D0%B8%D1%8E%20%D0%BC%D0%B5%D1%82%D1%80%D0%BE/js/scheme.js",

@@ -4,7 +4,7 @@ window.makeWorld = function (LN) {
 'use strict';
 const T = THREE, { Batch, tex, mat, rng, clamp, lerp, fitText } = KIT, { PLAT, HEAD, TAIL } = CFG, { STATIONS, GAPS } = LN, BRS = [].concat(LN.bridge || []), PI = Math.PI;
 const FONT = '"PT Sans Narrow","Arial Narrow",Arial,sans-serif', PH = 1.1, PE = 1.47; // высота и край платформы
-const ISL = 10, OPPI = -(PE * 2 + ISL), OPPS = -4; // ширина острова, ось соседнего пути на островных и береговых станциях
+const ISL = LN.isl || 10, OPPI = -(PE * 2 + ISL), OPPS = -4; // ширина острова, ось соседнего пути на островных и береговых станциях
 
 /* ---------- ПУТЬ ---------- */
 const ST = [], CURVES = []; let pos = HEAD;
@@ -23,7 +23,7 @@ const limitAt = s => { for (const z of temp) if (s > z.a - 5 && s < z.b) return 
 const baseLimit = s => { for (const c of CURVES) if (s > c.a - 5 && s < c.b + 5) return c.lim; for (const t of ST) if (s > t.a - 5 && s < t.b) return 60; return 80; };
 const isOpen = (s, m = 0) => OPENS.some(o => s > o[0] - m && s < o[1] + m), stAt = s => ST.find(t => s > t.a - 2 && s < t.b + 2);
 /* где виден соседний путь и на каком он расстоянии */
-const oppX = s => inDbl(s) ? OPPS : (() => { const t = ST.find(t => s > t.a - 12 && s < t.b + 12); return t && t.side === 'L' ? OPPI : null; })();
+const oppX = s => inDbl(s) ? OPPS : (() => { const t = ST.find(t => s > t.a - 12 && s < t.b + 12); return t && t.side === 'L' || isOpen(s) ? OPPI : null; })();
 const bright = s => { if (isOpen(s) && !(night.on && !stAt(s))) return night.on ? .8 : 1; if (isOpen(s)) return .3; let d = 1e9; for (const t of ST) d = Math.min(d, Math.max(t.a - s, s - t.b, 0)); return lerp(.13, .82, clamp(1 - d / 14, 0, 1)); };
 
 /* ---------- ТЕКСТУРЫ ---------- */
@@ -128,7 +128,8 @@ function station(st) {
   const wall = (c, y0 = -.2, y1 = H) => { S.face([X1, y0, z0], [X1, y1, z0], [X1, y1, z1], [X1, y0, z1], c); S.face([X0, y0, z1], [X0, y1, z1], [X0, y1, z0], [X0, y0, z0], c); };
   const stripe = (y, h, c) => { S.box(.03, h, L, X1 - .01, y, mz, c); S.box(.03, h, L, X0 + .01, y, mz, c); };
   const ceil = (a, b, y, c) => S.face([a, y, z1], [b, y, z1], [b, y, z0], [a, y, z0], c);
-  if (k === 'column') { // 1935: мрамор, плафоны, кессоны
+  let FM = null; if (k === 'msk') FM = MOSCOW.build({ g, S, G, st, X0, X1, iw, L, opp, PH, sh, ext, bench, ceil, vault });
+  else if (k === 'column') { // 1935: мрамор, плафоны, кессоны
     wall('#e6d9bd'); stripe(.9, 2.1, '#8c3f34'); stripe(2.02, .12, '#2f2b28'); stripe(4.9, .3, '#c9b68e'); ceil(X0, X1, H, '#f2ead6');
     cols(z => { for (const x of [iw - 2.4, iw + 2.4]) { S.cyl(.34, .38, 3.5, x, PH + 1.75, z, '#b9746a', 12); S.box(1, .3, 1, x, PH + .15, z, '#4a4642'); S.cyl(.62, .36, .4, x, PH + 3.45, z, '#f4ecd8', 12); } S.box(X1 - X0, .5, .7, cx, H - .25, z, '#e3d6b8'); G.ball(.3, iw, 4.3, z - 3.3, '#ffedc4', 2); S.cyl(.03, .03, 1, iw, 5, z - 3.3, '#b08a3a', 5); for (const x of [-3, iw * 2 + 3]) G.ball(.18, x, 4.9, z - 3.3, '#ffedc4', 1); });
     for (const x of [iw - 2.4, iw + 2.4]) S.box(.7, .55, L, x, H - .28, mz, '#e3d6b8'); for (let z = -12; z > z1 + 6; z -= 20) bench(S, iw, z, '#7a4a28');
@@ -205,14 +206,14 @@ function station(st) {
     names(g, st, [-18, -52, -86].flatMap(z => [[X1 - .06, 2.65, z, -1], [X0 + .06, 2.65, z, 1]]), '#e9ecee', '#17191b');
   }
   // торцы: стена с отверстиями тоннелей, у береговых станций — общий проём
-  if (k !== 'bridge' && k !== 'yard') for (const [z, d] of [[z0 + .02, -1], [z1 - .02, 1]]) {
-    const hs = []; if (isl) { hs.push(portal(0, 1), portal(opp, -1)); } else hs.push(new T.Path([[-6.3, -.3], [2.3, -.3], [2.3, 4.5], [-6.3, 4.5]].map(p => new T.Vector2(...p))));
-    const col = { column: '#cbbb98', pylon: '#d9c79d', tile: '#a9bdb0', cosmic: '#55627e', neo: '#34383d', garden: '#a9bb9d', mosaic: '#c9bca6', brutal: '#7d7a74', amber: '#4a2f1c', steel: '#767d83', wave: '#b7c6cf', lift: '#b9c2c9' }[k], P = new Batch(.7); P.at(ext(sh([[X0 - .5, -.4], [X1 + .5, -.4], [X1 + .5, 7.2], [X0 - .5, 7.2]], hs), .25), C(col), 0, 0, d > 0 ? z - .25 : z); g.add(P.mesh(M.two));
-    if (isl) { S.at(new T.CircleGeometry(2.6, 28), '#030303', opp, 1.72, z - d * .6 , 0, d > 0 ? 0 : PI, 0); if (d < 0 || k === 'neo' || k === 'column') { S.box(5, 3, .3, iw, PH + 1.5, z + d * .1, '#5b5751'); for (let i = 0; i < 8; i++) S.box(3.6, .16, .3, iw, PH + .1 + i * .34, z + d * (.3 + i * .02) , '#8b8f92'); G.box(3.4, .5, .1, iw, PH + 3.3, z + d * .3, '#cfe9ff'); } }
+  if (k !== 'bridge' && k !== 'yard' && st.look !== 'river') for (const [z, d] of [[z0 + .02, -1], [z1 - .02, 1]]) {
+    const hs = []; if (isl) { hs.push(portal(0, 1), portal(opp, -1)); if (k === 'msk') hs.push(MOSCOW.hole(T, st, iw, PH)); } else hs.push(new T.Path([[-6.3, -.3], [2.3, -.3], [2.3, 4.5], [-6.3, 4.5]].map(p => new T.Vector2(...p))));
+    const col = { column: '#cbbb98', pylon: '#d9c79d', tile: '#a9bdb0', cosmic: '#55627e', neo: '#34383d', garden: '#a9bb9d', mosaic: '#c9bca6', brutal: '#7d7a74', amber: '#4a2f1c', steel: '#767d83', wave: '#b7c6cf', lift: '#b9c2c9', msk: st.sport ? '#eef0ec' : '#d3d1c8' }[k], P = new Batch(.7); P.at(ext(sh([[X0 - .5, -.4], [X1 + .5, -.4], [X1 + .5, 7.2], [X0 - .5, 7.2]], hs), .25), C(col), 0, 0, d > 0 ? z - .25 : z); g.add(P.mesh(M.two));
+    if (isl) { S.at(new T.CircleGeometry(2.6, 28), '#030303', opp, 1.72, z - d * .6 , 0, d > 0 ? 0 : PI, 0); if (k !== 'msk' && (d < 0 || k === 'neo' || k === 'column')) { S.box(5, 3, .3, iw, PH + 1.5, z + d * .1, '#5b5751'); for (let i = 0; i < 8; i++) S.box(3.6, .16, .3, iw, PH + .1 + i * .34, z + d * (.3 + i * .02) , '#8b8f92'); G.box(3.4, .5, .1, iw, PH + 3.3, z + d * .3, '#cfe9ff'); } }
   }
   // указатель остановки первого вагона
   const sx = isl ? -PE - .5 : PE + .5; for (let i = 0; i < 6; i++) S.box(.08, .25, .08, sx, PH + .12 + i * .25, -(st.stop - st.a), i % 2 ? '#ffffff' : '#c8261e'); S.box(.06, .4, .5, sx, PH + 1.7, -(st.stop - st.a), '#e8b52a');
-  g.add(S.mesh(M.plain), F.mesh(mat({ map: TX['f_' + (k === 'yard' ? 'bridge' : k)] })), BB.mesh(M.bed), G.mesh(M.plain)); put(g, st.a); chunk(st.a, st.b, g); st.g = g; st.iw = iw; st.X1 = X1;
+  g.add(S.mesh(M.plain), F.mesh(mat({ map: FM || TX['f_' + (k === 'yard' ? 'bridge' : k)] })), BB.mesh(M.bed), G.mesh(M.plain)); put(g, st.a); chunk(st.a, st.b, g); st.g = g; st.iw = iw; st.X1 = X1;
 }
 
 /* ---------- МОСТ, РЕКА, ГОРОД ---------- */
@@ -253,26 +254,27 @@ const GROUND = {
 };
 function openWorld(OPEN) {
   const BR = OPEN[2], g = new T.Group(), O = new Batch(1), BB = new Batch(.95), W = new Batch(1), L = OPEN[1] - OPEN[0], r = rng(21), a = ST[BR].a - OPEN[0], day = o => mat(Object.assign({ fog: false }, o)); put(g, OPEN[0]);
-  const bank0 = 70, bank1 = L - 45, wy = -19, land = ST[BR].land || 'river', river = land === 'river', U = g.userData;
-  for (const x of [0, OPPS]) for (const [p, q] of [[0, a], [a + PLAT, L]]) { const z = -(p + q) / 2, d = q - p; BB.face([x - 1.4, -.16, -p], [x + 1.4, -.16, -p], [x + 1.4, -.16, -q], [x - 1.4, -.16, -q], '#ffffff', undefined, [0, 0, 1, 0, 1, d / 2.6, 0, d / 2.6]); for (const e of [-.76, .76]) O.box(.09, .16, d, x + e, -.08, z, '#b4babd'); O.box(.24, .2, d, x + (x ? -1.42 : 1.42), .2, z, '#b39742'); }
-  O.box(9.6, 1, L, -2, -.7, -L / 2, '#9aa3a7'); for (const x of [2.7, -6.7]) { O.box(.12, .1, L, x, 1, -L / 2, '#dfe6e8'); for (let z = 0; z > -L; z -= 3) O.box(.08, 1.2, .08, x, .4, z, '#dfe6e8'); }
-  if (river) { for (let z = -bank0 - 10; z > -bank1; z -= 55) { O.box(6, 18, 3, -2, -10, z, '#b9beb9'); O.box(9, 1.4, 4, -2, -1.9, z, '#a7ada9'); }
-  for (let z = -bank0; z > -bank1 - 1; z -= 8) for (const x of [3.1, -7.1]) { const h = 5 * Math.sin(PI * (((-z - bank0) % 55) / 55)); O.box(.3, .3, 8.4, x, -2 - h * .5, z - 4, '#5f8f9f'); }
+  const bank0 = 70, bank1 = L - 45, wy = -19, land = ST[BR].land || 'river', river = land === 'river', U = g.userData, isl = ST[BR].side === 'L', OX = isl ? OPPI : OPPS, mx = OX / 2, xl = OX - 2.7;
+  for (const x of [0, OX]) for (const [p, q] of [[0, a], [a + PLAT, L]]) { const z = -(p + q) / 2, d = q - p; BB.face([x - 1.4, -.16, -p], [x + 1.4, -.16, -p], [x + 1.4, -.16, -q], [x - 1.4, -.16, -q], '#ffffff', undefined, [0, 0, 1, 0, 1, d / 2.6, 0, d / 2.6]); for (const e of [-.76, .76]) O.box(.09, .16, d, x + e, -.08, z, '#b4babd'); O.box(.24, .2, d, x + (x ? -1.42 : 1.42), .2, z, '#b39742'); }
+  O.box(5.6 - OX, 1, L, mx, -.7, -L / 2, '#9aa3a7'); for (const x of [2.7, xl]) { O.box(.12, .1, L, x, 1, -L / 2, '#dfe6e8'); for (let z = 0; z > -L; z -= 3) O.box(.08, 1.2, .08, x, .4, z, '#dfe6e8'); }
+  if (river) { for (let z = -bank0 - 10; z > -bank1; z -= 55) { O.box(2 - OX, 18, 3, mx, -10, z, '#b9beb9'); O.box(5 - OX, 1.4, 4, mx, -1.9, z, '#a7ada9'); }
+  for (let z = -bank0; z > -bank1 - 1; z -= 8) for (const x of [3.1, OX - 3.1]) { const h = 5 * Math.sin(PI * (((-z - bank0) % 55) / 55)); O.box(.3, .3, 8.4, x, -2 - h * .5, z - 4, '#5f8f9f'); }
   // берега: зелёные склоны к воде и набережные
   for (const [e, d] of [[0, -1], [-L, 1]]) { const b = e ? L - bank1 : bank0; O.box(1400, 6, 26, 0, -4.2, e + d * 13, '#6f9a52'); O.face(...(d < 0 ? [[-700, wy + 1, e + d * b], [700, wy + 1, e + d * b], [700, -1.2, e + d * 26], [-700, -1.2, e + d * 26]].reverse() : [[-700, wy + 1, e + d * b], [700, wy + 1, e + d * b], [700, -1.2, e + d * 26], [-700, -1.2, e + d * 26]]), '#7fae5c', .95); O.box(1400, 3, 1.4, 0, wy + .6, e + d * b, '#c9c3b4');
-    for (let i = 0; i < 90; i++) { const x = (r() - .5) * 700; if (Math.abs(x + 2) < 14) continue; const t = r(), z = e + d * lerp(6, b - 5, t), y = t * b < 26 ? -1.2 : lerp(-1.2, wy + 1, clamp((lerp(6, b - 5, t) - 26) / (b - 26), 0, 1)), k = 2.5 + r() * 3; O.cyl(.2, .3, 3, x, y + 1.4, z, '#6b5138', 5); O.ball(k, x, y + 2.4 + k * .8, z, ['#4f8a3f', '#6a9f45', '#3f7a42'][Math.floor(r() * 3)], 1); } }
+    for (let i = 0; i < 90; i++) { const x = (r() - .5) * 700; if (Math.abs(x - mx) < (isl ? 22 : 14)) continue; const t = r(), z = e + d * lerp(6, b - 5, t), y = t * b < 26 ? -1.2 : lerp(-1.2, wy + 1, clamp((lerp(6, b - 5, t) - 26) / (b - 26), 0, 1)), k = 2.5 + r() * 3; O.cyl(.2, .3, 3, x, y + 1.4, z, '#6b5138', 5); O.ball(k, x, y + 2.4 + k * .8, z, ['#4f8a3f', '#6a9f45', '#3f7a42'][Math.floor(r() * 3)], 1); } }
   } else GROUND[land]({ g, O, W, L, r, U, a });
   // портальные стены
-  for (const [z, d] of [[.1, 1], [-L - .1, -1]]) { const P = sh([[-90, -9], [90, -9], [90, 9], [40, 13], [-44, 13], [-90, 9]], [new T.Path([[-6.5, -.3], [2.5, -.3], [2.5, 4.7], [-6.5, 4.7]].map(p => new T.Vector2(...p)))]); O.at(ext(P, .8), '#b3a992', 0, 0, d > 0 ? z : z - .8); O.box(100, 1, 1.4, -2, 13.2, z, '#d2c9b2'); }
+  for (const [z, d] of [[.1, 1], [-L - .1, -1]]) { const P = sh([[-90, -9], [90, -9], [90, 9], [40, 13], [-44, 13], [-90, 9]], isl ? [portal(0, 1), portal(OX, -1)] : [new T.Path([[-6.5, -.3], [2.5, -.3], [2.5, 4.7], [-6.5, 4.7]].map(p => new T.Vector2(...p)))]); if (isl) O.at(new T.CircleGeometry(2.6, 28), '#050505', OX, 1.72, z + d * .9); O.at(ext(P, .8), '#b3a992', 0, 0, d > 0 ? z : z - .8); O.box(100, 1, 1.4, -2, 13.2, z, '#d2c9b2'); }
   // дома по берегам
-  if (river) for (let i = 0; i < 74; i++) { const sd = i % 2 ? 1 : -1, x = sd * (70 + r() * 560), far = r() > .5, z = far ? 60 + r() * 40 - 120 : -L - 20 + r() * 30, w = 16 + r() * 26, h = 18 + r() * r() * 90, d = 14 + r() * 14, zz = far ? 20 + r() * 6 : z; if (far && Math.abs(x) < 95 || !far && Math.abs(x) < 95) continue; const c = ['#f0e8da', '#dfe6ea', '#e8d3bf', '#cfdbe2', '#f5efe6'][i % 5]; for (const [nx, nz, q] of [[0, 1, w], [0, -1, w], [1, 0, d], [-1, 0, d]]) W.quad(x + nx * w / 2, h / 2 - 2, zz + nz * d / 2, nx, nz, q, h, [0, 0, Math.round(q / 8) / 2, Math.round(h / 8) / 2], c); O.box(w, .8, d, x, h - 1.8, zz, '#8d8f8f'); }
+  if (river) for (let i = 0; i < 74; i++) { const sd = i % 2 ? 1 : -1, x = sd * (70 + r() * 560), far = r() > .5, z = far ? 60 + r() * 40 - 120 : -L - 20 + r() * 30, w = 16 + r() * 26, h = 18 + r() * r() * 90, d = 14 + r() * 14, zz = far ? 20 + r() * 6 : z; if (ST[BR].msk && (!far || x < -50)) continue; if (far && Math.abs(x) < 95 || !far && Math.abs(x) < 95) continue; const c = ['#f0e8da', '#dfe6ea', '#e8d3bf', '#cfdbe2', '#f5efe6'][i % 5]; for (const [nx, nz, q] of [[0, 1, w], [0, -1, w], [1, 0, d], [-1, 0, d]]) W.quad(x + nx * w / 2, h / 2 - 2, zz + nz * d / 2, nx, nz, q, h, [0, 0, Math.round(q / 8) / 2, Math.round(h / 8) / 2], c); O.box(w, .8, d, x, h - 1.8, zz, '#8d8f8f'); }
+  if (ST[BR].msk) MOSCOW.banks(O, L, r, tree);
   let boat, water; if (river) { water = new T.Mesh(new T.PlaneGeometry(1400, bank1 - bank0, 1, 1).rotateX(-PI / 2), new T.MeshBasicMaterial({ map: tex(512, 512, c => { c.fillStyle = '#4d8fb0'; c.fillRect(0, 0, 512, 512); for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${r() > .4 ? '210,238,248' : '30,80,110'},${r() * .3})`; c.fillRect(r() * 512, r() * 512, 10 + r() * 40, 2); } }, true), fog: false })); water.material.map.repeat.set(35, 8); water.position.set(0, wy, -(bank0 + bank1) / 2); g.add(water); g.userData.water = water;
   // теплоход
   const Bt = new Batch(1); Bt.box(5, 1.8, 26, 0, .8, 0, '#f4f6f7'); Bt.box(4, 1.7, 18, 0, 2.5, -1, '#ffffff'); Bt.box(4.1, .6, 16, 0, 2.7, -1, '#3f7f9c'); Bt.box(3, 1.4, 5, 0, 4, -5, '#ffffff'); Bt.box(5.1, .3, 26.1, 0, .5, 0, '#c8261e'); boat = Bt.mesh(day()); boat.rotation.y = PI / 2; boat.position.set(-60, wy, -(bank0 + bank1) / 2 - 40); g.add(boat); g.userData.boat = boat; if (ST[BR].land) islands(O, r, L, wy, bank0, bank1); }
   const sky = new T.Mesh(new T.SphereGeometry(1000, 24, 12), new T.MeshBasicMaterial({ side: T.BackSide, fog: false, depthWrite: false, map: TX.sky = TX.sky || tex(16, 256, c => { const q = c.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, '#3f86c8'); q.addColorStop(.46, '#bfe0f0'); q.addColorStop(.5, '#f2f0e2'); q.addColorStop(1, '#8fb6c4'); c.fillStyle = q; c.fillRect(0, 0, 16, 256); }) })); sky.renderOrder = -10; g.add(sky); g.userData.sky = sky; opens.push({ g, a: OPEN[0], b: OPEN[1] });
   TX.skyN = TX.skyN || tex(1024, 512, c => { const q = c.createLinearGradient(0, 0, 0, 512); q.addColorStop(0, '#060a1c'); q.addColorStop(.42, '#152347'); q.addColorStop(.5, '#3a3f66'); q.addColorStop(1, '#0a1020'); c.fillStyle = q; c.fillRect(0, 0, 1024, 512); for (let i = 0; i < 420; i++) { c.fillStyle = `rgba(255,255,255,${.25 + r() * .7})`; const k = r() > .9 ? 2 : 1; c.fillRect(r() * 1024, r() * 235, k, k); } for (const x of [300, 812]) { c.fillStyle = '#f6efd2'; c.beginPath(); c.arc(x, 165, 9, 0, 7); c.fill(); } });
   TX.winN = TX.winN || tex(256, 256, c => { c.fillStyle = '#262c3c'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { c.fillStyle = r() > .55 ? ['#ffd98a', '#ffc766', '#ffe9b8', '#bfe0ff'][Math.floor(r() * 4)] : '#141a28'; c.fillRect(i * 32 + 6, j * 32 + 8, 20, 17); } }, true);
-  const ln = new Batch(1.3); for (let z = -8; z > -L; z -= 24) { if (z < -a + 4 && z > -a - PLAT - 4) continue; for (const x of [2.7, -6.7]) { ln.box(.22, .22, .5, x, 3.9, z, '#ffe6b0'); ln.box(.07, 3.4, .07, x, 2.2, z, '#4a5058'); } } if (river) for (const [e, d] of [[0, -1], [-L, 1]]) for (let x = -420; x < 420; x += 28) ln.box(.7, .7, .7, x, wy + 5, e + d * (e ? L - bank1 : bank0) + d * -2, '#ffd79a');
+  const ln = new Batch(1.3); for (let z = -8; z > -L; z -= 24) { if (z < -a + 4 && z > -a - PLAT - 4) continue; for (const x of [2.7, xl]) { ln.box(.22, .22, .5, x, 3.9, z, '#ffe6b0'); ln.box(.07, 3.4, .07, x, 2.2, z, '#4a5058'); } } if (river) for (const [e, d] of [[0, -1], [-L, 1]]) for (let x = -420; x < 420; x += 28) ln.box(.7, .7, .7, x, wy + 5, e + d * (e ? L - bank1 : bank0) + d * -2, '#ffd79a');
   const mO = day({ side: T.DoubleSide }), mB = day({ map: TX.bed }), mW = day({ map: TX.win }), lm = ln.mesh(day()); lm.visible = false; Object.assign(g.userData, { win: mW, lamps: lm, tint: [[mO, '#39435e'], [mB, '#4a5268'], [mW, '#e8e4f0'], ...(river ? [[boat.material, '#8f98b4'], [water.material, '#26365c']] : (U.mats || []).map(m => [m, '#4a5470']))] });
   g.add(O.mesh(mO), BB.mesh(mB), W.mesh(mW), lm); scene.add(g);
 }
