@@ -559,14 +559,14 @@ const MISSIONS = {
       face: 'golazcruise', tail: 'vert', mirrors: 'ear', roof: [{ t: 'ac', z: 1.2, len: 3.4, w: 1.8, h: .24 }, { t: 'hatch', z: 5.2 }], seat: '2+2', board: [2.98, 3.12] } });
   put('golaz6228', { name: 'ГолАЗ-6228 междугородний', era: 'y2000', price: 76000, years: '2006–2013', cap: 63, vmax: 100, acc: 1.85, fuel: { tank: 400, use: 30 },
     note: '15 метров и три оси на узлах «Скании». Самая задняя ось подруливает, поэтому длинный автобус легче вписывается в повороты.', liveries: ['white_green', 'inter_blue', 'cruise_silver'],
-    g: { w: 2.5, len: 15, wb: 7.24, more: [-1.5], fo: 2.7, skirt: .34, floor: .96, belt: 1.56, winTop: 2.58, top: 2.92, crown: .22, wheel: .5,
+    g: { w: 2.5, len: 15, wb: 7.24, agile: .68, more: [-1.5], fo: 2.7, skirt: .34, floor: .96, belt: 1.56, winTop: 2.58, top: 2.92, crown: .22, wheel: .5,
       front: { prof: [[.34, .06], [.7, 0], [1.3, .02], [2.92, .2]], R: .2, bow: .07, dome: .12, glass: [1.3, 2.56], gw: 1.16 },
       rear: { prof: [[.34, .05], [.75, 0], [2.92, .07]], R: .18, bow: .04, dome: .12, glass: [1.74, 2.5], gw: .98 },
       win: { w: 1.5, gap: .07, r: .05, style: 'ribbon', drop: .36 }, door: 'plug', doors: [{ z: 8.78, w: .9 }, { z: 2.5, w: .9 }], holds: [hold(3.9), hold(5.4)],
       face: 'golaz6228', tail: 'vert', mirrors: 'ear', roof: [{ t: 'ac', z: 1.8, len: 3, w: 1.8, h: .22 }, { t: 'hatch', z: 6.2 }, { t: 'hatch', z: -2.4 }], seat: '2+2', board: [2.62, 2.84] } });
   put('megaliner', { name: 'Neoplan Megaliner', era: 'n90', price: 96000, years: '1983–2000', cap: 90, vmax: 100, acc: 1.7, fuel: { tank: 600, use: 42 },
     note: 'Двухэтажный гигант: 15 метров в длину, 4 в высоту, 90 мест. Из четырёх осей поворачиваются три: две передние и последняя.', liveries: ['mega_blue', 'mega_red', 'mega_green'],
-    g: { w: 2.5, len: 15, wb: 7.3, more: [-1.4, 5.85], arch: .64, blank: 2.5, fo: 2.65, skirt: .34, floor: .62, belt: 1.18, winTop: 1.84, top: 2.06, crown: .01, wheel: .48,
+    g: { w: 2.5, len: 15, wb: 7.3, agile: .68, more: [-1.4, 5.85], arch: .64, blank: 2.5, fo: 2.65, skirt: .34, floor: .62, belt: 1.18, winTop: 1.84, top: 2.06, crown: .01, wheel: .48,
       front: { prof: [[.34, .12], [.62, 0], [1.02, .04], [1.94, .2], [2.06, .2]], R: .32, bow: .12, dome: .01, glass: [1.02, 1.9], gw: 1.12 },
       rear: { prof: [[.34, .05], [.75, 0], [2.06, .05]], R: .22, bow: .05, dome: .01, glass: [1.36, 1.8], gw: .7 },
       win: { w: 1.45, gap: .07, r: .05, style: 'ribbon', drop: .2 }, door: 'plug', doors: [{ z: 8.78, w: .86 }, { z: 2.0, w: .84 }],
@@ -701,7 +701,7 @@ for (const [id, base] of Object.entries({ s7a: 'paz3204', s7b: 'liaz5292', s7c: 
 for (const b of Object.values(BUSES)) if (!b.car && !b.mission && !b.liveryLocked && !b.g.cargo && b.liveries[0] !== 'aero') b.liveries = b.liveries.concat(b.engine === 'electric' ? ['ny_lights'] : [], ['ny_frost', 'ny_forest']);
 for (const k of ['x_paz32053', 'x_liaz5292']) MISSIONS[k].night = true; // «Развозка ночной смены» и «Ночь музеев» идут ночью
 /* Номер версии, который видно в меню. Сборка сайта сверяет его со своим */
-const VERSION = '3.1.0';
+const VERSION = '3.1.1';
 /* трасса стала длиннее на километр: на каждый проезд по ней добавлено 40–50 секунд */
 for (const [k, was, now] of [['police', 345, 390], ['rzd', 600, 700], ['x_paz672', 430, 480], ['x_paz3205', 430, 475], ['x_paz3206', 520, 570], ['x_liaz6212', 620, 720], ['x_nefaz5299', 400, 445], ['x_golaz6228', 480, 520], ['x_golazvoyage', 470, 510], ['x_aerocoach', 400, 440]]) if (MISSIONS[k].time === was) MISSIONS[k].time = now; else console.error('время миссии', k, MISSIONS[k].time);
 for (const m of Object.values(MISSIONS)) for (const s of m.steps || []) if (s.do === 'rest') s.at = { fuel3: 'park3', fuel4: 'park4' }[s.at] || s.at;

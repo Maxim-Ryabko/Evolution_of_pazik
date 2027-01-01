@@ -367,3 +367,5 @@ body.wheel:not(.onfoot){--sw:var(--wd);--sh:var(--wd)}
 /* «Читы» на компьютере открываются клавишами Shift + C или L3 + R3 на геймпаде, кнопка нужна только на телефоне */
 @media (hover:hover) and (pointer:fine){.tools :is(#tCheat,[data-act=cheats]){display:none}}
 .tools label[hidden]{display:none}
+/* Стрелки поворотников: рисунок, а не буква, поэтому левая и правая одинаковые */
+.ar{width:1.05em;height:1.05em;vertical-align:-.17em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}

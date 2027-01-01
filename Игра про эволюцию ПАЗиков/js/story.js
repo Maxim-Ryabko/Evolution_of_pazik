@@ -174,7 +174,7 @@ const camKey = () => { const b = el('button', 'skip cam', 'Камера'); b.typ
 function wake(d) {
   if (d.dataset.cam) return; d.dataset.cam = 1; let q = null; const away = e => { const r = d.getBoundingClientRect(); return e.target === d && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
   d.addEventListener('pointerdown', e => { if (!GAME.paused || !away(e)) return; q = [e.clientX, e.clientY]; d.setPointerCapture(e.pointerId); e.preventDefault(); });
-  d.addEventListener('pointermove', e => { if (!q) return; const o = GAME.orbit, dx = e.clientX - q[0], dy = e.clientY - q[1], cab = GAME.camMode === 1 && (!looking || aside); q = [e.clientX, e.clientY]; o.yaw -= dx * .005; if (cab) o.yaw = clamp(o.yaw, -2.4, 2.4); o.pitch = clamp(o.pitch + dy * .004, looking && !aside ? -.6 : -.25, .9); o.idle = -600; });
+  d.addEventListener('pointermove', e => { if (!q) return; const o = GAME.orbit, dx = e.clientX - q[0], dy = e.clientY - q[1], cab = GAME.camMode === 1 && (!looking || aside); q = [e.clientX, e.clientY]; o.yaw += dx * .005; if (cab) o.yaw = clamp(o.yaw, -2.4, 2.4); o.pitch = clamp(o.pitch - dy * .004, looking && !aside ? -.6 : -.25, .9); o.idle = -600; });
   for (const n of ['pointerup', 'pointercancel']) d.addEventListener(n, () => { q = null; }); d.addEventListener('keydown', e => { if (e.code === 'KeyC' && !e.repeat && !e.ctrlKey && !e.metaKey) { e.preventDefault(); turnCam(); } });
 }
 function show() {

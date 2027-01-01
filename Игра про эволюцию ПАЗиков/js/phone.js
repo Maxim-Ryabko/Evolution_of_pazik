@@ -107,7 +107,7 @@ function tick(dt) { step(dt); if (goal && !TAXI.rov) { if ((turnT -= dt) <= 0) {
 const GOT = () => { const p = me(), d = Math.min(dist(goal, p), !WALK.on && goal.rx !== undefined ? dist({ x: goal.rx, z: goal.rz }, p) : 1e9); return Math.abs(p.v || 0) < 1 && d < (WALK.on ? 7 : isHome(goal) ? 22 : 13); };
 function clear() { endFood(); if (goal) TAXI.beam(null); goal = null; }
 const dots = () => { const L = []; const h = house(); if (h) L.push({ x: h.x, z: h.z, c: '#4fc27a' }); if (goal && goal !== h) L.push({ x: goal.x, z: goal.z, c: '#e8352a' }); if (food && food.st !== 'bye') L.push({ x: food.x, z: food.z, c: '#ffd23a' }); return L; };
-const hud = () => goal ? { num: isHome(goal) ? '⌂' : '⚑', kind: isHome(goal) ? 'Едем домой' : WALK.on ? 'Идём к точке' : 'Навигатор', name: goal.name, info: legs && !WALK.on ? `${km(legs)}, ${turnS}` : km(dist(goal, me())) } : null;
+const hud = () => goal ? { num: isHome(goal) ? '⌂' : '⚑', kind: isHome(goal) ? 'Едем домой' : WALK.on ? 'Идём к точке' : smart() ? 'Навигатор' : 'Дорога', name: goal.name, info: legs && !WALK.on ? `${km(legs)}, ${turnS}` : km(dist(goal, me())) } : null;
 const nav = () => canNav() ? TAXI.mapDlg(p => setGoal(p), true) : open('maps');
 window.PHONE = { nav, smart, setGoal, open, tick, clear, dots, hud, step, get goal() { return goal; }, get food() { return food; }, order };
 })();

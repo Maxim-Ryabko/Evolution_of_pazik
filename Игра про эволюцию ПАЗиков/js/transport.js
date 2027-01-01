@@ -115,5 +115,10 @@ function page(n) {
   for (const k in MODES) { const b = el('button', '', MODES[k][0]); b.dataset.k = k; b.onclick = () => { if (tab === k) return; if (was.length) { was = []; q = i.value = ''; } tab = k; draw(); }; t.append(b); } for (const [s, k, a] of [['−', 1.4, 'Отдалить'], ['+', 1 / 1.4, 'Приблизить']]) { const b = el('button', '', s); b.setAttribute('aria-label', a); b.onclick = () => zoom(k); z.append(b); }
   f.append(bk, i, x); m.append(z); n.append(el('h2', '', 'Транспорт'), f, t, m, l); drag(m); draw();
 }
-window.TRANSPORT = { page, icon: ['Транспорт', '#2b6ea8', '<path d="M10 37V14l14 13 14-13v23" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><circle cx="10" cy="14" r="5" fill="#ffd23a"/><circle cx="24" cy="27" r="5" fill="#ff8a5c"/><circle cx="38" cy="14" r="5" fill="#7fe0b4"/>'] };
+/* Вся схема для кнопочного телефона: y — год, когда линию откроют, если она ещё не открыта */
+function scheme() {
+  const Y = CFG.ERAS[CITY.era].year, L = METRO.LINES.slice(), add = (l, y) => { if (!L.some(k => k[0] === l[0])) L.push([...l.slice(0, 3), l[3] === true, y]); }; add(['Кольцевая', '#8a5a3c', ['gorod', 'most', 'orbita', 'zavod', 'yantar', 'zvezda', 'bereg', 'kniga', 'sever'], true], 2014); for (const l of NEW) add(l, SINCE);
+  return L.filter(l => SHAPE[l[0]]).map(([n, c, ids, ring, y]) => ({ n, c, ring: !!ring, y: y > Y ? y : 0, s: ids.map(sname), p: SHAPE[n][1], d: ids.map(id => typeof M[id][0] === 'number' ? on(M[id][0], ring ? RR : IN) : M[id][0]) }));
+}
+window.TRANSPORT = { page, scheme, icon: ['Транспорт', '#2b6ea8', '<path d="M10 37V14l14 13 14-13v23" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><circle cx="10" cy="14" r="5" fill="#ffd23a"/><circle cx="24" cy="27" r="5" fill="#ff8a5c"/><circle cx="38" cy="14" r="5" fill="#7fe0b4"/>'] };
 })();
