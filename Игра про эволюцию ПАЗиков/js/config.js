@@ -701,7 +701,7 @@ for (const [id, base] of Object.entries({ s7a: 'paz3204', s7b: 'liaz5292', s7c: 
 for (const b of Object.values(BUSES)) if (!b.car && !b.mission && !b.liveryLocked && !b.g.cargo && b.liveries[0] !== 'aero') b.liveries = b.liveries.concat(b.engine === 'electric' ? ['ny_lights'] : [], ['ny_frost', 'ny_forest']);
 for (const k of ['x_paz32053', 'x_liaz5292']) MISSIONS[k].night = true; // «Развозка ночной смены» и «Ночь музеев» идут ночью
 /* Номер версии, который видно в меню. Сборка сайта сверяет его со своим */
-const VERSION = '3.1.5';
+const VERSION = '3.1.6';
 /* трасса стала длиннее на километр: на каждый проезд по ней добавлено 40–50 секунд */
 for (const [k, was, now] of [['police', 345, 390], ['rzd', 600, 700], ['x_paz672', 430, 480], ['x_paz3205', 430, 475], ['x_paz3206', 520, 570], ['x_liaz6212', 620, 720], ['x_nefaz5299', 400, 445], ['x_golaz6228', 480, 520], ['x_golazvoyage', 470, 510], ['x_aerocoach', 400, 440]]) if (MISSIONS[k].time === was) MISSIONS[k].time = now; else console.error('время миссии', k, MISSIONS[k].time);
 for (const m of Object.values(MISSIONS)) for (const s of m.steps || []) if (s.do === 'rest') s.at = { fuel3: 'park3', fuel4: 'park4' }[s.at] || s.at;

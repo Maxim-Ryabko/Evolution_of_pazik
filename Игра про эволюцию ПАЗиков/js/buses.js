@@ -45,8 +45,12 @@ function capMeshes(cap, skirt) {
 /* Накладка по форме маски: бамперы, решётки, панели фар, LED-полосы */
 function strip(cap, x0, x1, y0, y1, off = .03, n = 10) {
   const lim = cap.hw - .012; x0 = clamp(x0, -lim, lim); x1 = clamp(x1, -lim, lim);
+  // полоса во всю ширину огибает углы теми же точками, что и кузов, и к бортам сходит на нет; у близкого колеса кончается раньше
+  const r = cap.o.R, e = cap.hw - r, wide = !cap.open && r > .05 && x0 < -cap.hw + .09 && x1 > cap.hw - .09; let X = null;
+  if (wide) { let q = x1; if (cap.stop) while (q > e && Math.abs(cap.zEnd - cap.at(q, y0).z) > cap.stop) q -= .01; X = [-q, q]; for (let k = -2; k <= 2; k++) X.push(e * k / 2); for (let k = 1; k < 6; k++) { const x = e + r * Math.sin(k * Math.PI / 12); if (x < q - .01) X.push(x, -x); } X.sort((u, v) => u - v); n = X.length - 1; }
+  const thin = x => { if (!wide || off < .04) return off; const t = clamp((Math.abs(x) - e) / r, 0, 1); return lerp(off, .022, t * t); };
   const m = Math.max(1, Math.round((y1 - y0) / .15)), O = [], I = [];
-  for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), y = lerp(y0, y1, j / m), p = cap.at(x, y), N = cap.normal(x, y); O.push(p.clone().addScaledVector(N, off)); I.push(p.addScaledVector(N, -.03)); }
+  for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const x = X ? X[i] : lerp(x0, x1, i / n), y = lerp(y0, y1, j / m), p = cap.at(x, y), N = cap.normal(x, y); O.push(p.clone().addScaledVector(N, thin(x))); I.push(p.addScaledVector(N, -.03)); }
   const P = [], U = [], k = (i, j) => j * (n + 1) + i;
   const tri = (a, b, c, ua, ub, uc) => { const q = cap.dir > 0 ? [[a, ua], [b, ub], [c, uc]] : [[a, ua], [c, uc], [b, ub]]; for (const [p, u] of q) { P.push(p.x, p.y, p.z); U.push(cap.dir > 0 ? u[0] : 1 - u[0], u[1]); } };
   const quad = (a, b, c, d, u) => { tri(a, b, c, u[0], u[1], u[2]); tri(a, c, d, u[0], u[2], u[3]); };
@@ -554,6 +558,7 @@ function buildSection(spec, g, L, M, S, group, api) {
   if (g.big) for (const q of [1, -1]) { // крупная надпись по борту, как на настоящих
     const ds = S.doors.map(d => [d.z - d.w / 2, d.z + d.w / 2]).sort((p, r) => p[0] - r[0]), nd = ds.length, z0b = q > 0 ? F.open ? S.zR + .9 : Math.max(-2, S.zR + .5) : ds[nd - 2][1] + .1, z1b = q > 0 ? F.open ? S.zF - .5 : 5.4 : ds[nd - 1][0] - .1, wd = z1b - z0b, hh = Math.min(.95, wd / 5.2), m = new T.Mesh(new T.PlaneGeometry(wd, hh).rotateY(q * Math.PI / 2).translate(q * (hw + .012), g.belt + .2, (z0b + z1b) / 2), new T.MeshLambertMaterial({ transparent: true, emissive: '#ffffff', emissiveIntensity: .12, map: tex(1024, Math.round(1024 * hh / wd), (c, W, H) => { c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle'; fitText(c, g.big, W / 2, H / 2, W * .98, H * .95, `$px ${FONT}`); }) })); m.renderOrder = 4; group.add(m); }
   // лицо и корма
+  if (S.axles.length) { const arch = g.wheel + .14; F.stop = S.zF - Math.max(...S.axles) - arch; R.stop = Math.min(...S.axles) - S.zR - arch; }
   const face = cap => {
     const put = (mat, col, geo, x) => B(mat === 'turn' ? (x > 0 ? 'turnL' : 'turnR') : mat).add(geo, col);
     const polyGeo = (pts, off) => { const geo = new T.ExtrudeGeometry(new T.Shape(pts.map(p => new T.Vector2(p[0], p[1]))), { depth: 1, bevelEnabled: false }), P = geo.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i), yy = P.getY(i), p = cap.at(x, yy).addScaledVector(cap.normal(x, yy), P.getZ(i) > .5 ? off + .028 : -.03); P.setXYZ(i, p.x, p.y, p.z); } geo.computeVertexNormals(); return geo; };
